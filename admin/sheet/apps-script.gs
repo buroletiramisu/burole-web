@@ -252,7 +252,19 @@ function borrarPedido_(id) {
 }
 
 function aFecha_(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : iso; }
-function siNo_(v) { return v ? 'Si' : 'No'; }
+// El desplegable del Sheet tiene las opciones "Si " (con espacio) y "No": hay que escribir el texto EXACTO de la opción,
+// si no, el chip queda gris en vez de verde/rojo. Se lee la opción de la validación de la celda.
+function siNo_(v, rg) {
+  var quiero = v ? 'si' : 'no';
+  try {
+    var dv = rg && rg.getDataValidation();
+    if (dv && dv.getCriteriaType() === SpreadsheetApp.DataValidationCriteria.VALUE_IN_LIST) {
+      var ops = dv.getCriteriaValues()[0] || [];
+      for (var i = 0; i < ops.length; i++) if (norm_(ops[i]) === quiero) return ops[i];
+    }
+  } catch (e) {}
+  return v ? 'Si' : 'No';
+}
 
 /** Crea o actualiza las filas de un pedido. Devuelve el id nuevo (cambia si cambian fecha o cliente). */
 function guardarPedido_(id, p) {
@@ -310,8 +322,8 @@ function guardarPedido_(id, p) {
     poner(u.fila, col.uni, u.item.cantidad);
     if (u.nueva || !String(L.datos[u.fila - 1][col.precio] || '').trim()) poner(u.fila, col.precio, u.item.precio);
     poner(u.fila, col.total, u.item.cantidad * u.item.precio);
-    poner(u.fila, col.hecho, siNo_(p.hecho));
-    poner(u.fila, col.pago, siNo_(p.pagado));
+    if (col.hecho != null) poner(u.fila, col.hecho, siNo_(p.hecho, hoja.getRange(u.fila, col.hecho + 1)));
+    if (col.pago != null) poner(u.fila, col.pago, siNo_(p.pagado, hoja.getRange(u.fila, col.pago + 1)));
     if (p.telefono && col.tel != null && !String((L.datos[u.fila - 1] || [])[col.tel] || '').trim()) poner(u.fila, col.tel, p.telefono);
     // Entregado: solo se toca si cambió (así no se borra lo que escribieron a mano en esa columna)
     var antes = u.nueva ? false : entregado_(L.datos[u.fila - 1][col.ent]);

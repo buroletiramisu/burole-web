@@ -345,6 +345,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
         <input class="inp buscar" id="buscar-cl" type="search" placeholder="Buscar cliente…">
         <button class="btn sm" id="nuevo-cl">+ Nuevo cliente</button>
       </div>
+      <div class="card" id="frecuentes-c"><div class="card-h"><h2 class="ys">Clientes frecuentes</h2><p>Los que más pedidos hicieron</p></div><div class="bars" id="frecuentes"></div></div>
       <div class="cl-grid" id="clientes"></div>
     </section>
 
@@ -677,10 +678,13 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     }).filter(function (f) { return f.v || f.activo; }), function (v) { return v + ' u.'; });
     barras($('canales'), cfg.canales.map(function (c) { return { nombre: c.nombre, v: act.filter(function (p) { return p.canal === c.id; }).length }; }).sort(function (a, b) { return b.v - a.v; }), function (v) { return v; });
 
-    var dias = rango || Math.max(30, Math.ceil((hoy - new Date((D.pedido.reduce(function (m, p) { return p.fecha < m ? p.fecha : m; }, HOY)) + 'T00:00:00')) / DIA) + 1);
+    // El gráfico arranca el día del primer pedido (no antes) y llega hasta la última entrega agendada
+    var primero = D.pedido.reduce(function (m, p) { var f = p.pedidoEl && p.pedidoEl < p.fecha ? p.pedidoEl : p.fecha; return f < m ? f : m; }, HOY);
+    var ultimo = D.pedido.reduce(function (m, p) { return p.fecha > m ? p.fecha : m; }, HOY);
+    var desde = rango ? iso(hoy.getTime() - (rango - 1) * DIA) : primero; if (desde < primero) desde = primero;
     var serie = [];
-    for (var i = dias - 1; i >= -7; i--) {
-      var f = iso(hoy.getTime() - i * DIA), del = D.pedido.filter(function (p) { return p.fecha === f; });
+    for (var t0 = new Date(desde + 'T00:00:00').getTime(), tf = new Date(ultimo + 'T00:00:00').getTime(); t0 <= tf + 1000; t0 += DIA) {
+      var f = iso(t0), del = D.pedido.filter(function (p) { return p.fecha === f; });
       serie.push({ fecha: f, v: del.length, extra: del.length ? money(del.reduce(function (s, p) { return s + total(p); }, 0)) : '' });
     }
     chart($('ch-pedidos'), serie, { label: 'Pedidos por día', unidad: 'pedidos', barras: true });
@@ -695,7 +699,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   function pagoBox(p) { var e = estPago(p); return '<button type="button" class="pg ' + e + '" data-pago="' + esc(p.id) + '" title="Tocá para cambiar">' + (e === 'si' ? '✓ ' : '$ ') + PAGO_TXT[e] + '</button>'; }
   function tarjetaPedido(p) {
     return '<article class="pc' + (p.hecho ? ' hecho' : '') + (completo(p) ? ' completo' : '') + '" data-edit="' + esc(p.id) + '"><div class="pc-t"><b>' + esc(nombreCli(p)) + '</b><span>' + cuando(p.fecha) + (p.canal ? ' · ' + esc(canal(p.canal)) : '') + '</span></div><ul>' +
-      lineas(p).map(function (l) { return '<li><span class="dot" style="background:' + esc(l.p.color) + '"></span>' + l.q + ' × ' + esc(l.p.nombre) + '<span class="m num">' + (l.precio ? l.q + ' × ' + money(l.precio) : 'a coordinar') + '</span></li>'; }).join('') +
+      lineas(p).map(function (l) { return '<li><span class="dot" style="background:' + esc(l.p.color) + '"></span>' + l.q + ' × ' + esc(l.p.nombre) + '<span class="m num">' + (l.precio ? l.q + ' × ' + money(l.precio) + ' = <b style="color:var(--crema)">' + money(l.sub) + '</b>' : 'a coordinar') + '</span></li>'; }).join('') +
       (+p.ajuste ? '<li><span class="dot" style="background:transparent"></span>' + (p.entrega === 'envio' ? 'Envío / ajuste' : 'Ajuste') + '<span class="m num">' + money(p.ajuste) + '</span></li>' : '') +
       (p.nota ? '<li style="color:var(--tenue)">✎ ' + esc(p.nota) + '</li>' : '') +
       '</ul><div class="pc-f">' + estBtn(p) + pagoBox(p) + entBtn(p) + '<span class="tot ys num">' + money(total(p)) + '</span></div></article>';
@@ -716,7 +720,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     var rows = filtrados();
     var prods = cfg.productos.filter(function (x) { return x.activo !== false || rows.some(function (p) { return p.items[x.id]; }); });
     var tot = {}, suma = 0;
-    var h = '<thead><tr><th>Entrega</th><th>Cliente</th>' + prods.map(function (x) { return '<th class="c"><span class="dot" style="background:' + esc(x.color) + ';margin-right:6px;vertical-align:middle"></span>' + esc(x.nombre) + '</th>'; }).join('') + '<th>Canal</th><th>Estado · pago · entrega</th><th class="r">Total</th></tr></thead><tbody>';
+    var h = '<thead><tr><th>Entrega</th><th>Cliente</th>' + prods.map(function (x) { return '<th class="c"><span class="dot" style="background:' + esc(x.color) + ';margin-right:6px;vertical-align:middle"></span>' + esc(x.nombre) + (x.precio ? '<span class="sub num" style="letter-spacing:0;text-transform:none">' + money(x.precio) + ' c/u</span>' : '') + '</th>'; }).join('') + '<th>Canal</th><th>Estado · pago · entrega</th><th class="r">Total</th></tr></thead><tbody>';
     rows.forEach(function (p) {
       suma += total(p);
       h += '<tr data-edit="' + esc(p.id) + '"' + (completo(p) ? ' style="opacity:.62"' : '') + '><td class="num">' + cuando(p.fecha) + (p.pedidoEl ? '<span class="sub">pedido ' + corta(p.pedidoEl) + '</span>' : '') + '</td><td>' + esc(nombreCli(p)) + (p.nota ? '<span class="sub">✎ ' + esc(p.nota) + '</span>' : '') + '</td>' +
@@ -781,7 +785,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     $('p-extra').innerHTML = cfg.campos.map(function (c) { return '<div class="fld"><label class="fl" for="x-' + esc(c.id) + '">' + esc(c.nombre) + '</label><input class="inp" id="x-' + esc(c.id) + '" data-extra="' + esc(c.id) + '" value="' + esc(form.extra[c.id] || '') + '"></div>'; }).join('');
     var visibles = cfg.productos.filter(function (x) { return x.activo !== false || form.items[x.id]; });
     $('p-prods').innerHTML = visibles.map(function (x) {
-      return '<div class="pr" data-pr="' + esc(x.id) + '"><div><span class="n"><span class="dot" style="background:' + esc(x.color) + '"></span>' + esc(x.nombre) + '</span><span class="p num"></span></div>' +
+      return '<div class="pr" data-pr="' + esc(x.id) + '"><div><span class="n"><span class="dot" style="background:' + esc(x.color) + '"></span>' + esc(x.nombre) + (x.precio ? ' <span class="tag num" style="margin-left:4px">' + money(form.precios && form.precios[x.id] != null ? form.precios[x.id] : x.precio) + ' c/u</span>' : '') + '</span><span class="p num"></span></div>' +
         '<div class="step"><button type="button" data-menos aria-label="Uno menos">−</button><input type="number" inputmode="numeric" min="0" aria-label="Cantidad ' + esc(x.nombre) + '"><button type="button" class="mas" data-mas aria-label="Uno más">+</button></div></div>';
     }).join('');
     $$('.pr').forEach(function (r) { r.querySelector('input').value = form.items[r.dataset.pr] || 0; });
@@ -795,14 +799,14 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     $$('.pr').forEach(function (r) {
       var id = r.dataset.pr, q = Math.max(0, parseInt(r.querySelector('input').value, 10) || 0), pr = form.precios && form.precios[id] != null ? form.precios[id] : prod(id).precio;
       form.items[id] = q; r.classList.toggle('on', q > 0);
-      r.querySelector('.p').textContent = pr ? (q ? q + ' × ' + money(pr) + ' = ' + money(q * pr) : money(pr) + ' c/u') : 'Precio a coordinar (sumalo en ajuste)';
+      r.querySelector('.p').textContent = pr ? (q ? q + ' u. × ' + money(pr) + ' = ' + money(q * pr) : 'Sumá unidades: se multiplica por ' + money(pr)) : 'Precio a coordinar (sumalo en ajuste)';
     });
     form.ajuste = parseFloat($('p-ajuste').value) || 0;
     $('p-total').textContent = money(total(form));
   }
   function hintCliente() {
     var n = $('p-cliente').value.trim().toLowerCase();
-    $('p-cliente-h').textContent = n && !D.cliente.some(function (c) { return c.nombre.toLowerCase() === n; }) ? '＋ Se agrega como cliente nuevo' : '';
+    $('p-cliente-h').textContent = n && !baseClientes().some(function (x) { return normN(x.c.nombre) === normN(n); }) ? '＋ Cliente nuevo' : '';
   }
   $('p-cliente').addEventListener('input', hintCliente);
   $('p-prods').addEventListener('click', function (e) {
@@ -860,6 +864,18 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
       if (!por[k]) por[k] = { c: { nombre: nombreCli(p) }, ps: [] };
       por[k].ps.push(p);
     });
+    // Mismo cliente escrito distinto en el Sheet: "Sebastián" y "Sebastian Basilio" se juntan
+    // (un nombre de una sola palabra se une al único nombre completo que empieza igual)
+    Object.keys(por).forEach(function (k) {
+      if (k.indexOf(' ') >= 0 || !por[k]) return;
+      var largos = Object.keys(por).filter(function (o) { return o !== k && o.split(' ')[0] === k; });
+      if (largos.length !== 1) return;
+      var dst = por[largos[0]], src = por[k];
+      dst.ps = dst.ps.concat(src.ps);
+      if (!dst.c.id && src.c.id) dst.c = src.c;
+      ['telefono', 'direccion', 'nota'].forEach(function (c) { if (!dst.c[c] && src.c[c]) dst.c[c] = src.c[c]; });
+      delete por[k];
+    });
     return Object.keys(por).map(function (k) {
       var x = por[k], ps = x.ps, prods = {};
       ps.forEach(function (p) { lineas(p).forEach(function (l) { prods[l.p.id] = (prods[l.p.id] || 0) + l.q; }); });
@@ -878,6 +894,9 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     var cs = baseClientes().filter(function (x) { return !q || (x.c.nombre + ' ' + x.tel + ' ' + (x.c.direccion || '')).toLowerCase().indexOf(q) >= 0; })
       .sort(function (a, b) { return b.u < a.u ? -1 : b.u > a.u ? 1 : a.c.nombre.localeCompare(b.c.nombre); });
     var tot = cs.reduce(function (s, x) { return s + x.t; }, 0);
+    var top = baseClientes().filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n || b.t - a.t; }).slice(0, 8);
+    $('frecuentes-c').hidden = !top.length || !!q;
+    barras($('frecuentes'), top.map(function (x) { return { nombre: x.c.nombre, v: x.n, t: x.t }; }), function (v) { return v + ' pedido' + (v === 1 ? '' : 's'); });
     $('clientes').innerHTML = cs.length ? cs.map(function (x) {
       var tel = x.tel.replace(/\D/g, '');
       return '<article class="cl" data-cl="' + esc(x.c.nombre) + '"><b>' + esc(x.c.nombre) + '</b>' +
@@ -893,17 +912,17 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     if (e.target.closest('a')) return;
     var el = e.target.closest('[data-cl]'); if (!el) return;
     var x = baseClientes().filter(function (y) { return y.c.nombre === el.dataset.cl; })[0];
-    if (x) abrirCliente(x.c, x.tel);
+    if (x) abrirCliente(x.c, x.tel, x.ps);
   });
   var editCl = null;
-  function abrirCliente(c, tel) {
+  function abrirCliente(c, tel, lista) {
     // Un cliente que solo existe por sus pedidos (sin ficha) se abre igual; al guardar se le crea la ficha
     editCl = c && c.id ? c : null;
     var nuevoDesdePed = c && !c.id;
     $('cl-t').textContent = c ? c.nombre : 'Nuevo cliente';
     $('c-nombre').value = c ? c.nombre : ''; $('c-tel').value = c ? c.telefono || tel || '' : ''; $('c-dir').value = c ? c.direccion || '' : ''; $('c-nota').value = c ? c.nota || '' : '';
     $('c-borrar').hidden = !editCl;
-    var ps = c ? pedidosDe(c).sort(ordenar) : [];
+    var ps = c ? (lista || pedidosDe(c)).slice().sort(ordenar) : [];
     $('c-pedidos').innerHTML = c ? '<div class="fld"><span class="fl">Pedidos (' + ps.length + ') · ' + money(ps.reduce(function (s, p) { return s + total(p); }, 0)) + '</span>' + (ps.length ? '<div class="lista" style="display:flex">' + ps.slice(0, 10).map(tarjetaPedido).join('') + '</div>' : '') +
       '<button type="button" class="btn ghost sm" id="c-pedir" style="align-self:flex-start;margin-top:6px">+ Nuevo pedido para ' + esc(c.nombre.split(' ')[0]) + '</button></div>' : '';
     if (nuevoDesdePed) $('c-borrar').hidden = true;
