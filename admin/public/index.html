@@ -266,6 +266,12 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
 @media (max-width:420px){.kpi .v{font-size:23px}.card{padding:18px}.bar{grid-template-columns:minmax(90px,1fr) minmax(0,1.2fr) 58px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Costos */
+.g-filtro{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg.fechas{gap:4px;align-items:center;padding:4px 6px 4px 14px}
+.seg.fechas label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue)}
+.seg.fechas input{min-height:36px;padding:0 10px;border:0;border-radius:999px;background:var(--panel2);color:var(--crema);font-size:13.5px;font-weight:600;color-scheme:dark}
+.seg.fechas input:focus-visible{outline:2px solid var(--crema)}
+@media (max-width:860px){.g-filtro .seg{width:100%;justify-content:space-between}.seg.fechas{padding-left:10px}.seg.fechas input{flex:1;min-width:0;width:0;padding:0 6px}}
 .gasto-f{display:grid;grid-template-columns:minmax(0,2.2fr) 90px minmax(0,1fr) 150px auto;gap:10px;align-items:end}
 .gasto-f .fl{font-size:12px}
 .g-acc{display:flex;gap:8px}
@@ -362,12 +368,20 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
         <datalist id="dl-gastos"></datalist>
         <div class="rapidos" id="g-rapidos"></div>
       </div>
+      <div class="g-filtro">
+        <div class="seg" role="group" aria-label="Período de gastos" id="g-periodo">
+          <button data-grango="7">7 días</button><button data-grango="30">30 días</button><button data-grango="mes">Este mes</button><button data-grango="0">Todo</button>
+        </div>
+        <div class="seg fechas" role="group" aria-label="Elegir fechas">
+          <label for="g-desde">Desde</label><input type="date" id="g-desde"><label for="g-hasta">Hasta</label><input type="date" id="g-hasta">
+        </div>
+      </div>
       <div class="grid kpis" id="g-kpis"></div>
       <div class="grid two">
         <div class="card"><div class="card-h"><h2 class="ys">En qué se va la plata</h2><p>Por tipo de gasto</p></div><div class="bars" id="g-cat"></div></div>
         <div class="card"><div class="card-h"><h2 class="ys">Lo que más se compra</h2><p>$ gastado</p></div><div class="bars" id="g-top"></div></div>
       </div>
-      <div class="card"><div class="card-h"><h2 class="ys">Gasto por día</h2><p>En miles de $</p></div><div class="chart" id="ch-gastos"></div></div>
+      <div class="card"><div class="card-h"><h2 class="ys">Gasto por día</h2><p id="g-dias">En miles de $</p></div><div class="chart" id="ch-gastos"></div></div>
       <div class="card"><div class="card-h"><h2 class="ys">Compras</h2><p>Tocá una para corregirla</p></div><div id="g-lista"></div></div>
     </section>
 
@@ -556,8 +570,10 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     $$('[data-go]').forEach(function (b) { if (b.dataset.go === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     $$('[data-sec]').forEach(function (s) { s.hidden = s.dataset.sec !== v; });
     $('titulo').textContent = TITULOS[v];
-    $('periodo').hidden = !(v === 'inicio' || v === 'pedidos' || v === 'costos' || v === 'trafico');
-    $('fab').hidden = !(v === 'inicio' || v === 'pedidos' || v === 'clientes');
+    $('periodo').hidden = !(v === 'inicio' || v === 'pedidos' || v === 'trafico');
+    $('fab').hidden = !(v === 'inicio' || v === 'pedidos' || v === 'clientes' || v === 'costos');
+    $('nuevo').textContent = v === 'costos' ? '+ Agregar gasto' : '+ Nuevo pedido';
+    $('fab').setAttribute('aria-label', v === 'costos' ? 'Agregar gasto' : 'Nuevo pedido');
     try { history.replaceState(null, '', '#' + v); } catch (e) {}
     render();
     window.scrollTo(0, 0);
@@ -827,8 +843,8 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     if (!edit || !confirm('¿Borrar el pedido de ' + nombreCli(edit) + '?')) return;
     borrar('pedido', edit.id, 'Pedido borrado'); $('dlg').close(); render();
   });
-  $('nuevo').addEventListener('click', function () { abrirPedido(null); });
-  $('fab').addEventListener('click', function () { if (vista === 'clientes') abrirCliente(null); else abrirPedido(null); });
+  $('nuevo').addEventListener('click', function () { if (vista === 'costos') irAGasto(); else abrirPedido(null); });
+  $('fab').addEventListener('click', function () { if (vista === 'costos') irAGasto(); else if (vista === 'clientes') abrirCliente(null); else abrirPedido(null); });
 
   // ===== CLIENTES =====
   // La base de clientes se arma con los pedidos (del Sheet y del panel) + las fichas guardadas (teléfono, dirección, nota).
@@ -1067,14 +1083,46 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     var c = +$('g-cant').value || 0, m = +$('g-monto').value || 0;
     $('g-hint').textContent = c > 1 && m ? 'Sale ' + money(m / c) + ' cada uno' : '';
   }
+  // Filtro propio de Costos: atajos (7 / 30 días, este mes, todo) o fechas a mano (desde / hasta)
+  var gRango = '30', gDesde = '', gHasta = '';
+  try { var g0r = localStorage.getItem('burole-grango'); if (g0r) gRango = g0r; } catch (e) {}
+  function limitesGasto() {
+    if (gDesde || gHasta) return { d: gDesde, h: gHasta || HOY };
+    if (gRango === 'mes') return { d: HOY.slice(0, 8) + '01', h: HOY };
+    if (+gRango) return { d: iso(hoy.getTime() - (+gRango - 1) * DIA), h: HOY };
+    return { d: '', h: '' };
+  }
+  function enRangoG(f) { var l = limitesGasto(); return !!f && (!l.d || f >= l.d) && (!l.h || f <= l.h); }
+  function marcarGRango() {
+    var manual = !!(gDesde || gHasta);
+    $$('[data-grango]').forEach(function (b) { b.setAttribute('aria-pressed', !manual && b.dataset.grango === gRango); });
+    $('g-desde').value = gDesde; $('g-hasta').value = gHasta;
+  }
+  $$('[data-grango]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      gRango = b.dataset.grango; gDesde = gHasta = '';
+      try { localStorage.setItem('burole-grango', gRango); } catch (e) {}
+      marcarGRango(); renderCostos();
+    });
+  });
+  ['g-desde', 'g-hasta'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      gDesde = $('g-desde').value; gHasta = $('g-hasta').value;
+      if (gDesde && gHasta && gDesde > gHasta) { var t = gDesde; gDesde = gHasta; gHasta = t; }
+      marcarGRango(); renderCostos();
+    });
+  });
+  function irAGasto() { limpiarGasto(); window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(function () { $('g-item').focus(); }, 250); }
   function renderCostos() {
+    marcarGRango();
     var todos = D.gasto.slice().sort(ordenGasto);
-    var act = todos.filter(function (g) { return enRango(g.fecha); });
+    var act = todos.filter(function (g) { return enRangoG(g.fecha); });
+    var lim = limitesGasto(), manual = !!(gDesde || gHasta);
     var gastado = act.reduce(function (s, g) { return s + (+g.monto || 0); }, 0);
     var mes = HOY.slice(0, 7), delMes = todos.filter(function (g) { return (g.fecha || '').slice(0, 7) === mes; }).reduce(function (s, g) { return s + (+g.monto || 0); }, 0);
-    var fact = D.pedido.filter(function (p) { return enRango(p.fecha); }).reduce(function (s, p) { return s + total(p); }, 0);
+    var fact = D.pedido.filter(function (p) { return enRangoG(p.fecha); }).reduce(function (s, p) { return s + total(p); }, 0);
     var queda = fact - gastado;
-    $('g-kpis').innerHTML = kpi('Gastado', money(gastado), act.length + ' compras ' + (rango ? 'en ' + rango + ' días' : 'en total'), 'hero') +
+    $('g-kpis').innerHTML = kpi('Gastado', money(gastado), act.length + ' compras ' + (manual ? 'entre esas fechas' : gRango === 'mes' ? 'este mes' : +gRango ? 'en ' + gRango + ' días' : 'en total'), 'hero') +
       kpi('Este mes', money(delMes), new Date().toLocaleDateString('es-AR', { month: 'long' })) +
       kpi('Facturado', money(fact), 'pedidos del mismo período') +
       kpi('Queda', money(queda), fact ? Math.round(queda / fact * 100) + '% de lo facturado' : 'facturado − gastado', queda < 0 ? 'alerta' : '');
@@ -1084,10 +1132,13 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     barras($('g-cat'), aFilas(porCat), money);
     barras($('g-top'), aFilas(porGrupo).slice(0, 8), money);
     // Gasto por día (en miles para que el eje quede legible)
-    var dias = rango || Math.max(7, Math.min(120, act.length ? Math.round((hoy - new Date(act[act.length - 1].fecha + 'T00:00:00')) / DIA) + 1 : 7));
+    // Arranca el día del primer gasto (o en "Desde" si se eligió a mano) y termina hoy (o en "Hasta")
     var porDia = {}; act.forEach(function (g) { porDia[g.fecha] = (porDia[g.fecha] || 0) + (+g.monto || 0); });
-    var serie = [];
-    for (var i = dias - 1; i >= 0; i--) { var f = iso(hoy.getTime() - i * DIA); serie.push({ fecha: f, v: Math.round((porDia[f] || 0) / 1000), extra: money(porDia[f] || 0) }); }
+    var primero = act.length ? act[act.length - 1].fecha : HOY;
+    var ini = manual && gDesde ? gDesde : (lim.d && lim.d > primero ? lim.d : primero), fin = lim.h || HOY;
+    var serie = [], t0 = new Date(ini + 'T00:00:00').getTime(), t1 = new Date(fin + 'T00:00:00').getTime();
+    for (var t = t0, n = 0; t <= t1 + 3600000 && n < 400; t += DIA, n++) { var f = iso(t); serie.push({ fecha: f, v: Math.round((porDia[f] || 0) / 1000), extra: money(porDia[f] || 0) }); }
+    $('g-dias').textContent = 'Desde ' + corta(ini) + ' · en miles de $';
     if (act.length) chart($('ch-gastos'), serie, { barras: true, unidad: 'mil', label: 'Gasto por día' }); else $('ch-gastos').innerHTML = '<p class="vacio">Todavía no hay compras en este período.</p>';
     $('g-lista').innerHTML = act.length ? act.map(function (g) {
       return '<div class="g-row' + (gEdit && gEdit.id === g.id ? ' editando' : '') + '" data-gasto="' + esc(g.id) + '"><span class="num">' + corta(g.fecha) + '</span>' +
