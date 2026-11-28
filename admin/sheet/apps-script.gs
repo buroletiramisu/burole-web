@@ -6,9 +6,9 @@
  * Instalación: ver admin/sheet/README.md (una sola vez).
  *
  * Lee la tabla tal como está hoy (encabezados en la fila donde dice "Fecha Pedido"):
- *   Fecha Pedido | Clientes | Fecha Entrega | Telefono | Pedido | Unidades | $$ | $$ Total | Hecho | Seña (50%) | Pago | (nota)
+ *   Fecha Pedido | Clientes | Fecha Entrega | Telefono | Pedido | Unidades | $$ | $$ Total | Hecho | Pago | (Entregado, sin título)
  * Una fila por producto. Las filas con la misma Fecha Pedido + Cliente + Fecha Entrega forman un pedido.
- * Hecho = se hizo · Seña = pagaron una parte · Pago = pagado completo.
+ * Hecho = se hizo · Pago = pagado · última columna = "Entregado" o vacía.
  *
  * Pestaña "Egresos" (gastos del día a día), también en los dos sentidos:
  *   Fecha | Gastos Mensuales | Egreso | Cantidad | Precio Unitario (fórmula) ... | Total
@@ -21,6 +21,8 @@ var HOJA_EG = 'Egresos';
 
 function norm_(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 function fecha_(v) { return v instanceof Date ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(v || '').trim(); }
+function entregado_(v) { var n = norm_(v); return v === true || n.indexOf('entregad') === 0 || n === 'si'; }
+function numero_(v) { return typeof v === 'number' ? Math.round(v) : Math.round(+String(v || '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.') || 0); }
 function si_(v) { return v === true || /^(si|x|ok|true)/.test(norm_(v)); }
 function hash_(s) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, s, Utilities.Charset.UTF_8)
@@ -53,8 +55,10 @@ function leer_() {
       else if (n === 'hecho') col.hecho = c;
       else if (n.indexOf('sena') === 0) col.sena = c;
       else if (n === 'pago') col.pago = c;
+      else if (n === 'entregado' || n === 'entrega') col.ent = c;
     });
-    col.nota = Math.max.apply(null, Object.keys(col).map(function (k) { return col[k]; })) + 1;
+    // La columna de "Entregado" no tiene título: es la que sigue a la última conocida
+    if (col.ent == null) col.ent = Math.max.apply(null, Object.keys(col).map(function (k) { return col[k]; })) + 1;
   }
   if (h < 0 || col.fe == null || col.cli == null || col.prod == null) throw new Error('No encuentro los encabezados (Fecha Pedido, Clientes, Fecha Entrega, Pedido)');
   return { hoja: hoja, datos: datos, h: h, col: col };
@@ -72,24 +76,25 @@ function pedidos_(L) {
     if (!esPedido_(f, col)) continue;
     var clave = clave_(f, col), p = pedidos[clave];
     if (!p) {
-      p = pedidos[clave] = { id: hash_(clave), fechaPedido: fecha_(f[col.fp]), fecha: fecha_(f[col.fe]), cliente: String(f[col.cli]).trim(), items: {}, notas: [], hecho: true, sena: true, pago: true };
+      p = pedidos[clave] = { id: hash_(clave), fechaPedido: fecha_(f[col.fp]), fecha: fecha_(f[col.fe]), cliente: String(f[col.cli]).trim(), items: {}, precios: {}, tel: '', hecho: true, pago: true, ent: true };
       orden.push(clave);
     }
     var prod = String(f[col.prod] || '').trim(), uni = col.uni != null ? (+f[col.uni] || 1) : 1;
     if (prod) p.items[prod] = (p.items[prod] || 0) + uni;
-    // El pedido está hecho / señado / pagado solo si TODAS sus filas lo están
+    // Precio unitario tal como está en el Sheet ($$): así el panel suma igual que el Sheet
+    var precio = col.precio != null ? numero_(f[col.precio]) : 0;
+    if (prod && precio) p.precios[prod] = precio;
+    // El pedido está hecho / pagado / entregado solo si TODAS sus filas lo están
     p.hecho = p.hecho && (col.hecho == null || si_(f[col.hecho]));
-    p.sena = p.sena && (col.sena == null || si_(f[col.sena]));
     p.pago = p.pago && (col.pago == null || si_(f[col.pago]));
-    var tel = col.tel != null ? String(f[col.tel] || '').trim() : '', extra = String(f[col.nota] || '').trim();
-    if (tel && p.notas.indexOf('Tel: ' + tel) < 0) p.notas.push('Tel: ' + tel);
-    if (extra && p.notas.indexOf(extra) < 0) p.notas.push(extra);
+    p.ent = p.ent && entregado_(f[col.ent]);
+    var tel = col.tel != null ? String(f[col.tel] || '').trim() : '';
+    if (tel && !p.tel) p.tel = tel;
   }
   return orden.map(function (k) {
     var p = pedidos[k];
-    return { id: p.id, fechaPedido: p.fechaPedido, fecha: p.fecha, cliente: p.cliente, items: p.items,
-      estado: p.hecho ? 'Hecho' : 'No hecho', pago: p.pago ? 'Pagado' : p.sena ? 'Seña' : 'Sin cobrar',
-      canal: '', entrega: 'Retiro', ajuste: 0, nota: p.notas.join(' · ') };
+    return { id: p.id, fechaPedido: p.fechaPedido, fecha: p.fecha, cliente: p.cliente, items: p.items, precios: p.precios,
+      estado: p.hecho ? 'Hecho' : 'No hecho', pago: p.pago ? 'Pagado' : 'Sin cobrar', entregado: p.ent, telefono: p.tel };
   });
 }
 
@@ -287,7 +292,17 @@ function guardarPedido_(id, p) {
   });
 
   var poner = function (fila, c, v) { if (c != null) { var rg = hoja.getRange(fila, c + 1); if (!rg.getFormula()) rg.setValue(v); } };
+  // Fila modelo: la primera fila de pedidos cargada a mano. De ahí se copia el formato y los desplegables
+  // (con sus colores Si verde / No rojo), para que las filas que escribe el panel no queden en gris.
+  var escritas = usadas.map(function (u) { return u.fila; }), modelo = -1;
+  for (var m = L.h + 1; m < L.datos.length && modelo < 0; m++) if (esPedido_(L.datos[m], col) && escritas.indexOf(m + 1) < 0) modelo = m + 1;
+  var c0 = Math.min(col.fp, col.cli, col.fe, col.prod), c1 = Math.max(col.hecho != null ? col.hecho : 0, col.pago != null ? col.pago : 0, col.total != null ? col.total : 0);
   usadas.forEach(function (u) {
+    if (modelo > 0) {
+      var origen = hoja.getRange(modelo, c0 + 1, 1, c1 - c0 + 1), destino = hoja.getRange(u.fila, c0 + 1, 1, c1 - c0 + 1);
+      origen.copyTo(destino, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+      origen.copyTo(destino, SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
+    }
     poner(u.fila, col.fp, aFecha_(p.fechaPedido || p.fecha));
     poner(u.fila, col.cli, p.cliente);
     poner(u.fila, col.fe, aFecha_(p.fecha));
@@ -296,9 +311,11 @@ function guardarPedido_(id, p) {
     if (u.nueva || !String(L.datos[u.fila - 1][col.precio] || '').trim()) poner(u.fila, col.precio, u.item.precio);
     poner(u.fila, col.total, u.item.cantidad * u.item.precio);
     poner(u.fila, col.hecho, siNo_(p.hecho));
-    poner(u.fila, col.sena, siNo_(p.sena || p.pagado));
     poner(u.fila, col.pago, siNo_(p.pagado));
-    if (u.nueva) poner(u.fila, col.nota, '');
+    if (p.telefono && col.tel != null && !String((L.datos[u.fila - 1] || [])[col.tel] || '').trim()) poner(u.fila, col.tel, p.telefono);
+    // Entregado: solo se toca si cambió (así no se borra lo que escribieron a mano en esa columna)
+    var antes = u.nueva ? false : entregado_(L.datos[u.fila - 1][col.ent]);
+    if (u.nueva || antes !== !!p.entregado) poner(u.fila, col.ent, p.entregado ? 'Entregado' : '');
   });
   // Filas que sobraron del pedido viejo (producto sacado): se borran de abajo hacia arriba
   sobran.sort(function (a, b) { return b - a; }).forEach(function (n) { hoja.deleteRow(n); });
@@ -310,11 +327,72 @@ function guardarPedido_(id, p) {
   return hash_(clave_(L2.datos[primera - 1 - desplazadas], L2.col));
 }
 
-/** Ejecutar UNA vez: crea los activadores (con cada cambio y cada 5 minutos, por las dudas). */
+/** Ejecutar UNA vez: crea los activadores (con cada cambio, cada 5 minutos por las dudas, y Analytics cada hora). */
 function instalar() {
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
   var ss = SpreadsheetApp.getActive();
   ScriptApp.newTrigger('alCambiar').forSpreadsheet(ss).onChange().create();
   ScriptApp.newTrigger('enviarTodo').timeBased().everyMinutes(5).create();
+  ScriptApp.newTrigger('enviarAnalytics').timeBased().everyHours(1).create();
   enviarTodo();
+  enviarAnalytics();
+}
+
+// ===== Google Analytics (GA4) -> pestaña Tráfico del panel =====
+// Usa la cuenta de Google de quien instaló el script (la de Burolé), sin claves extra.
+// Requiere el servicio avanzado "Google Analytics Data API" (Servicios › + › Google Analytics Data API › Agregar).
+var GA_MEDICION = 'G-X8E5VR962N';
+var GA_EVENTOS = ['click_whatsapp', 'pedido_whatsapp', 'click_social', 'add_to_cart'];
+
+/** Busca el id numérico de la propiedad GA4 que tiene el flujo G-X8E5VR962N (y lo guarda para la próxima). */
+function propiedadGA_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('GA_PROPERTY');
+  if (id) return id;
+  var get = function (url) {
+    var r = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) throw new Error('Analytics Admin respondió ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
+    return JSON.parse(r.getContentText());
+  };
+  var cuentas = get('https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200').accountSummaries || [];
+  for (var i = 0; i < cuentas.length; i++) {
+    var ps = cuentas[i].propertySummaries || [];
+    for (var j = 0; j < ps.length; j++) {
+      var flujos = get('https://analyticsadmin.googleapis.com/v1beta/' + ps[j].property + '/dataStreams').dataStreams || [];
+      if (flujos.some(function (f) { return f.webStreamData && f.webStreamData.measurementId === GA_MEDICION; })) {
+        id = ps[j].property.split('/')[1];
+        props.setProperty('GA_PROPERTY', id);
+        return id;
+      }
+    }
+  }
+  throw new Error('No encuentro la propiedad de Analytics con ' + GA_MEDICION + ' en esta cuenta de Google');
+}
+
+function reporteGA_(prop, dims, metricas, filtro) {
+  var pedido = { dateRanges: [{ startDate: '120daysAgo', endDate: 'today' }], dimensions: dims.map(function (d) { return { name: d }; }),
+    metrics: metricas.map(function (m) { return { name: m }; }), limit: 10000 };
+  if (filtro) pedido.dimensionFilter = filtro;
+  var r = AnalyticsData.Properties.runReport(pedido, 'properties/' + prop);
+  return (r.rows || []).map(function (f) {
+    return f.dimensionValues.map(function (v) { return v.value; }).concat(f.metricValues.map(function (v) { return +v.value || 0; }));
+  });
+}
+var isoGA_ = function (d) { return d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8); };
+
+/** Trae visitas, clicks, de dónde vienen y dispositivos de los últimos 120 días y los manda al panel. */
+function enviarAnalytics() {
+  var prop = propiedadGA_();
+  var datos = {
+    propiedad: prop,
+    dias: reporteGA_(prop, ['date'], ['activeUsers', 'sessions']).map(function (f) { return { fecha: isoGA_(f[0]), visitas: f[1], sesiones: f[2] }; }),
+    eventos: reporteGA_(prop, ['date', 'eventName'], ['eventCount'], { filter: { fieldName: 'eventName', inListFilter: { values: GA_EVENTOS } } })
+      .map(function (f) { return { fecha: isoGA_(f[0]), evento: f[1], n: f[2] }; }),
+    fuentes: reporteGA_(prop, ['date', 'sessionDefaultChannelGroup'], ['sessions']).map(function (f) { return { fecha: isoGA_(f[0]), nombre: f[1], n: f[2] }; }),
+    dispositivos: reporteGA_(prop, ['date', 'deviceCategory'], ['sessions']).map(function (f) { return { fecha: isoGA_(f[0]), nombre: f[1], n: f[2] }; })
+  };
+  var res = UrlFetchApp.fetch(URL_PANEL.replace(/\/sheet$/, '/ga'), {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + token_() }, payload: JSON.stringify(datos)
+  });
+  if (res.getResponseCode() !== 200) throw new Error('El panel respondió ' + res.getResponseCode() + ': ' + res.getContentText());
 }

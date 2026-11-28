@@ -141,25 +141,39 @@ async function sincronizarSheet(env, req) {
     const id = 'sh_' + idFila;
     if (vistos.has(id)) continue;
     vistos.add(id);
-    const items = {};
+    const ant = previo.get(id) || {}, items = {}, precios = Object.assign({}, ant.precios || {});
     for (const [nombre, cant] of Object.entries(f.items || {})) {
       const pid = prodPorNombre.get(norm(nombre)), n = numero(cant);
       if (pid && n > 0) items[pid] = n;
       else if (!pid && n > 0) avisos.add(`Producto desconocido: ${String(nombre).slice(0, 40)}`);
     }
-    const pago = norm(f.pago), estado = norm(f.estado), ant = previo.get(id) || {};
+    // Precio unitario del Sheet ($$): el total del panel queda igual al del Sheet
+    for (const [nombre, pr] of Object.entries(f.precios || {})) {
+      const pid = prodPorNombre.get(norm(nombre)), n = numero(pr);
+      if (pid && n > 0) precios[pid] = n;
+    }
+    const pago = norm(f.pago), estado = norm(f.estado);
+    // Script viejo: no manda "entregado" ni "telefono", venían mezclados en la nota ("Tel: … · Entregado")
+    const partes = String(f.nota || '').split(' · ').map((x) => x.trim()).filter(Boolean);
+    const entregado = typeof f.entregado === 'boolean' ? f.entregado : partes.some((x) => /^entregad/i.test(x));
+    const telefono = String(f.telefono || (partes.find((x) => /^tel:/i.test(x)) || '').replace(/^tel:\s*/i, '') || ant.telefono || '').slice(0, 40);
+    // La nota es del panel (el Sheet no tiene columna de nota): se limpia lo que antes se mezclaba ahí
+    const nota = String(ant.nota || '').split(' · ').filter((x) => x && !/^tel:/i.test(x.trim()) && !/^entregad/i.test(x.trim())).join(' · ');
     const ped = {
       id, origen: 'sheet', creado: ant.creado || ahora,
       fecha, pedidoEl: fechaIso(f.fechaPedido) || fecha,
-      cliente: String(f.cliente || '').slice(0, 120), clienteId: ant.clienteId || '',
-      items, ajuste: numero(f.ajuste),
-      canal: canalPorNombre.get(norm(f.canal)) || '',
-      entrega: /envio/.test(norm(f.entrega)) ? 'envio' : 'retiro',
+      cliente: String(f.cliente || '').slice(0, 120), clienteId: ant.clienteId || '', telefono,
+      items, precios,
+      // Canal, envío y ajuste no están en el Sheet: se conservan los que cargó el panel (antes se borraban en cada sync)
+      ajuste: numero(f.ajuste) || +ant.ajuste || 0,
+      canal: canalPorNombre.get(norm(f.canal)) || ant.canal || '',
+      entrega: /envio/.test(norm(f.entrega)) ? 'envio' : (ant.entrega || 'retiro'),
+      entregado,
       // Palabras exactas: "sin cobrar" empieza con "si" y antes se tomaba como pagado
       hecho: /^(hecho|si|entregado|listo)$/.test(estado),
       // Solo dos estados de pago: Pagado o Sin cobrar (la seña ya no se usa)
       pagado: /^(pagado|pago|si|cobrado)$/.test(pago), sena: false,
-      nota: String(f.nota || '').slice(0, 1000), extra: ant.extra || {}
+      nota: nota.slice(0, 1000), extra: ant.extra || {}
     };
     const data = JSON.stringify(ped);
     // Solo se escribe si la fila cambió, así el panel no recarga de gusto
@@ -174,6 +188,32 @@ async function sincronizarSheet(env, req) {
   if (stmts.length) stmts.push(subirVersion(env.DB));
   for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
   return json({ ok: true, pedidos: vistos.size, cambios, borrados, avisos: [...avisos].slice(0, 10) });
+}
+
+// ===== Google Analytics -> pestaña Tráfico =====
+// El mismo Apps Script trae los números de GA4 cada hora (con la cuenta de Google de Burolé) y los deja acá.
+async function recibirGA(env, req) {
+  if (!env.SHEET_TOKEN || env.SHEET_TOKEN.length < 24) return json({ error: 'Falta configurar SHEET_TOKEN' }, 503);
+  const auth = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!igualSeguro(auth, env.SHEET_TOKEN)) return json({ error: 'Prohibido' }, 403);
+  const texto = await req.text();
+  if (texto.length > 1500000) return json({ error: 'Demasiado grande' }, 413);
+  let b;
+  try { b = JSON.parse(texto); } catch (e) { return json({ error: 'JSON inválido' }, 400); }
+  const lista = (x, f) => (Array.isArray(x) ? x.slice(0, 5000) : []).map(f).filter((r) => r.fecha);
+  const txt = (v) => String(v == null ? '' : v).slice(0, 60);
+  const ga = {
+    id: 'ga', actualizado: Date.now(),
+    dias: lista(b.dias, (r) => ({ fecha: fechaIso(r.fecha), visitas: numero(r.visitas), sesiones: numero(r.sesiones) })),
+    eventos: lista(b.eventos, (r) => ({ fecha: fechaIso(r.fecha), evento: txt(r.evento), n: numero(r.n) })),
+    fuentes: lista(b.fuentes, (r) => ({ fecha: fechaIso(r.fecha), nombre: txt(r.nombre), n: numero(r.n) })),
+    dispositivos: lista(b.dispositivos, (r) => ({ fecha: fechaIso(r.fecha), nombre: txt(r.nombre), n: numero(r.n) }))
+  };
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO items (kind, id, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT(kind, id) DO UPDATE SET data = excluded.data, updated = excluded.updated').bind('config', 'ga', JSON.stringify(ga), Date.now()),
+    subirVersion(env.DB)
+  ]);
+  return json({ ok: true, dias: ga.dias.length });
 }
 
 // ===== Google Sheet (pestaña Egresos) -> gastos =====
@@ -223,15 +263,15 @@ async function aSheet(env, accion, idViejo, ped) {
   if (ped) {
     const cfgRow = await env.DB.prepare("SELECT data FROM items WHERE kind = 'config' AND id = 'general'").first();
     const prods = (cfgRow && JSON.parse(cfgRow.data).productos) || PROD_BASE;
-    let cliente = ped.cliente || '';
+    let cliente = ped.cliente || '', telefono = ped.telefono || '';
     if (ped.clienteId) {
       const c = await env.DB.prepare("SELECT data FROM items WHERE kind = 'cliente' AND id = ?").bind(ped.clienteId).first();
-      if (c) cliente = JSON.parse(c.data).nombre || cliente;
+      if (c) { const cd = JSON.parse(c.data); cliente = cd.nombre || cliente; telefono = telefono || cd.telefono || ''; }
     }
     cuerpo.pedido = {
       fechaPedido: ped.pedidoEl || ped.fecha, fecha: ped.fecha, cliente,
-      items: prods.filter((x) => (ped.items || {})[x.id] > 0).map((x) => ({ nombre: nombreSheet(x.nombre), cantidad: ped.items[x.id], precio: x.precio || 0 })),
-      hecho: !!ped.hecho, sena: !!ped.pagado, pagado: !!ped.pagado
+      items: prods.filter((x) => (ped.items || {})[x.id] > 0).map((x) => ({ nombre: nombreSheet(x.nombre), cantidad: ped.items[x.id], precio: (ped.precios && ped.precios[x.id]) || x.precio || 0 })),
+      hecho: !!ped.hecho, pagado: !!ped.pagado, entregado: !!ped.entregado, telefono
     };
   }
   return llamarSheet(env, cuerpo);
@@ -323,6 +363,7 @@ export default {
     }
     // Entrada del Google Sheet: no usa sesión, se autentica con SHEET_TOKEN en el header Authorization
     if (p === '/api/sheet' && req.method === 'POST') return sincronizarSheet(env, req);
+    if (p === '/api/ga' && req.method === 'POST') return recibirGA(env, req);
     if (p === '/api/sheet/egresos' && req.method === 'POST') return sincronizarEgresos(env, req);
     if (p === '/api/logout' && req.method === 'POST') {
       const t = leerCookie(req);
