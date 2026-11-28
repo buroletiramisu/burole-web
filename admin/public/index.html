@@ -254,7 +254,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   .lista{display:flex}
   .buscar{max-width:none}
   .fgrid{grid-template-columns:1fr 1fr}
-  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bordo);border-top:1px solid rgba(242,220,166,.2);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bordo);border-top:1px solid rgba(242,220,166,.2);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;justify-content:center;border:0;background:transparent;color:rgba(242,220,166,.7);font-size:11px;font-weight:600;cursor:pointer;border-radius:12px}
   .tabbar button[aria-current="page"]{color:var(--bordo);background:var(--crema)}
   .fab{display:flex;position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:51;width:60px;height:60px;border-radius:50%;border:2px solid var(--bordo);background:var(--crema);color:var(--bordo);font-size:30px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)}
@@ -265,6 +265,18 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
 }
 @media (max-width:420px){.kpi .v{font-size:23px}.card{padding:18px}.bar{grid-template-columns:minmax(90px,1fr) minmax(0,1.2fr) 58px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Costos */
+.gasto-f{display:grid;grid-template-columns:minmax(0,2.2fr) 90px minmax(0,1fr) 150px auto;gap:10px;align-items:end}
+.gasto-f .fl{font-size:12px}
+.g-acc{display:flex;gap:8px}
+.gasto-f .hint{grid-column:1/-1;margin:0;color:var(--tenue);font-size:13px;min-height:18px}
+.rapidos{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.g-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto 38px;gap:12px;align-items:center;padding:11px 6px;border-top:1px solid var(--linea);cursor:pointer;border-radius:10px}
+.g-row:hover{background:var(--hover)}
+.g-row .sub{display:block;color:var(--tenue);font-size:12.5px}
+.g-row .m{font-weight:700;color:var(--crema)}
+.g-row.editando{outline:2px solid var(--crema);outline-offset:-2px}
+@media (max-width:860px){.gasto-f{grid-template-columns:1fr 1fr}.gasto-f .g-item{grid-column:1/-1}.gasto-f .g-acc{grid-column:1/-1}.gasto-f .g-acc .btn{flex:1}.g-row{grid-template-columns:52px minmax(0,1fr) auto 34px}.g-row .g-cant{display:none}}
 /* Pedido nuevo que llegó en vivo (Sheet) */
 @keyframes nuevo{0%,100%{box-shadow:0 0 0 0 rgba(242,220,166,0)}50%{box-shadow:0 0 0 3px rgba(242,220,166,.9)}}
 .nuevo{animation:nuevo 1.2s ease-in-out 5;outline:2px solid var(--crema);outline-offset:-2px}
@@ -333,6 +345,30 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     <!-- TAREAS -->
     <section data-sec="tareas" hidden>
       <div class="board" id="board"></div>
+    </section>
+
+    <!-- COSTOS (pestaña Egresos del Sheet) -->
+    <section data-sec="costos" hidden class="grid">
+      <div class="card">
+        <div class="card-h"><h2 class="ys" id="g-tit">Cargar una compra</h2><p>Se anota sola en la pestaña Egresos del Sheet</p></div>
+        <form class="gasto-f" id="gasto-form" autocomplete="off">
+          <div class="fld g-item"><label class="fl" for="g-item">Qué compraste</label><input class="inp" id="g-item" list="dl-gastos" placeholder="Ej: Huevos x30" required></div>
+          <div class="fld"><label class="fl" for="g-cant">Cantidad</label><input class="inp num" id="g-cant" type="number" inputmode="decimal" min="0" step="any" value="1"></div>
+          <div class="fld"><label class="fl" for="g-monto">Total pagado $</label><input class="inp num" id="g-monto" type="number" inputmode="numeric" min="0" step="1" placeholder="8000" required></div>
+          <div class="fld"><label class="fl" for="g-fecha">Fecha</label><input class="inp" id="g-fecha" type="date"></div>
+          <div class="g-acc"><button type="button" class="btn ghost" id="g-cancelar" hidden>Cancelar</button><button type="submit" class="btn" id="g-ok">Agregar</button></div>
+          <p class="hint num" id="g-hint"></p>
+        </form>
+        <datalist id="dl-gastos"></datalist>
+        <div class="rapidos" id="g-rapidos"></div>
+      </div>
+      <div class="grid kpis" id="g-kpis"></div>
+      <div class="grid two">
+        <div class="card"><div class="card-h"><h2 class="ys">En qué se va la plata</h2><p>Por tipo de gasto</p></div><div class="bars" id="g-cat"></div></div>
+        <div class="card"><div class="card-h"><h2 class="ys">Lo que más se compra</h2><p>$ gastado</p></div><div class="bars" id="g-top"></div></div>
+      </div>
+      <div class="card"><div class="card-h"><h2 class="ys">Gasto por día</h2><p>En miles de $</p></div><div class="chart" id="ch-gastos"></div></div>
+      <div class="card"><div class="card-h"><h2 class="ys">Compras</h2><p>Tocá una para corregirla</p></div><div id="g-lista"></div></div>
     </section>
 
     <!-- TRÁFICO -->
@@ -507,9 +543,10 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     { id: 'pedidos', nombre: 'Pedidos', ic: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>' },
     { id: 'clientes', nombre: 'Clientes', ic: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>' },
     { id: 'tareas', nombre: 'Tareas', ic: '<rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="8" rx="1.5"/>' },
+    { id: 'costos', nombre: 'Costos', ic: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>' },
     { id: 'trafico', nombre: 'Tráfico', ic: '<path d="M3 17l5-6 4 4 8-9"/><path d="M14 6h6v6"/>' }
   ];
-  var TITULOS = { inicio: 'Inicio', pedidos: 'Pedidos', clientes: 'Clientes', tareas: 'Tareas', trafico: 'Tráfico web', ajustes: 'Ajustes' };
+  var TITULOS = { inicio: 'Inicio', pedidos: 'Pedidos', clientes: 'Clientes', tareas: 'Tareas', costos: 'Costos', trafico: 'Tráfico web', ajustes: 'Ajustes' };
   function svg(p) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
   $('nav').innerHTML = SECCIONES.map(function (s) { return '<button data-go="' + s.id + '">' + svg(s.ic) + '<span>' + s.nombre + '</span></button>'; }).join('');
   $('tabbar').innerHTML = SECCIONES.map(function (s) { return '<button data-go="' + s.id + '">' + svg(s.ic) + '<span>' + s.nombre + '</span></button>'; }).join('');
@@ -519,7 +556,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     $$('[data-go]').forEach(function (b) { if (b.dataset.go === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     $$('[data-sec]').forEach(function (s) { s.hidden = s.dataset.sec !== v; });
     $('titulo').textContent = TITULOS[v];
-    $('periodo').hidden = !(v === 'inicio' || v === 'pedidos' || v === 'trafico');
+    $('periodo').hidden = !(v === 'inicio' || v === 'pedidos' || v === 'costos' || v === 'trafico');
     $('fab').hidden = !(v === 'inicio' || v === 'pedidos' || v === 'clientes');
     try { history.replaceState(null, '', '#' + v); } catch (e) {}
     render();
@@ -536,7 +573,8 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   $('fecha-hoy').textContent = hoy.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
 
   function render() {
-    ({ inicio: renderInicio, pedidos: renderPedidos, clientes: renderClientes, tareas: renderTareas, trafico: renderTrafico, ajustes: renderAjustes })[vista]();
+    D.gasto = D.gasto || [];
+    ({ inicio: renderInicio, pedidos: renderPedidos, clientes: renderClientes, tareas: renderTareas, costos: renderCostos, trafico: renderTrafico, ajustes: renderAjustes })[vista]();
   }
 
   // ===== Componentes de gráficos =====
@@ -1008,6 +1046,102 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     renderAjustes();
   });
 
+  // ===== COSTOS (espejo de la pestaña Egresos del Sheet) =====
+  var CATEGORIAS = [
+    { n: 'Ingredientes', re: /huevo|crema|mascarpone|vainilla|pistacho|cafe|cacao|azucar|leche|chocolate|licor|marsala|amaretto|queso|harina|manteca|dulce/ },
+    { n: 'Packaging', re: /sticker|pote|caja|bolsa|envase|etiqueta|tapa|cuchar|servilleta|cinta|packaging|bandeja|film/ },
+    { n: 'Envíos', re: /envio|nafta|uber|cadete|flete|moto/ }
+  ];
+  var sinTilde = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
+  function categoria(item) { var t = sinTilde(item); for (var i = 0; i < CATEGORIAS.length; i++) if (CATEGORIAS[i].re.test(t)) return CATEGORIAS[i].n; return 'Otros'; }
+  // "Cremas x2 300ml" y "Crema" cuentan como lo mismo: primera palabra, sin plural
+  function grupo(item) { var w = sinTilde(item).split(/[\s,(]+/)[0] || '—'; if (w.length > 4 && /s$/.test(w)) w = w.replace(/es$/, '').replace(/s$/, ''); return w.charAt(0).toUpperCase() + w.slice(1); }
+  function unitario(g) { return g.cantidad ? g.monto / g.cantidad : 0; }
+  function ordenGasto(a, b) { return a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0; }
+  var gEdit = null;
+  function limpiarGasto() {
+    gEdit = null; $('gasto-form').reset(); $('g-cant').value = 1; $('g-fecha').value = HOY;
+    $('g-ok').textContent = 'Agregar'; $('g-cancelar').hidden = true; $('g-tit').textContent = 'Cargar una compra'; $('g-hint').textContent = '';
+  }
+  function hintGasto() {
+    var c = +$('g-cant').value || 0, m = +$('g-monto').value || 0;
+    $('g-hint').textContent = c > 1 && m ? 'Sale ' + money(m / c) + ' cada uno' : '';
+  }
+  function renderCostos() {
+    var todos = D.gasto.slice().sort(ordenGasto);
+    var act = todos.filter(function (g) { return enRango(g.fecha); });
+    var gastado = act.reduce(function (s, g) { return s + (+g.monto || 0); }, 0);
+    var mes = HOY.slice(0, 7), delMes = todos.filter(function (g) { return (g.fecha || '').slice(0, 7) === mes; }).reduce(function (s, g) { return s + (+g.monto || 0); }, 0);
+    var fact = D.pedido.filter(function (p) { return enRango(p.fecha); }).reduce(function (s, p) { return s + total(p); }, 0);
+    var queda = fact - gastado;
+    $('g-kpis').innerHTML = kpi('Gastado', money(gastado), act.length + ' compras ' + (rango ? 'en ' + rango + ' días' : 'en total'), 'hero') +
+      kpi('Este mes', money(delMes), new Date().toLocaleDateString('es-AR', { month: 'long' })) +
+      kpi('Facturado', money(fact), 'pedidos del mismo período') +
+      kpi('Queda', money(queda), fact ? Math.round(queda / fact * 100) + '% de lo facturado' : 'facturado − gastado', queda < 0 ? 'alerta' : '');
+    var porCat = {}, porGrupo = {};
+    act.forEach(function (g) { var c = categoria(g.item), k = grupo(g.item); porCat[c] = (porCat[c] || 0) + (+g.monto || 0); porGrupo[k] = (porGrupo[k] || 0) + (+g.monto || 0); });
+    var aFilas = function (o) { return Object.keys(o).map(function (k) { return { nombre: k, v: o[k] }; }).sort(function (a, b) { return b.v - a.v; }); };
+    barras($('g-cat'), aFilas(porCat), money);
+    barras($('g-top'), aFilas(porGrupo).slice(0, 8), money);
+    // Gasto por día (en miles para que el eje quede legible)
+    var dias = rango || Math.max(7, Math.min(120, act.length ? Math.round((hoy - new Date(act[act.length - 1].fecha + 'T00:00:00')) / DIA) + 1 : 7));
+    var porDia = {}; act.forEach(function (g) { porDia[g.fecha] = (porDia[g.fecha] || 0) + (+g.monto || 0); });
+    var serie = [];
+    for (var i = dias - 1; i >= 0; i--) { var f = iso(hoy.getTime() - i * DIA); serie.push({ fecha: f, v: Math.round((porDia[f] || 0) / 1000), extra: money(porDia[f] || 0) }); }
+    if (act.length) chart($('ch-gastos'), serie, { barras: true, unidad: 'mil', label: 'Gasto por día' }); else $('ch-gastos').innerHTML = '<p class="vacio">Todavía no hay compras en este período.</p>';
+    $('g-lista').innerHTML = act.length ? act.map(function (g) {
+      return '<div class="g-row' + (gEdit && gEdit.id === g.id ? ' editando' : '') + '" data-gasto="' + esc(g.id) + '"><span class="num">' + corta(g.fecha) + '</span>' +
+        '<span><b>' + esc(g.item) + '</b><span class="sub">' + categoria(g.item) + (g.cantidad > 1 ? ' · ' + money(unitario(g)) + ' c/u' : '') + '</span></span>' +
+        '<span class="g-cant num sub">× ' + (+g.cantidad || 1).toLocaleString('es-AR') + '</span><span class="m num">' + money(g.monto) + '</span>' +
+        '<button type="button" class="icon-btn" data-gborrar="' + esc(g.id) + '" aria-label="Borrar">✕</button></div>';
+    }).join('') + '<p class="vacio" style="padding-bottom:0">' + act.length + ' compras · ' + money(gastado) + '</p>' : '<p class="vacio">No hay compras en este período. Cargá la primera arriba.</p>';
+    // Autocompletar: lo que ya se compró antes, con su último precio
+    var ultimos = {}, veces = {};
+    D.gasto.slice().sort(ordenGasto).forEach(function (g) { var k = sinTilde(g.item); veces[k] = (veces[k] || 0) + 1; if (!ultimos[k]) ultimos[k] = g; });
+    $('dl-gastos').innerHTML = Object.keys(ultimos).map(function (k) { return '<option value="' + esc(ultimos[k].item) + '">'; }).join('');
+    var top = Object.keys(veces).sort(function (a, b) { return veces[b] - veces[a]; }).slice(0, 6);
+    $('g-rapidos').innerHTML = top.map(function (k) { return '<button type="button" class="chip" data-grapido="' + esc(ultimos[k].item) + '">' + esc(ultimos[k].item) + '</button>'; }).join('');
+    renderCostos.ultimos = ultimos;
+  }
+  function precargar(item) {
+    var u = (renderCostos.ultimos || {})[sinTilde(item)];
+    if (!u) return;
+    $('g-item').value = u.item; $('g-cant').value = u.cantidad || 1; $('g-monto').value = u.monto || '';
+    hintGasto(); $('g-monto').focus(); $('g-monto').select();
+  }
+  $('g-item').addEventListener('change', function () { if (!gEdit) precargar(this.value); });
+  $('g-cant').addEventListener('input', hintGasto);
+  $('g-monto').addEventListener('input', hintGasto);
+  $('g-cancelar').addEventListener('click', function () { limpiarGasto(); renderCostos(); });
+  $('gasto-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var item = $('g-item').value.trim(), monto = Math.round(+$('g-monto').value || 0);
+    if (!item) return $('g-item').focus();
+    var g = gEdit || { id: uid() };
+    if (!gEdit) D.gasto.push(g);
+    g.item = item; g.cantidad = +$('g-cant').value || 1; g.monto = monto; g.fecha = $('g-fecha').value || HOY;
+    var msg = gEdit ? 'Compra corregida ✓' : 'Anotado: ' + item + ' ' + money(monto);
+    limpiarGasto(); renderCostos(); $('g-item').focus();
+    guardar('gasto', g, msg).then(renderCostos);
+  });
+  document.addEventListener('click', function (e) {
+    var b;
+    if ((b = e.target.closest('[data-grapido]'))) return precargar(b.dataset.grapido);
+    if ((b = e.target.closest('[data-gborrar]'))) {
+      var g0 = D.gasto.filter(function (x) { return x.id === b.dataset.gborrar; })[0];
+      if (!g0 || !confirm('¿Borrar "' + g0.item + '" (' + money(g0.monto) + ')?')) return;
+      if (gEdit && gEdit.id === g0.id) limpiarGasto();
+      borrar('gasto', g0.id, 'Compra borrada'); return renderCostos();
+    }
+    if ((b = e.target.closest('[data-gasto]'))) {
+      var g = D.gasto.filter(function (x) { return x.id === b.dataset.gasto; })[0]; if (!g) return;
+      gEdit = g; $('g-item').value = g.item; $('g-cant').value = g.cantidad || 1; $('g-monto').value = g.monto || ''; $('g-fecha').value = g.fecha || HOY;
+      $('g-ok').textContent = 'Guardar cambio'; $('g-cancelar').hidden = false; $('g-tit').textContent = 'Corregir compra'; hintGasto();
+      renderCostos(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+  limpiarGasto();
+
   // ===== En vivo: cada 20 s mira si cambió algo (por ejemplo, una fila nueva en el Google Sheet) y recarga =====
   var version = null;
   // Vuelve a traer todo de la base (por ejemplo, si el Sheet rechazó un cambio)
@@ -1049,7 +1183,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   function vivo() {
     api('GET', '/api/version').then(function (r) { version = r.v; }).catch(function () {});
     setInterval(function () {
-      if (document.hidden || $('dlg').open || $('dlg-cl').open || borrador) return;
+      if (document.hidden || $('dlg').open || $('dlg-cl').open || borrador || gEdit) return;
       api('GET', '/api/version').then(function (r) {
         if (version === null || r.v === version) { version = r.v; return; }
         version = r.v;

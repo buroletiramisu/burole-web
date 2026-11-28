@@ -12,6 +12,12 @@
 
 Los clientes, tareas y ajustes viven solo en el panel. Por seguridad, si el Sheet llega vacío no se borra nada.
 
+## Egresos (pestaña Costos del panel)
+- Pestaña **Egresos** del mismo Sheet: `Fecha | Gastos Mensuales | Egreso | Cantidad | Precio Unitario` y una fila **Total** al final.
+- Lo que Belu carga en Costos del panel se escribe en la primera fila libre (si no hay, agrega una antes del Total y ajusta la suma).
+- Lo que se carga a mano en el Sheet aparece en el panel en segundos. Borrar desde el panel vacía la fila (las fórmulas quedan).
+- El precio unitario lo sigue calculando la fórmula del Sheet; el panel solo manda el total pagado y la cantidad.
+
 ## Formato de la hoja
 Usa el Sheet **Burole General**, pestaña **Clientes Estado**, tal como está hoy. No hace falta cambiar nada:
 
