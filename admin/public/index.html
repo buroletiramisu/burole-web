@@ -131,6 +131,14 @@ tfoot td{background:var(--panel2);font-weight:600;color:var(--crema)}
 .pg{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;background:transparent;border:1.5px solid}
 .pg.no{border-color:rgba(224,122,128,.6);color:var(--rojo)}
 .pg.si{border-color:var(--verde2);color:var(--verde2)}
+.en{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;border:1.5px dashed var(--linea2);background:transparent;color:var(--suave)}
+.en.si{border-style:solid;border-color:var(--verde2);background:rgba(163,196,106,.14);color:var(--verde2)}
+#kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+.kpi.ok .v{color:var(--verde2)}
+.pc.completo{opacity:.62}
+.cl .prods-cl{display:flex;flex-wrap:wrap;gap:6px}
+.cl .prods-cl>span{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(242,220,166,.08);font-size:12.5px;color:var(--suave)}
+.cl .s2{display:flex;justify-content:space-between;font-size:12.5px;color:var(--tenue)}
 /* Lista en celular */
 .lista{display:none;flex-direction:column;gap:10px}
 .pc{background:var(--panel);border:1px solid var(--linea);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;border-left:4px solid var(--bordo2)}
@@ -232,7 +240,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
 /* Barra inferior y botón flotante (celular) */
 .tabbar,.fab{display:none}
 
-@media (max-width:1100px){.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:1fr}.paso{grid-template-columns:1fr}}
+@media (max-width:1100px){.two{grid-template-columns:1fr}.kpis,#kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#kpis .hero{grid-column:1/-1}.board{grid-template-columns:1fr}.paso{grid-template-columns:1fr}}
 @media (max-width:860px){
   .app{grid-template-columns:1fr}
   .side{display:none}
@@ -280,7 +288,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
       <span><button class="icon-btn" data-go="ajustes" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button><button class="icon-btn" data-salir aria-label="Salir"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></span>
     </div>
     <header class="top">
-      <div><p class="eb" id="fecha-hoy"></p><h1 class="cap" id="titulo">Resumen</h1></div>
+      <div><p class="eb" id="fecha-hoy"></p><h1 class="cap" id="titulo">Inicio</h1></div>
       <div class="tools">
         <div class="seg" role="group" aria-label="Período" id="periodo">
           <button data-rango="7">7 días</button><button data-rango="30">30 días</button><button data-rango="0">Todo</button>
@@ -289,11 +297,11 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
       </div>
     </header>
 
-    <!-- RESUMEN -->
-    <section data-sec="resumen" class="grid">
+    <!-- INICIO -->
+    <section data-sec="inicio" class="grid">
       <div class="grid kpis" id="kpis"></div>
       <div class="grid two">
-        <div class="card"><div class="card-h"><h2 class="ys">Para hacer</h2><p>Pedidos no hechos, por fecha de entrega</p></div><div id="para-hacer"></div></div>
+        <div class="card"><div class="card-h"><h2 class="ys">Pendientes</h2><div class="chips" id="f-inicio"></div></div><p class="sub" id="f-inicio-d" style="margin:-6px 0 12px"></p><div id="para-hacer"></div></div>
         <div class="card"><div class="card-h"><h2 class="ys">Qué se vende</h2><p>Unidades</p></div><div class="bars" id="mix"></div></div>
       </div>
       <div class="grid two">
@@ -334,7 +342,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
       <div class="sec-t"><h2 class="ys">2 · Clicks en la web</h2><p>Qué tocó la gente en burole.com.ar</p><span class="demo">Ejemplo · falta conectar Analytics</span></div>
       <div class="grid kpis" id="t-clicks"></div>
       <div class="card"><p class="frase" id="t-frase"></p></div>
-      <div class="sec-t"><h2 class="ys">3 · Visitas</h2><p>Cuánta gente entró y de dónde vino</p><span class="demo">Ejemplo</span></div>
+      <div class="sec-t"><h2 class="ys">3 · Visitas</h2><p>Cuánta gente entró y de dónde vino</p><span class="demo">Ejemplo · falta conectar Analytics</span></div>
       <div class="grid two">
         <div class="card"><div class="card-h"><h2 class="ys">Visitas por día</h2><p>Personas</p></div><div class="chart" id="ch-visitas"></div></div>
         <div class="card"><div class="card-h"><h2 class="ys">De dónde vienen</h2><p>Visitas</p></div><div class="bars" id="fuentes"></div></div>
@@ -382,6 +390,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
         <div class="fld"><span class="fl">Estado</span><div class="opts" id="p-hecho"><button type="button" class="opt no" data-v="0">No hecho</button><button type="button" class="opt si" data-v="1">Hecho</button></div></div>
         <div class="fld"><span class="fl">Pago</span><div class="opts" id="p-pagado"><button type="button" class="opt no" data-v="0">Sin cobrar</button><button type="button" class="opt si" data-v="1">Pagado</button></div></div>
       </div>
+      <div class="fld"><span class="fl">Entregado</span><div class="opts" id="p-entregado"><button type="button" class="opt no" data-v="0">Sin entregar</button><button type="button" class="opt si" data-v="1">Entregado</button></div></div>
       <div class="fgrid" id="p-extra"></div>
       <div class="fld"><label class="fl" for="p-nota">Nota</label><input class="inp" id="p-nota" placeholder="Ej: sin cacao arriba"></div>
     </div>
@@ -449,7 +458,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
 
   var D = { pedido: [], cliente: [], tarea: [], config: {} };
   var cfg = JSON.parse(JSON.stringify(CONFIG_BASE));
-  var rango = 30, vista = 'resumen', filtroEst = 'todos';
+  var rango = 30, vista = 'inicio', filtroEst = 'todos', filtroIni = 'hacer';
   try { var r0 = localStorage.getItem('burole-rango'); if (r0 !== null) rango = +r0; } catch (e) {}
 
   // ===== API =====
@@ -494,13 +503,13 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
 
   // ===== Navegación =====
   var SECCIONES = [
-    { id: 'resumen', nombre: 'Resumen', ic: '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>' },
+    { id: 'inicio', nombre: 'Inicio', ic: '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>' },
     { id: 'pedidos', nombre: 'Pedidos', ic: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>' },
     { id: 'clientes', nombre: 'Clientes', ic: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>' },
     { id: 'tareas', nombre: 'Tareas', ic: '<rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="8" rx="1.5"/>' },
     { id: 'trafico', nombre: 'Tráfico', ic: '<path d="M3 17l5-6 4 4 8-9"/><path d="M14 6h6v6"/>' }
   ];
-  var TITULOS = { resumen: 'Resumen', pedidos: 'Pedidos', clientes: 'Clientes', tareas: 'Tareas', trafico: 'Tráfico web', ajustes: 'Ajustes' };
+  var TITULOS = { inicio: 'Inicio', pedidos: 'Pedidos', clientes: 'Clientes', tareas: 'Tareas', trafico: 'Tráfico web', ajustes: 'Ajustes' };
   function svg(p) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
   $('nav').innerHTML = SECCIONES.map(function (s) { return '<button data-go="' + s.id + '">' + svg(s.ic) + '<span>' + s.nombre + '</span></button>'; }).join('');
   $('tabbar').innerHTML = SECCIONES.map(function (s) { return '<button data-go="' + s.id + '">' + svg(s.ic) + '<span>' + s.nombre + '</span></button>'; }).join('');
@@ -510,8 +519,8 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     $$('[data-go]').forEach(function (b) { if (b.dataset.go === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     $$('[data-sec]').forEach(function (s) { s.hidden = s.dataset.sec !== v; });
     $('titulo').textContent = TITULOS[v];
-    $('periodo').hidden = !(v === 'resumen' || v === 'pedidos' || v === 'trafico');
-    $('fab').hidden = !(v === 'resumen' || v === 'pedidos' || v === 'clientes');
+    $('periodo').hidden = !(v === 'inicio' || v === 'pedidos' || v === 'trafico');
+    $('fab').hidden = !(v === 'inicio' || v === 'pedidos' || v === 'clientes');
     try { history.replaceState(null, '', '#' + v); } catch (e) {}
     render();
     window.scrollTo(0, 0);
@@ -527,7 +536,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   $('fecha-hoy').textContent = hoy.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
 
   function render() {
-    ({ resumen: renderResumen, pedidos: renderPedidos, clientes: renderClientes, tareas: renderTareas, trafico: renderTrafico, ajustes: renderAjustes })[vista]();
+    ({ inicio: renderInicio, pedidos: renderPedidos, clientes: renderClientes, tareas: renderTareas, trafico: renderTrafico, ajustes: renderAjustes })[vista]();
   }
 
   // ===== Componentes de gráficos =====
@@ -573,22 +582,41 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   }
   function kpi(lbl, v, d, cls) { return '<div class="card kpi ' + (cls || '') + '"><p class="eb">' + lbl + '</p><span class="v ys num">' + v + '</span><span class="d">' + (d || '&nbsp;') + '</span></div>'; }
 
-  // ===== RESUMEN =====
-  function renderResumen() {
+  // ===== Estados de un pedido =====
+  // Completo = hecho + pagado + entregado. Si le falta algo, sigue apareciendo en Inicio y arriba en Pedidos.
+  function completo(p) { return !!(p.hecho && p.pagado && p.entregado); }
+  var PEND = [
+    { id: 'hacer', n: 'Para hacer', d: 'Pedidos que todavía no se hicieron', f: function (p) { return !p.hecho; } },
+    { id: 'entregar', n: 'Por entregar', d: 'Ya están hechos pero falta entregarlos', f: function (p) { return p.hecho && !p.entregado; } },
+    { id: 'cobrar', n: 'Por cobrar', d: 'Falta que paguen (aunque ya estén entregados)', f: function (p) { return !p.pagado; } }
+  ];
+  function porFecha(a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : (a.creado || 0) - (b.creado || 0); }
+
+  // ===== INICIO =====
+  function renderInicio() {
     var act = D.pedido.filter(function (p) { return enRango(p.fecha); });
     var fact = act.reduce(function (s, p) { return s + total(p); }, 0);
+    var cobrados = act.filter(function (p) { return p.pagado; });
+    var cobrado = cobrados.reduce(function (s, p) { return s + total(p); }, 0);
     var sinCobrar = D.pedido.filter(function (p) { return !p.pagado; });
     var resta = sinCobrar.reduce(function (s, p) { return s + restante(p); }, 0);
     var noHechos = D.pedido.filter(function (p) { return !p.hecho; });
     var unidades = act.reduce(function (s, p) { return s + lineas(p).reduce(function (a, l) { return a + l.q; }, 0); }, 0);
     $('kpis').innerHTML =
       kpi('Facturación', money(fact), act.length + ' pedidos · ' + unidades + ' tiramisús', 'hero') +
-      kpi('Pedidos por la web', act.filter(function (p) { return p.canal === 'web'; }).length, act.length ? Math.round(act.filter(function (p) { return p.canal === 'web'; }).length / act.length * 100) + '% del total' : 'en el período') +
+      kpi('Cobrado', money(cobrado), cobrados.length + ' de ' + act.length + ' pedidos' + (fact ? ' · ' + Math.round(cobrado / fact * 100) + '%' : ''), 'ok') +
+      kpi('Falta cobrar', money(resta), sinCobrar.length + ' pedidos', sinCobrar.length ? 'alerta' : '') +
       kpi('Para hacer', noHechos.length, noHechos.length ? 'pedidos sin hacer' : 'nada pendiente 🎉', noHechos.length ? 'alerta' : '') +
-      kpi('Falta cobrar', money(resta), sinCobrar.length + ' pedidos', sinCobrar.length ? 'alerta' : '');
+      (ga() ? kpi('Pedidos armados en la web', gaEvento(ga(), 'pedido_whatsapp'), 'enviados por WhatsApp · Analytics')
+        : kpi('Pedidos por la web', act.filter(function (p) { return p.canal === 'web'; }).length, act.length ? Math.round(act.filter(function (p) { return p.canal === 'web'; }).length / act.length * 100) + '% del total' : 'en el período'));
 
-    var ph = noHechos.slice().sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; }).slice(0, 8);
-    $('para-hacer').innerHTML = ph.length ? '<div class="lista" style="display:flex">' + ph.map(tarjetaPedido).join('') + '</div>' : '<p class="vacio">No hay pedidos pendientes. Cargá uno con “+ Nuevo pedido”.</p>';
+    // Pendientes: sin filtro de período, así un pedido viejo sin cobrar no se pierde
+    var fi = PEND.filter(function (x) { return x.id === filtroIni; })[0] || PEND[0];
+    $('f-inicio').innerHTML = PEND.map(function (x) { return '<button class="chip" data-fini="' + x.id + '" aria-pressed="' + (x.id === fi.id) + '">' + x.n + '<span class="n">' + D.pedido.filter(x.f).length + '</span></button>'; }).join('');
+    $('f-inicio-d').textContent = fi.d;
+    var ph = D.pedido.filter(fi.f).sort(porFecha);
+    $('para-hacer').innerHTML = ph.length ? '<div class="lista" style="display:flex">' + ph.map(tarjetaPedido).join('') + '</div>' +
+      (fi.id === 'cobrar' ? '<p class="vacio">Total a cobrar: <b class="num" style="color:var(--crema)">' + money(resta) + '</b></p>' : '') : '<p class="vacio">Nada en esta lista 🎉</p>';
 
     barras($('mix'), cfg.productos.map(function (x) {
       return { nombre: x.nombre, color: x.color, activo: x.activo !== false, v: act.reduce(function (s, p) { return s + (p.items[x.id] || 0); }, 0) };
@@ -606,24 +634,27 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
 
   // ===== PEDIDOS =====
   function estBtn(p) { return '<button type="button" class="est ' + (p.hecho ? 'si' : 'no') + '" data-hecho="' + esc(p.id) + '">' + (p.hecho ? 'Hecho' : 'No hecho') + '</button>'; }
+  function entBtn(p) { return '<button type="button" class="en ' + (p.entregado ? 'si' : 'no') + '" data-ent="' + esc(p.id) + '" title="Tocá para cambiar">' + (p.entregado ? '✓ Entregado' : '⇢ Sin entregar') + '</button>'; }
   function estPago(p) { return p.pagado ? 'si' : 'no'; }
   function restante(p) { return p.pagado ? 0 : total(p); }
   var PAGO_TXT = { no: 'Sin cobrar', si: 'Pagado' };
   function pagoBox(p) { var e = estPago(p); return '<button type="button" class="pg ' + e + '" data-pago="' + esc(p.id) + '" title="Tocá para cambiar">' + (e === 'si' ? '✓ ' : '$ ') + PAGO_TXT[e] + '</button>'; }
   function tarjetaPedido(p) {
-    return '<article class="pc' + (p.hecho ? ' hecho' : '') + '" data-edit="' + esc(p.id) + '"><div class="pc-t"><b>' + esc(nombreCli(p)) + '</b><span>' + cuando(p.fecha) + (p.canal ? ' · ' + esc(canal(p.canal)) : '') + '</span></div><ul>' +
+    return '<article class="pc' + (p.hecho ? ' hecho' : '') + (completo(p) ? ' completo' : '') + '" data-edit="' + esc(p.id) + '"><div class="pc-t"><b>' + esc(nombreCli(p)) + '</b><span>' + cuando(p.fecha) + (p.canal ? ' · ' + esc(canal(p.canal)) : '') + '</span></div><ul>' +
       lineas(p).map(function (l) { return '<li><span class="dot" style="background:' + esc(l.p.color) + '"></span>' + l.q + ' × ' + esc(l.p.nombre) + '<span class="m num">' + (l.precio ? l.q + ' × ' + money(l.precio) : 'a coordinar') + '</span></li>'; }).join('') +
       (+p.ajuste ? '<li><span class="dot" style="background:transparent"></span>' + (p.entrega === 'envio' ? 'Envío / ajuste' : 'Ajuste') + '<span class="m num">' + money(p.ajuste) + '</span></li>' : '') +
       (p.nota ? '<li style="color:var(--tenue)">✎ ' + esc(p.nota) + '</li>' : '') +
-      '</ul><div class="pc-f">' + estBtn(p) + pagoBox(p) + '<span class="tot ys num">' + money(total(p)) + '</span></div></article>';
+      '</ul><div class="pc-f">' + estBtn(p) + pagoBox(p) + entBtn(p) + '<span class="tot ys num">' + money(total(p)) + '</span></div></article>';
   }
-  var FILTROS = [{ id: 'todos', n: 'Todos' }, { id: 'nohecho', n: 'No hechos' }, { id: 'hecho', n: 'Hechos' }, { id: 'sincobrar', n: 'Sin cobrar' }];
-  function pasaFiltro(p, f) { return f === 'todos' || (f === 'nohecho' && !p.hecho) || (f === 'hecho' && p.hecho) || (f === 'sincobrar' && !p.pagado); }
+  var FILTROS = [{ id: 'todos', n: 'Todos' }, { id: 'pendientes', n: 'Con algo pendiente' }, { id: 'nohecho', n: 'No hechos' }, { id: 'entregar', n: 'Por entregar' }, { id: 'sincobrar', n: 'Sin cobrar' }, { id: 'completos', n: 'Completos' }];
+  function pasaFiltro(p, f) { return f === 'todos' || (f === 'pendientes' && !completo(p)) || (f === 'nohecho' && !p.hecho) || (f === 'entregar' && p.hecho && !p.entregado) || (f === 'sincobrar' && !p.pagado) || (f === 'completos' && completo(p)); }
+  // Arriba los que tienen algo pendiente (el más próximo a entregar primero); abajo los completos (el más nuevo primero)
+  function ordenPedidos(a, b) { var ca = completo(a), cb = completo(b); if (ca !== cb) return ca ? 1 : -1; return ca ? ordenar(a, b) : porFecha(a, b); }
   function filtrados() {
     var q = $('buscar').value.trim().toLowerCase();
     return D.pedido.filter(function (p) {
       return enRango(p.fecha) && pasaFiltro(p, filtroEst) && (!q || (nombreCli(p) + ' ' + (p.nota || '')).toLowerCase().indexOf(q) >= 0);
-    }).sort(ordenar);
+    }).sort(ordenPedidos);
   }
   function renderPedidos() {
     var base = D.pedido.filter(function (p) { return enRango(p.fecha); });
@@ -631,12 +662,12 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     var rows = filtrados();
     var prods = cfg.productos.filter(function (x) { return x.activo !== false || rows.some(function (p) { return p.items[x.id]; }); });
     var tot = {}, suma = 0;
-    var h = '<thead><tr><th>Entrega</th><th>Cliente</th>' + prods.map(function (x) { return '<th class="c"><span class="dot" style="background:' + esc(x.color) + ';margin-right:6px;vertical-align:middle"></span>' + esc(x.nombre) + '</th>'; }).join('') + '<th>Canal</th><th>Estado · pago</th><th class="r">Total</th></tr></thead><tbody>';
+    var h = '<thead><tr><th>Entrega</th><th>Cliente</th>' + prods.map(function (x) { return '<th class="c"><span class="dot" style="background:' + esc(x.color) + ';margin-right:6px;vertical-align:middle"></span>' + esc(x.nombre) + '</th>'; }).join('') + '<th>Canal</th><th>Estado · pago · entrega</th><th class="r">Total</th></tr></thead><tbody>';
     rows.forEach(function (p) {
       suma += total(p);
-      h += '<tr data-edit="' + esc(p.id) + '"><td class="num">' + cuando(p.fecha) + (p.pedidoEl ? '<span class="sub">pedido ' + corta(p.pedidoEl) + '</span>' : '') + '</td><td>' + esc(nombreCli(p)) + (p.nota ? '<span class="sub">✎ ' + esc(p.nota) + '</span>' : '') + '</td>' +
+      h += '<tr data-edit="' + esc(p.id) + '"' + (completo(p) ? ' style="opacity:.62"' : '') + '><td class="num">' + cuando(p.fecha) + (p.pedidoEl ? '<span class="sub">pedido ' + corta(p.pedidoEl) + '</span>' : '') + '</td><td>' + esc(nombreCli(p)) + (p.nota ? '<span class="sub">✎ ' + esc(p.nota) + '</span>' : '') + '</td>' +
         prods.map(function (x) { var q = p.items[x.id] || 0; tot[x.id] = (tot[x.id] || 0) + q; return '<td class="c"><span class="qty num' + (q ? '' : ' z') + '">' + (q || '·') + '</span>' + (q && precioDe(p, x.id) ? '<span class="sub num">' + money(q * precioDe(p, x.id)) + '</span>' : '') + '</td>'; }).join('') +
-        '<td>' + (p.canal ? '<span class="tag">' + esc(canal(p.canal)) + '</span>' : '') + '<span class="sub">' + (p.entrega === 'envio' ? 'Envío' : 'Retiro') + '</span></td><td><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">' + estBtn(p) + pagoBox(p) + '</div></td><td class="r num ys" style="font-size:16px;color:var(--crema)">' + money(total(p)) + '</td></tr>';
+        '<td>' + (p.canal ? '<span class="tag">' + esc(canal(p.canal)) + '</span>' : '') + '<span class="sub">' + (p.entrega === 'envio' ? 'Envío' : 'Retiro') + '</span></td><td><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">' + estBtn(p) + pagoBox(p) + entBtn(p) + '</div></td><td class="r num ys" style="font-size:16px;color:var(--crema)">' + money(total(p)) + '</td></tr>';
     });
     if (!rows.length) h += '<tr><td colspan="' + (prods.length + 5) + '" class="vacio">No hay pedidos acá. Tocá “+ Nuevo pedido” para cargar uno.</td></tr>';
     h += '</tbody>' + (rows.length ? '<tfoot><tr><td colspan="2">' + rows.length + ' pedidos</td>' + prods.map(function (x) { return '<td class="c num">' + (tot[x.id] || 0) + '</td>'; }).join('') + '<td colspan="2"></td><td class="r num">' + money(suma) + '</td></tr></tfoot>' : '');
@@ -645,9 +676,9 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   }
   $('buscar').addEventListener('input', renderPedidos);
   $('csv').addEventListener('click', function () {
-    var lin = [['Fecha pedido', 'Fecha entrega', 'Cliente'].concat(cfg.productos.map(function (x) { return x.nombre; }), ['Ajuste', 'Canal', 'Entrega', 'Estado', 'Pago', 'Total', 'Nota'])];
+    var lin = [['Fecha pedido', 'Fecha entrega', 'Cliente'].concat(cfg.productos.map(function (x) { return x.nombre; }), ['Ajuste', 'Canal', 'Entrega', 'Estado', 'Pago', 'Entregado', 'Total', 'Nota'])];
     filtrados().forEach(function (p) {
-      lin.push([p.pedidoEl || '', p.fecha, nombreCli(p)].concat(cfg.productos.map(function (x) { return p.items[x.id] || 0; }), [+p.ajuste || 0, canal(p.canal), p.entrega === 'envio' ? 'Envío' : 'Retiro', p.hecho ? 'Hecho' : 'No hecho', PAGO_TXT[estPago(p)], total(p), p.nota || '']));
+      lin.push([p.pedidoEl || '', p.fecha, nombreCli(p)].concat(cfg.productos.map(function (x) { return p.items[x.id] || 0; }), [+p.ajuste || 0, canal(p.canal), p.entrega === 'envio' ? 'Envío' : 'Retiro', p.hecho ? 'Hecho' : 'No hecho', PAGO_TXT[estPago(p)], p.entregado ? 'Sí' : 'No', total(p), p.nota || '']));
     });
     var csv = '﻿' + lin.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(';'); }).join('\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'pedidos-burole-' + HOY + '.csv'; a.click();
@@ -659,6 +690,11 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     if ((b = t.closest('[data-go]'))) return irA(b.dataset.go);
     if (t.closest('[data-salir]')) return api('POST', '/api/logout').then(function () { location.href = '/login'; });
     if ((b = t.closest('[data-filtro]'))) { filtroEst = b.dataset.filtro; return renderPedidos(); }
+    if ((b = t.closest('[data-fini]'))) { filtroIni = b.dataset.fini; return renderInicio(); }
+    if ((b = t.closest('[data-ent]'))) {
+      p = buscarPed(b.dataset.ent); if (!p) return;
+      p.entregado = !p.entregado; guardar('pedido', p, p.entregado ? '¡Entregado! ✓' : 'Marcado sin entregar'); return render();
+    }
     if ((b = t.closest('[data-hecho]'))) {
       p = buscarPed(b.dataset.hecho); if (!p) return;
       p.hecho = !p.hecho; guardar('pedido', p, p.hecho ? '¡Pedido hecho!' : 'Marcado como no hecho'); return render();
@@ -681,7 +717,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   function opts(el, val) { $$('.opt', el).forEach(function (o) { o.setAttribute('aria-pressed', o.dataset.v === String(val)); }); }
   function abrirPedido(p, clienteNombre) {
     edit = p || null;
-    form = p ? JSON.parse(JSON.stringify(p)) : { id: uid(), creado: Date.now(), fecha: HOY, pedidoEl: HOY, items: {}, canal: '', entrega: 'retiro', ajuste: 0, hecho: false, pagado: false, nota: '', extra: {} };
+    form = p ? JSON.parse(JSON.stringify(p)) : { id: uid(), creado: Date.now(), fecha: HOY, pedidoEl: HOY, items: {}, canal: '', entrega: 'retiro', ajuste: 0, hecho: false, pagado: false, entregado: false, nota: '', extra: {} };
     form.extra = form.extra || {};
     $('dlg-t').textContent = p ? 'Editar pedido' : 'Nuevo pedido';
     $('p-cliente').value = p ? nombreCli(p) : (clienteNombre || '');
@@ -695,7 +731,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
         '<div class="step"><button type="button" data-menos aria-label="Uno menos">−</button><input type="number" inputmode="numeric" min="0" aria-label="Cantidad ' + esc(x.nombre) + '"><button type="button" class="mas" data-mas aria-label="Uno más">+</button></div></div>';
     }).join('');
     $$('.pr').forEach(function (r) { r.querySelector('input').value = form.items[r.dataset.pr] || 0; });
-    opts($('p-canal'), form.canal); opts($('p-entrega'), form.entrega); opts($('p-hecho'), form.hecho ? 1 : 0); opts($('p-pagado'), form.pagado ? 1 : 0);
+    opts($('p-canal'), form.canal); opts($('p-entrega'), form.entrega); opts($('p-hecho'), form.hecho ? 1 : 0); opts($('p-pagado'), form.pagado ? 1 : 0); opts($('p-entregado'), form.entregado ? 1 : 0);
     $('p-borrar').hidden = !p;
     actualizar(); hintCliente();
     $('dlg').showModal();
@@ -721,7 +757,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   });
   $('p-prods').addEventListener('input', actualizar);
   $('p-ajuste').addEventListener('input', actualizar);
-  ['p-canal', 'p-entrega', 'p-hecho', 'p-pagado'].forEach(function (id) {
+  ['p-canal', 'p-entrega', 'p-hecho', 'p-pagado', 'p-entregado'].forEach(function (id) {
     $(id).addEventListener('click', function (e) {
       var o = e.target.closest('.opt'); if (!o) return;
       // El canal se puede dejar sin marcar (tocando de nuevo)
@@ -739,7 +775,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     if (!c) { c = { id: uid(), nombre: nombre, telefono: '', direccion: '', nota: '', creado: Date.now() }; D.cliente.push(c); guardar('cliente', c); }
     form.clienteId = c.id; form.cliente = c.nombre;
     form.fecha = $('p-fecha').value || HOY; form.nota = $('p-nota').value.trim();
-    form.canal = sel('p-canal'); form.entrega = sel('p-entrega'); form.hecho = sel('p-hecho') === '1'; form.pagado = sel('p-pagado') === '1'; form.sena = false; form.pedidoEl = $('p-pedido').value || '';
+    form.canal = sel('p-canal'); form.entrega = sel('p-entrega'); form.hecho = sel('p-hecho') === '1'; form.pagado = sel('p-pagado') === '1'; form.entregado = sel('p-entregado') === '1'; form.sena = false; form.pedidoEl = $('p-pedido').value || '';
     form.canal = form.canal || '';
     $$('[data-extra]').forEach(function (i) { form.extra[i.dataset.extra] = i.value.trim(); });
     // Se guarda el precio del momento: si después cambian los precios, los pedidos viejos no se alteran
@@ -757,38 +793,72 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   $('fab').addEventListener('click', function () { if (vista === 'clientes') abrirCliente(null); else abrirPedido(null); });
 
   // ===== CLIENTES =====
+  // La base de clientes se arma con los pedidos (del Sheet y del panel) + las fichas guardadas (teléfono, dirección, nota).
+  // Se une por nombre (sin tildes ni mayúsculas), así un pedido del Sheet suma al cliente aunque no tenga ficha.
+  var normN = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+  function clavePed(p) { var c = cliente(p.clienteId); return normN(c ? c.nombre : p.cliente); }
+  function pedidosDe(c) { var k = normN(c.nombre); return D.pedido.filter(function (p) { return (c.id && p.clienteId === c.id) || clavePed(p) === k; }); }
+  function baseClientes() {
+    var por = {};
+    D.cliente.forEach(function (c) { por[normN(c.nombre)] = { c: c, ps: [] }; });
+    D.pedido.forEach(function (p) {
+      var k = clavePed(p); if (!k) return;
+      if (!por[k]) por[k] = { c: { nombre: nombreCli(p) }, ps: [] };
+      por[k].ps.push(p);
+    });
+    return Object.keys(por).map(function (k) {
+      var x = por[k], ps = x.ps, prods = {};
+      ps.forEach(function (p) { lineas(p).forEach(function (l) { prods[l.p.id] = (prods[l.p.id] || 0) + l.q; }); });
+      return {
+        c: x.c, ps: ps, n: ps.length,
+        t: ps.reduce(function (s, p) { return s + total(p); }, 0),
+        debe: ps.reduce(function (s, p) { return s + restante(p); }, 0),
+        u: ps.reduce(function (m, p) { return p.fecha > m ? p.fecha : m; }, ''),
+        tel: x.c.telefono || (ps.filter(function (p) { return p.telefono; })[0] || {}).telefono || '',
+        prods: Object.keys(prods).map(function (id) { return { p: prod(id), q: prods[id] }; }).sort(function (a, b) { return b.q - a.q; })
+      };
+    });
+  }
   function renderClientes() {
     var q = $('buscar-cl').value.trim().toLowerCase();
-    var cs = D.cliente.filter(function (c) { return !q || (c.nombre + ' ' + (c.telefono || '') + ' ' + (c.direccion || '')).toLowerCase().indexOf(q) >= 0; })
-      .map(function (c) { var ps = D.pedido.filter(function (p) { return p.clienteId === c.id; }); return { c: c, n: ps.length, t: ps.reduce(function (s, p) { return s + total(p); }, 0), u: ps.reduce(function (m, p) { return p.fecha > m ? p.fecha : m; }, '') }; })
+    var cs = baseClientes().filter(function (x) { return !q || (x.c.nombre + ' ' + x.tel + ' ' + (x.c.direccion || '')).toLowerCase().indexOf(q) >= 0; })
       .sort(function (a, b) { return b.u < a.u ? -1 : b.u > a.u ? 1 : a.c.nombre.localeCompare(b.c.nombre); });
+    var tot = cs.reduce(function (s, x) { return s + x.t; }, 0);
     $('clientes').innerHTML = cs.length ? cs.map(function (x) {
-      var tel = (x.c.telefono || '').replace(/\D/g, '');
-      return '<article class="cl" data-cl="' + esc(x.c.id) + '"><b>' + esc(x.c.nombre) + '</b>' +
-        (x.c.telefono ? '<span class="d">📞 ' + esc(x.c.telefono) + (tel.length >= 8 ? ' · <a class="wa" target="_blank" rel="noopener" href="https://wa.me/' + (tel.indexOf('54') === 0 ? tel : '549' + tel) + '">WhatsApp</a>' : '') + '</span>' : '') +
+      var tel = x.tel.replace(/\D/g, '');
+      return '<article class="cl" data-cl="' + esc(x.c.nombre) + '"><b>' + esc(x.c.nombre) + '</b>' +
+        (x.tel ? '<span class="d">📞 ' + esc(x.tel) + (tel.length >= 8 ? ' · <a class="wa" target="_blank" rel="noopener" href="https://wa.me/' + (tel.indexOf('54') === 0 ? tel : '549' + tel) + '">WhatsApp</a>' : '') + '</span>' : '') +
         (x.c.direccion ? '<span class="d">📍 ' + esc(x.c.direccion) + '</span>' : '') +
-        '<span class="s"><span>' + x.n + ' pedido' + (x.n === 1 ? '' : 's') + (x.u ? ' · último ' + corta(x.u) : '') + '</span><b class="num">' + money(x.t) + '</b></span></article>';
-    }).join('') : '<p class="vacio">Todavía no hay clientes. Se agregan solos al cargar un pedido, o con “+ Nuevo cliente”.</p>';
+        (x.prods.length ? '<span class="prods-cl">' + x.prods.map(function (l) { return '<span><span class="dot" style="background:' + esc(l.p.color) + '"></span>' + l.q + ' × ' + esc(l.p.nombre) + '</span>'; }).join('') + '</span>' : '') +
+        '<span class="s"><span>' + x.n + ' pedido' + (x.n === 1 ? '' : 's') + (x.u ? ' · último ' + corta(x.u) : '') + '</span><b class="num" title="Total gastado">' + money(x.t) + '</b></span>' +
+        (x.debe ? '<span class="s2"><span class="falta">Debe</span><span class="falta num">' + money(x.debe) + '</span></span>' : '') + '</article>';
+    }).join('') + '<p class="vacio" style="grid-column:1/-1">' + cs.length + ' clientes · ' + money(tot) + ' en total</p>' : '<p class="vacio">Todavía no hay clientes. Se agregan solos con cada pedido, o con “+ Nuevo cliente”.</p>';
   }
   $('buscar-cl').addEventListener('input', renderClientes);
   $('clientes').addEventListener('click', function (e) {
     if (e.target.closest('a')) return;
-    var c = e.target.closest('[data-cl]'); if (c) abrirCliente(cliente(c.dataset.cl));
+    var el = e.target.closest('[data-cl]'); if (!el) return;
+    var x = baseClientes().filter(function (y) { return y.c.nombre === el.dataset.cl; })[0];
+    if (x) abrirCliente(x.c, x.tel);
   });
   var editCl = null;
-  function abrirCliente(c) {
-    editCl = c;
+  function abrirCliente(c, tel) {
+    // Un cliente que solo existe por sus pedidos (sin ficha) se abre igual; al guardar se le crea la ficha
+    editCl = c && c.id ? c : null;
+    var nuevoDesdePed = c && !c.id;
     $('cl-t').textContent = c ? c.nombre : 'Nuevo cliente';
-    $('c-nombre').value = c ? c.nombre : ''; $('c-tel').value = c ? c.telefono || '' : ''; $('c-dir').value = c ? c.direccion || '' : ''; $('c-nota').value = c ? c.nota || '' : '';
-    $('c-borrar').hidden = !c;
-    var ps = c ? D.pedido.filter(function (p) { return p.clienteId === c.id; }).sort(ordenar) : [];
-    $('c-pedidos').innerHTML = c ? '<div class="fld"><span class="fl">Pedidos (' + ps.length + ')</span>' + (ps.length ? '<div class="lista" style="display:flex">' + ps.slice(0, 10).map(tarjetaPedido).join('') + '</div>' : '') +
+    $('c-nombre').value = c ? c.nombre : ''; $('c-tel').value = c ? c.telefono || tel || '' : ''; $('c-dir').value = c ? c.direccion || '' : ''; $('c-nota').value = c ? c.nota || '' : '';
+    $('c-borrar').hidden = !editCl;
+    var ps = c ? pedidosDe(c).sort(ordenar) : [];
+    $('c-pedidos').innerHTML = c ? '<div class="fld"><span class="fl">Pedidos (' + ps.length + ') · ' + money(ps.reduce(function (s, p) { return s + total(p); }, 0)) + '</span>' + (ps.length ? '<div class="lista" style="display:flex">' + ps.slice(0, 10).map(tarjetaPedido).join('') + '</div>' : '') +
       '<button type="button" class="btn ghost sm" id="c-pedir" style="align-self:flex-start;margin-top:6px">+ Nuevo pedido para ' + esc(c.nombre.split(' ')[0]) + '</button></div>' : '';
+    if (nuevoDesdePed) $('c-borrar').hidden = true;
+    $('dlg-cl').dataset.nombre = c ? c.nombre : '';
     $('dlg-cl').showModal();
   }
   $('c-pedidos').addEventListener('click', function (e) {
-    if (e.target.id === 'c-pedir') { var n = editCl.nombre; $('dlg-cl').close(); abrirPedido(null, n); return; }
-    var p = e.target.closest('[data-edit]'); if (p && !e.target.closest('[data-hecho],.pago')) { $('dlg-cl').close(); }
+    if (e.target.id === 'c-pedir') { var n = $('dlg-cl').dataset.nombre; $('dlg-cl').close(); abrirPedido(null, n); return; }
+    var p = e.target.closest('[data-edit]'); if (p && !e.target.closest('[data-hecho],[data-pago],[data-ent]')) { $('dlg-cl').close(); }
   });
   $('nuevo-cl').addEventListener('click', function () { abrirCliente(null); });
   $('form-cl').addEventListener('submit', function (e) {
@@ -859,20 +929,45 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   $('board').addEventListener('dragover', function (e) { var c = e.target.closest('.col'); if (!c || !arr) return; e.preventDefault(); $$('.col.over').forEach(function (x) { if (x !== c) x.classList.remove('over'); }); c.classList.add('over'); });
   $('board').addEventListener('drop', function (e) { var c = e.target.closest('.col'), t = tarea(arr); if (!c || !t) return; e.preventDefault(); t.col = c.dataset.col; t.orden = Date.now(); guardar('tarea', t); renderTareas(); });
 
-  // ===== TRÁFICO (Analytics de ejemplo hasta conectar GA4) =====
+  // ===== TRÁFICO (GA4 real vía Apps Script; si todavía no llegó, datos de ejemplo marcados como tales) =====
   var visitas = [], seed = 42; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
   for (var i = 119; i >= 0; i--) { var dw = new Date(hoy.getTime() - i * DIA).getDay(); visitas.push({ fecha: iso(hoy.getTime() - i * DIA), v: Math.round((38 + (119 - i) * 0.4 + (dw === 5 || dw === 6 ? 22 : dw === 0 ? 14 : 0)) * (0.75 + rnd() * 0.5)) }); }
+  var CANAL_GA = { 'Direct': 'Entraron directo', 'Organic Search': 'Google', 'Organic Social': 'Redes', 'Paid Social': 'Redes (pago)', 'Paid Search': 'Google Ads', 'Referral': 'Otros sitios', 'Unassigned': 'Sin identificar', 'Cross-network': 'Google Ads (PMax)', 'Organic Video': 'Video', 'Email': 'Email' };
+  var DISP_GA = { mobile: 'Celular', desktop: 'Computadora', tablet: 'Tablet' };
+  function ga() { return D.config && D.config.ga && D.config.ga.dias && D.config.ga.dias.length ? D.config.ga : null; }
+  function gaEvento(g, ev) { return g.eventos.filter(function (e) { return e.evento === ev && enRango(e.fecha); }).reduce(function (s, e) { return s + e.n; }, 0); }
+  function sumaPor(lista, mapa) {
+    var t = {}; lista.filter(function (x) { return enRango(x.fecha); }).forEach(function (x) { var n = mapa[x.nombre] || x.nombre; t[n] = (t[n] || 0) + x.n; });
+    return Object.keys(t).map(function (k) { return { nombre: k, v: t[k] }; }).sort(function (a, b) { return b.v - a.v; });
+  }
   function renderTrafico() {
     var act = D.pedido.filter(function (p) { return enRango(p.fecha); }), web = act.filter(function (p) { return p.canal === 'web'; });
     $('t-pedidos').innerHTML = kpi('Pedidos', act.length, 'en el período', 'hero') + kpi('Por la web', web.length, act.length ? Math.round(web.length / act.length * 100) + '% de los pedidos' : '') +
       kpi('Facturado por la web', money(web.reduce(function (s, p) { return s + total(p); }, 0))) + kpi('Ticket promedio', act.length ? money(act.reduce(function (s, p) { return s + total(p); }, 0) / act.length) : '—');
-    var vis = visitas.slice(-(rango || 120)), u = vis.reduce(function (s, x) { return s + x.v; }, 0);
-    var wa = Math.round(u * 0.071), ped = Math.round(u * 0.028), ig = Math.round(u * 0.019);
+    var g = ga(), vis, u, wa, ped, ig, fuentes, disp;
+    if (g) {
+      var porDia = {}; g.dias.forEach(function (d) { porDia[d.fecha] = d.visitas; });
+      var dias = rango || 120; vis = [];
+      for (var k = dias - 1; k >= 0; k--) { var f = iso(hoy.getTime() - k * DIA); vis.push({ fecha: f, v: porDia[f] || 0 }); }
+      u = vis.reduce(function (s, x) { return s + x.v; }, 0);
+      wa = gaEvento(g, 'click_whatsapp'); ped = gaEvento(g, 'pedido_whatsapp'); ig = gaEvento(g, 'click_social');
+      fuentes = sumaPor(g.fuentes, CANAL_GA); disp = sumaPor(g.dispositivos, DISP_GA);
+    } else {
+      vis = visitas.slice(-(rango || 120)); u = vis.reduce(function (s, x) { return s + x.v; }, 0);
+      wa = Math.round(u * 0.071); ped = Math.round(u * 0.028); ig = Math.round(u * 0.019);
+      fuentes = [{ nombre: 'Instagram', v: Math.round(u * 0.46) }, { nombre: 'Entraron directo', v: Math.round(u * 0.24) }, { nombre: 'Google', v: Math.round(u * 0.15) }, { nombre: 'WhatsApp', v: Math.round(u * 0.1) }, { nombre: 'Otros', v: Math.round(u * 0.05) }];
+      disp = [{ nombre: 'Celular', v: Math.round(u * 0.83) }, { nombre: 'Computadora', v: Math.round(u * 0.15) }, { nombre: 'Tablet', v: Math.round(u * 0.02) }];
+    }
+    $$('[data-sec="trafico"] .demo').forEach(function (el) {
+      el.textContent = g ? 'Google Analytics · actualizado ' + new Date(g.actualizado).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Ejemplo · falta conectar Analytics';
+      el.style.borderStyle = g ? 'solid' : ''; el.style.color = g ? 'var(--verde2)' : ''; el.style.borderColor = g ? 'var(--verde2)' : '';
+    });
     $('t-clicks').innerHTML = kpi('Visitas', u.toLocaleString('es-AR'), 'personas que entraron') + kpi('Tocaron WhatsApp', wa, 'botones de contacto') + kpi('Armaron un pedido', ped, 'y lo mandaron por WhatsApp') + kpi('Fueron a Instagram', ig, 'desde la web');
-    $('t-frase').innerHTML = 'De cada <b>100 personas</b> que entran a la web, <b>' + Math.round(wa / u * 100) + '</b> tocan WhatsApp y <b>' + (ped / u * 100).toFixed(1).replace('.', ',') + '</b> arman un pedido completo.';
+    $('t-frase').innerHTML = u ? 'De cada <b>100 personas</b> que entran a la web, <b>' + Math.round(wa / u * 100) + '</b> tocan WhatsApp y <b>' + (ped / u * 100).toFixed(1).replace('.', ',') + '</b> arman un pedido completo.' : 'Todavía no hay visitas en este período.';
     chart($('ch-visitas'), vis, { label: 'Visitas por día', unidad: 'personas' });
-    barras($('fuentes'), [{ nombre: 'Instagram', v: Math.round(u * 0.46) }, { nombre: 'Entraron directo', v: Math.round(u * 0.24) }, { nombre: 'Google', v: Math.round(u * 0.15) }, { nombre: 'WhatsApp', v: Math.round(u * 0.1) }, { nombre: 'Otros', v: Math.round(u * 0.05) }], function (v) { return v.toLocaleString('es-AR'); });
-    barras($('dispositivos'), [{ nombre: 'Celular', v: Math.round(u * 0.83) }, { nombre: 'Computadora', v: Math.round(u * 0.15) }, { nombre: 'Tablet', v: Math.round(u * 0.02) }], function (v) { return Math.round(v / u * 100) + '%'; });
+    barras($('fuentes'), fuentes, function (v) { return v.toLocaleString('es-AR'); });
+    var tdisp = disp.reduce(function (s, x) { return s + x.v; }, 0) || 1;
+    barras($('dispositivos'), disp, function (v) { return Math.round(v / tdisp * 100) + '%'; });
   }
 
   // ===== AJUSTES =====
@@ -983,7 +1078,8 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     }
     $('cargando').hidden = true;
     vivo();
-    irA(TITULOS[location.hash.slice(1)] ? location.hash.slice(1) : 'resumen');
+    var h0 = location.hash.slice(1); if (h0 === 'resumen') h0 = 'inicio';
+    irA(TITULOS[h0] ? h0 : 'inicio');
   }).catch(function (e) {
     if (e.message !== 'sesion') { $('cargando').innerHTML = '<p class="vacio">No se pudo cargar. <a href="" style="color:var(--crema)">Reintentar</a></p>'; }
   });

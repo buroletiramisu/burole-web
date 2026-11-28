@@ -1,8 +1,9 @@
 # Google Sheet ⇄ panel en vivo (dos sentidos)
 
 - **Sheet → panel**: cargás, cambiás o borrás un pedido en el Sheet y en ~10 segundos se ve en el admin.
-- **Panel → Sheet**: crear, editar, marcar hecho/seña/pago o borrar un pedido en el admin lo escribe en el Sheet al instante.
-- Hecho = se hizo · Seña = pagaron una parte · Pago = pagado completo. Iguales en los dos lados.
+- **Panel → Sheet**: crear, editar, marcar hecho/pago/entregado o borrar un pedido en el admin lo escribe en el Sheet al instante, con los desplegables en color (Si verde / No rojo).
+- Hecho = se hizo · Pago = pagado · última columna = "Entregado". Iguales en los dos lados.
+- **Analytics → panel**: cada hora el mismo script trae visitas, clicks y pedidos armados en la web desde GA4 (pestaña Tráfico).
 
 ## Cómo funciona
 1. El Apps Script (`apps-script.gs`) manda todos los pedidos a `admin.burole.com.ar/api/sheet` con cada cambio (y cada 5 min por las dudas).
@@ -14,12 +15,13 @@ Los clientes, tareas y ajustes viven solo en el panel. Por seguridad, si el Shee
 ## Formato de la hoja
 Usa el Sheet **Burole General**, pestaña **Clientes Estado**, tal como está hoy. No hace falta cambiar nada:
 
-`Fecha Pedido | Clientes | Fecha Entrega | Telefono | Pedido | Unidades | $$ | $$ Total | Hecho | Seña (50%) | Pago | (nota)`
+`Fecha Pedido | Clientes | Fecha Entrega | Telefono | Pedido | Unidades | $$ | $$ Total | Hecho | Pago | (Entregado, sin título)`
 
 - Una fila por producto. Las filas con la misma Fecha Pedido + Cliente + Fecha Entrega se juntan en un solo pedido.
 - Pedido: nombre del producto igual que en Ajustes del panel (tildes y mayúsculas no importan).
-- Hecho / Seña / Pago: "Si" o "No". Teléfono y la última columna (ej. "Entregado") van a la nota.
-- El total lo calcula el panel con los precios de Ajustes (hoy coinciden con la columna $$).
+- Hecho / Pago: "Si" o "No". Última columna: "Entregado" o vacía. El teléfono va a la ficha del cliente.
+- El panel usa el precio de la columna $$ de cada fila (si no hay, el de Ajustes).
+- Las filas que escribe el panel copian formato y desplegables de la primera fila de pedidos (no borrar el formato de esa fila).
 
 ## Instalación (una vez)
 1. Cloudflare › burole-admin › Settings › Variables and Secrets › secreto `SHEET_TOKEN` (la clave larga).
@@ -27,5 +29,7 @@ Usa el Sheet **Burole General**, pestaña **Clientes Estado**, tal como está ho
 3. ⚙️ Configuración del proyecto › Propiedades del script › `SHEET_TOKEN` con la misma clave.
 4. Elegir la función `instalar` › Ejecutar › aceptar permisos.
 5. Implementar › Nueva implementación › tipo **App web** › Ejecutar como: **Yo** · Quién tiene acceso: **Cualquier usuario** › Implementar. Copiar la URL (termina en `/exec`) y ponerla en `SHEET_WEBAPP_URL` de `admin/wrangler.jsonc`.
+
+6. Analytics: en el editor, Servicios › + › **Google Analytics Data API** › Agregar. Volver a ejecutar `instalar` (pide permiso de Analytics). La propiedad de G-X8E5VR962N se encuentra sola.
 
 Si después cambiás el script, usá Implementar › Gestionar implementaciones › editar › Versión nueva, así la URL no cambia.
