@@ -9,10 +9,15 @@
  *   Fecha Pedido | Clientes | Fecha Entrega | Telefono | Pedido | Unidades | $$ | $$ Total | Hecho | Seña (50%) | Pago | (nota)
  * Una fila por producto. Las filas con la misma Fecha Pedido + Cliente + Fecha Entrega forman un pedido.
  * Hecho = se hizo · Seña = pagaron una parte · Pago = pagado completo.
+ *
+ * Pestaña "Egresos" (gastos del día a día), también en los dos sentidos:
+ *   Fecha | Gastos Mensuales | Egreso | Cantidad | Precio Unitario (fórmula) ... | Total
+ * Una fila por compra. Egreso = lo que se pagó en total. El precio unitario lo sigue calculando la fórmula del Sheet.
  */
 
 var HOJA = 'Clientes Estado';
 var URL_PANEL = 'https://admin.burole.com.ar/api/sheet';
+var HOJA_EG = 'Egresos';
 
 function norm_(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 function fecha_(v) { return v instanceof Date ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(v || '').trim(); }
@@ -91,6 +96,102 @@ function pedidos_(L) {
 /** Activador "al cambiar": se ejecuta con cada edición, fila agregada o borrada. */
 function alCambiar(e) { enviarTodo(); }
 
+// ===== Egresos =====
+/** Lee la pestaña Egresos: encabezados en la fila donde están "Fecha" y "Egreso"; termina en la fila "Total". */
+function leerEg_() {
+  var hoja = SpreadsheetApp.getActive().getSheetByName(HOJA_EG);
+  if (!hoja) throw new Error('No existe la pestaña "' + HOJA_EG + '"');
+  var datos = hoja.getDataRange().getValues(), h = -1, col = {}, fin = datos.length;
+  for (var i = 0; i < Math.min(datos.length, 10) && h < 0; i++) {
+    var enc = datos[i].map(norm_);
+    if (enc.indexOf('fecha') < 0 || enc.indexOf('egreso') < 0) continue;
+    h = i;
+    enc.forEach(function (n, c) {
+      if (n === 'fecha') col.fecha = c;
+      else if (n === 'egreso' || n === 'total' || n === 'monto') col.monto = c;
+      else if (n === 'cantidad' || n === 'unidades') col.cant = c;
+      else if (n.indexOf('precio') === 0) col.unit = c;
+      else if (n && col.item == null) col.item = c; // "Gastos Mensuales" (o como se llame la columna del detalle)
+    });
+  }
+  if (h < 0 || col.item == null || col.monto == null) throw new Error('No encuentro los encabezados de Egresos (Fecha, Gastos Mensuales, Egreso)');
+  for (var r = h + 1; r < datos.length; r++) if (datos[r].some(function (v) { return norm_(v) === 'total'; })) { fin = r; break; }
+  return { hoja: hoja, datos: datos, h: h, col: col, fin: fin }; // fin = índice (desde 0) de la fila "Total"
+}
+function numero_(v) { return typeof v === 'number' ? v : +String(v || '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.') || 0; }
+
+/** Cada compra con su id: fecha + detalle + cuántas iguales hubo antes (por si se repite el mismo día). */
+function gastos_(L) {
+  var col = L.col, vistos = {}, out = [];
+  for (var r = L.h + 1; r < L.fin; r++) {
+    var f = L.datos[r], item = String(f[col.item] || '').trim();
+    if (!item) continue;
+    var fecha = col.fecha != null ? fecha_(f[col.fecha]) : '', k = fecha + '|' + norm_(item);
+    vistos[k] = (vistos[k] || 0) + 1;
+    out.push({ fila: r + 1, id: hash_('eg|' + k + '|' + vistos[k]), fecha: fecha, item: item,
+      cantidad: col.cant != null ? numero_(f[col.cant]) || 1 : 1, monto: Math.round(numero_(f[col.monto])) });
+  }
+  return out;
+}
+
+/** Manda todos los egresos al panel (se llama junto con los pedidos). */
+function enviarEgresos_() {
+  var lista = gastos_(leerEg_()).map(function (g) { return { id: g.id, fecha: g.fecha, item: g.item, cantidad: g.cantidad, monto: g.monto }; });
+  var res = UrlFetchApp.fetch(URL_PANEL + '/egresos', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + token_() },
+    payload: JSON.stringify({ egresos: lista })
+  });
+  if (res.getResponseCode() !== 200) throw new Error('El panel (egresos) respondió ' + res.getResponseCode() + ': ' + res.getContentText());
+}
+
+/** Crea o actualiza una compra desde el panel. Devuelve su id. */
+function guardarGasto_(id, g) {
+  if (!g || !String(g.item || '').trim()) throw new Error('Falta qué se compró');
+  var L = leerEg_(), col = L.col, hoja = L.hoja, lista = gastos_(L), fila = 0;
+  lista.forEach(function (x) { if (id && x.id === id) fila = x.fila; });
+  if (!fila) {
+    // Primera fila vacía de la plantilla; si no hay, una fila nueva antes del "Total" (copiando formato y fórmulas)
+    for (var r = L.h + 1; r < L.fin && !fila; r++) {
+      var f = L.datos[r];
+      if (!String(f[col.item] || '').trim() && !String(f[col.monto] || '').trim()) fila = r + 1;
+    }
+    if (!fila) {
+      var ult = L.fin; // fila (desde 1) del último renglón antes del Total
+      hoja.insertRowAfter(ult);
+      hoja.getRange(ult, 1, 1, hoja.getLastColumn()).copyTo(hoja.getRange(ult + 1, 1, 1, hoja.getLastColumn()));
+      fila = ult + 1;
+      // La suma del Total tiene que incluir la fila nueva
+      var tot = hoja.getRange(fila + 1, col.monto + 1), fx = tot.getFormula();
+      var m = fx.match(/^=SUM\(([A-Z]+)(\d+):([A-Z]+)(\d+)\)$/i);
+      if (m) tot.setFormula('=SUM(' + m[1] + m[2] + ':' + m[3] + fila + ')');
+    }
+  }
+  var poner = function (c, v) { if (c != null) { var rg = hoja.getRange(fila, c + 1); if (!rg.getFormula()) rg.setValue(v); } };
+  poner(col.fecha, aFecha_(g.fecha));
+  poner(col.item, String(g.item).trim());
+  poner(col.monto, Math.round(+g.monto || 0));
+  poner(col.cant, +g.cantidad || 1);
+  SpreadsheetApp.flush();
+  var nuevo = '';
+  gastos_(leerEg_()).forEach(function (x) { if (x.fila === fila) nuevo = x.id; });
+  return nuevo;
+}
+
+/** Borra una compra: vacía la fila (la plantilla y sus fórmulas quedan). */
+function borrarGasto_(id) {
+  var L = leerEg_(), col = L.col;
+  gastos_(L).forEach(function (x) {
+    if (x.id !== id) return;
+    [col.fecha, col.item, col.monto, col.cant].forEach(function (c) {
+      if (c == null) return;
+      var rg = L.hoja.getRange(x.fila, c + 1);
+      if (!rg.getFormula()) rg.clearContent();
+    });
+  });
+  return id;
+}
+
 /** Lee la pestaña completa y la manda al panel. También podés correrla a mano para probar. */
 function enviarTodo() {
   var lock = LockService.getScriptLock();
@@ -106,6 +207,8 @@ function enviarTodo() {
     var out = JSON.parse(res.getContentText());
     if (out.avisos && out.avisos.length) SpreadsheetApp.getActive().toast('Revisar: ' + out.avisos.join(', '), 'Burolé', 6);
   } finally {
+    // Los egresos van aparte: si fallan, los pedidos igual se sincronizan
+    try { enviarEgresos_(); } catch (err) { console.warn(err); }
     lock.releaseLock();
   }
 }
@@ -118,7 +221,9 @@ function doPost(e) {
     var b = JSON.parse(e.postData.contents);
     if (!b.token || b.token !== token_()) return salida({ ok: false, error: 'Prohibido' });
     if (!lock.tryLock(20000)) return salida({ ok: false, error: 'Sheet ocupado, probá de nuevo' });
-    var id = b.accion === 'borrar' ? borrarPedido_(b.id) : guardarPedido_(b.id, b.pedido);
+    var id = b.accion === 'gasto_borrar' ? borrarGasto_(b.id)
+      : b.accion === 'gasto_guardar' ? guardarGasto_(b.id, b.gasto)
+      : b.accion === 'borrar' ? borrarPedido_(b.id) : guardarPedido_(b.id, b.pedido);
     return salida({ ok: true, id: id });
   } catch (err) {
     return salida({ ok: false, error: String(err.message || err) });

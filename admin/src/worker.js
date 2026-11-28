@@ -6,7 +6,7 @@
 const COOKIE = 'burole_admin';
 const SESION_DIAS = 14;
 const PUBLICAS = ['/login', '/favicon.svg', '/robots.txt'];
-const TIPOS = ['pedido', 'cliente', 'tarea', 'config'];
+const TIPOS = ['pedido', 'cliente', 'tarea', 'config', 'gasto'];
 
 let esquemaListo = false;
 async function esquema(db) {
@@ -176,6 +176,42 @@ async function sincronizarSheet(env, req) {
   return json({ ok: true, pedidos: vistos.size, cambios, borrados, avisos: [...avisos].slice(0, 10) });
 }
 
+// ===== Google Sheet (pestaña Egresos) -> gastos =====
+// Igual que los pedidos: el Apps Script manda todas las compras y la base queda como espejo (id "eg_<id>").
+async function sincronizarEgresos(env, req) {
+  if (!env.SHEET_TOKEN || env.SHEET_TOKEN.length < 24) return json({ error: 'Falta configurar SHEET_TOKEN' }, 503);
+  const auth = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!igualSeguro(auth, env.SHEET_TOKEN)) return json({ error: 'Prohibido' }, 403);
+  const texto = await req.text();
+  if (texto.length > 2000000) return json({ error: 'Demasiado grande' }, 413);
+  let body;
+  try { body = JSON.parse(texto); } catch (e) { return json({ error: 'JSON inválido' }, 400); }
+  const filas = Array.isArray(body.egresos) ? body.egresos.slice(0, 5000) : null;
+  if (!filas) return json({ error: 'Faltan egresos' }, 400);
+
+  const { results: previos } = await env.DB.prepare("SELECT id, data FROM items WHERE kind = 'gasto'").all();
+  const previo = new Map(previos.map((r) => [r.id, r.data]));
+  const ahora = Date.now(), vistos = new Set(), stmts = [];
+  for (const f of filas) {
+    const idFila = String((f && f.id) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60);
+    const item = String((f && f.item) || '').trim().slice(0, 120);
+    if (!idFila || !item) continue;
+    const id = 'eg_' + idFila;
+    if (vistos.has(id)) continue;
+    vistos.add(id);
+    const data = JSON.stringify({ id, origen: 'sheet', fecha: fechaIso(f.fecha), item, cantidad: Math.max(0, +f.cantidad || 1), monto: numero(f.monto) });
+    if (previo.get(id) !== data)
+      stmts.push(env.DB.prepare('INSERT INTO items (kind, id, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT(kind, id) DO UPDATE SET data = excluded.data, updated = excluded.updated').bind('gasto', id, data, ahora));
+  }
+  if (vistos.size === 0 && previo.size > 3) return json({ error: 'Egresos llegó vacío: no borro nada por seguridad' }, 409);
+  let borrados = 0;
+  for (const id of previo.keys()) if (!vistos.has(id)) { stmts.push(env.DB.prepare("DELETE FROM items WHERE kind = 'gasto' AND id = ?").bind(id)); borrados++; }
+  const cambios = stmts.length - borrados;
+  if (stmts.length) stmts.push(subirVersion(env.DB));
+  for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
+  return json({ ok: true, egresos: vistos.size, cambios, borrados });
+}
+
 // ===== Panel -> Google Sheet =====
 // El Sheet valida la columna Pedido con nombres sin tilde y en mayúscula ("Clasico Mediano"): se convierte así
 const nombreSheet = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\S+/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase());
@@ -198,6 +234,16 @@ async function aSheet(env, accion, idViejo, ped) {
       hecho: !!ped.hecho, sena: !!ped.pagado, pagado: !!ped.pagado
     };
   }
+  return llamarSheet(env, cuerpo);
+}
+// Compra del panel -> pestaña Egresos (misma app web, otra acción)
+async function gastoASheet(env, accion, idViejo, g) {
+  if (!env.SHEET_WEBAPP_URL || !env.SHEET_TOKEN) return null;
+  const cuerpo = { token: env.SHEET_TOKEN, accion, id: idViejo && idViejo.startsWith('eg_') ? idViejo.slice(3) : '' };
+  if (g) cuerpo.gasto = { fecha: g.fecha, item: g.item, cantidad: g.cantidad, monto: g.monto };
+  return llamarSheet(env, cuerpo);
+}
+async function llamarSheet(env, cuerpo) {
   const r = await fetch(env.SHEET_WEBAPP_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo), redirect: 'follow' });
   let out = {};
   try { out = await r.json(); } catch (e) {}
@@ -209,7 +255,7 @@ async function api(env, req, url) {
   const p = url.pathname;
   if (p === '/api/datos' && req.method === 'GET') {
     const { results } = await env.DB.prepare('SELECT kind, id, data FROM items').all();
-    const out = { pedido: [], cliente: [], tarea: [], config: {} };
+    const out = { pedido: [], cliente: [], tarea: [], gasto: [], config: {} };
     for (const r of results) {
       const d = JSON.parse(r.data);
       if (r.kind === 'config') out.config[r.id] = d;
@@ -236,6 +282,14 @@ async function api(env, req, url) {
         try { s = await aSheet(env, 'guardar', id, data); } catch (e) { return json({ error: 'No se pudo escribir en el Sheet: ' + e.message }, 502); }
         if (s && s.id) { idFinal = 'sh_' + String(s.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60); data.id = idFinal; data.origen = 'sheet'; }
       }
+      if (kind === 'gasto') {
+        const item = String(data.item || '').trim().slice(0, 120);
+        if (!item) return json({ error: 'Falta qué se compró' }, 400);
+        data = { id, fecha: fechaIso(data.fecha) || new Date().toISOString().slice(0, 10), item, cantidad: Math.max(0, +data.cantidad || 1), monto: numero(data.monto) };
+        let s;
+        try { s = await gastoASheet(env, 'gasto_guardar', id, data); } catch (e) { return json({ error: 'No se pudo escribir en el Sheet: ' + e.message }, 502); }
+        if (s && s.id) { idFinal = 'eg_' + String(s.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60); data.id = idFinal; data.origen = 'sheet'; }
+      }
       const stmts = [env.DB.prepare('INSERT INTO items (kind, id, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT(kind, id) DO UPDATE SET data = excluded.data, updated = excluded.updated')
         .bind(kind, idFinal, JSON.stringify(data), Date.now())];
       if (idFinal !== id) stmts.push(env.DB.prepare('DELETE FROM items WHERE kind = ? AND id = ?').bind(kind, id));
@@ -246,6 +300,9 @@ async function api(env, req, url) {
     if (req.method === 'DELETE') {
       if (kind === 'pedido' && id.startsWith('sh_')) {
         try { await aSheet(env, 'borrar', id, null); } catch (e) { return json({ error: 'No se pudo borrar en el Sheet: ' + e.message }, 502); }
+      }
+      if (kind === 'gasto' && id.startsWith('eg_')) {
+        try { await gastoASheet(env, 'gasto_borrar', id, null); } catch (e) { return json({ error: 'No se pudo borrar en el Sheet: ' + e.message }, 502); }
       }
       await env.DB.batch([env.DB.prepare('DELETE FROM items WHERE kind = ? AND id = ?').bind(kind, id), subirVersion(env.DB)]);
       return json({ ok: true });
@@ -266,6 +323,7 @@ export default {
     }
     // Entrada del Google Sheet: no usa sesión, se autentica con SHEET_TOKEN en el header Authorization
     if (p === '/api/sheet' && req.method === 'POST') return sincronizarSheet(env, req);
+    if (p === '/api/sheet/egresos' && req.method === 'POST') return sincronizarEgresos(env, req);
     if (p === '/api/logout' && req.method === 'POST') {
       const t = leerCookie(req);
       if (t) await env.DB.prepare('DELETE FROM sesiones WHERE token = ?').bind(await huella(t)).run();
