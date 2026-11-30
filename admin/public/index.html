@@ -396,7 +396,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
       <div class="card"><p class="frase" id="t-frase"></p></div>
       <div class="sec-t"><h2 class="ys">3 · Visitas</h2><p>Cuánta gente entró y de dónde vino</p><span class="demo">Ejemplo · falta conectar Analytics</span></div>
       <div class="grid two">
-        <div class="card"><div class="card-h"><h2 class="ys">Visitas por día</h2><p>Personas</p></div><div class="chart" id="ch-visitas"></div></div>
+        <div class="card"><div class="card-h"><h2 class="ys">Visitas por día</h2><p>Personas · desde el 24/11</p></div><div class="chart" id="ch-visitas"></div></div>
         <div class="card"><div class="card-h"><h2 class="ys">De dónde vienen</h2><p>Visitas</p></div><div class="bars" id="fuentes"></div></div>
       </div>
       <div class="card"><div class="card-h"><h2 class="ys">Desde qué entran</h2></div><div class="bars" id="dispositivos"></div></div>
@@ -1017,7 +1017,13 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   for (var i = 119; i >= 0; i--) { var dw = new Date(hoy.getTime() - i * DIA).getDay(); visitas.push({ fecha: iso(hoy.getTime() - i * DIA), v: Math.round((38 + (119 - i) * 0.4 + (dw === 5 || dw === 6 ? 22 : dw === 0 ? 14 : 0)) * (0.75 + rnd() * 0.5)) }); }
   var CANAL_GA = { 'Direct': 'Entraron directo', 'Organic Search': 'Google', 'Organic Social': 'Redes', 'Paid Social': 'Redes (pago)', 'Paid Search': 'Google Ads', 'Referral': 'Otros sitios', 'Unassigned': 'Sin identificar', 'Cross-network': 'Google Ads (PMax)', 'Organic Video': 'Video', 'Email': 'Email' };
   var DISP_GA = { mobile: 'Celular', desktop: 'Computadora', tablet: 'Tablet' };
-  function ga() { return D.config && D.config.ga && D.config.ga.dias && D.config.ga.dias.length ? D.config.ga : null; }
+  // Burolé abrió el 24/11/2026: lo anterior en GA4 son pruebas y no cuenta en Tráfico
+  var LANZAMIENTO = '2026-11-24';
+  function desdeLanz(l) { return (l || []).filter(function (x) { return x.fecha >= LANZAMIENTO; }); }
+  function ga() {
+    var c = D.config && D.config.ga; if (!c || !c.dias || !c.dias.length) return null;
+    return { actualizado: c.actualizado, dias: desdeLanz(c.dias), eventos: desdeLanz(c.eventos), fuentes: desdeLanz(c.fuentes), dispositivos: desdeLanz(c.dispositivos) };
+  }
   function gaEvento(g, ev) { return g.eventos.filter(function (e) { return e.evento === ev && enRango(e.fecha); }).reduce(function (s, e) { return s + e.n; }, 0); }
   function gaValor(g, ev) { return g.eventos.filter(function (e) { return e.evento === ev && enRango(e.fecha); }).reduce(function (s, e) { return s + (+e.valor || 0); }, 0); }
   function sumaPor(lista, mapa) {
@@ -1042,7 +1048,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     if (g) {
       var porDia = {}; g.dias.forEach(function (d) { porDia[d.fecha] = d.visitas; });
       var dias = rango || 120; vis = [];
-      for (var k = dias - 1; k >= 0; k--) { var f = iso(hoy.getTime() - k * DIA); vis.push({ fecha: f, v: porDia[f] || 0 }); }
+      for (var k = dias - 1; k >= 0; k--) { var f = iso(hoy.getTime() - k * DIA); if (f >= LANZAMIENTO) vis.push({ fecha: f, v: porDia[f] || 0 }); }
       u = vis.reduce(function (s, x) { return s + x.v; }, 0);
       wa = gaEvento(g, 'click_whatsapp'); ped = gaEvento(g, 'pedido_whatsapp'); ig = gaEvento(g, 'click_social');
       fuentes = sumaPor(g.fuentes, CANAL_GA); disp = sumaPor(g.dispositivos, DISP_GA);
