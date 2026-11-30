@@ -1267,7 +1267,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   }
   function avisarNuevos(nuevos) {
     plimm();
-    toast(nuevos.length === 1 ? '🔔 Nuevo pedido de ' + nombreCli(nuevos[0]) : '🔔 ' + nuevos.length + ' pedidos nuevos');
+    toast(nuevos.length === 1 ? (nuevos[0].canal === 'web' ? '🌐 Pedido web de ' : '🔔 Nuevo pedido de ') + nombreCli(nuevos[0]) : '🔔 ' + nuevos.length + ' pedidos nuevos');
     nuevos.forEach(function (p) {
       $$('[data-edit="' + p.id + '"]').forEach(function (el) {
         el.classList.add('nuevo');

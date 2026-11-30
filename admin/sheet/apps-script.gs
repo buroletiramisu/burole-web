@@ -10,6 +10,9 @@
  * Una fila por producto. Las filas con la misma Fecha Pedido + Cliente + Fecha Entrega forman un pedido.
  * Hecho = se hizo · Pago = pagado · última columna = "Entregado" o vacía.
  *
+ * Pedidos armados en burole.com.ar: llegan por el panel (doPost, igual que los del admin) con una nota en la celda
+ * del cliente: "Web BU-3011-ABC · Entrega a confirmar · Retiro".
+ *
  * Pestaña "Egresos" (gastos del día a día), también en los dos sentidos:
  *   Fecha | Gastos Mensuales | Egreso | Cantidad | Precio Unitario (fórmula) ... | Total
  * Una fila por compra. Egreso = lo que se pagó en total. El precio unitario lo sigue calculando la fórmula del Sheet.
@@ -329,6 +332,8 @@ function guardarPedido_(id, p) {
     var antes = u.nueva ? false : entregado_(L.datos[u.fila - 1][col.ent]);
     if (u.nueva || antes !== !!p.entregado) poner(u.fila, col.ent, p.entregado ? 'Entregado' : '');
   });
+  // Pedido de la web: el código BU-… queda como nota en la celda del cliente (pasá el mouse para verlo)
+  if (p.notaCelda) usadas.forEach(function (u) { hoja.getRange(u.fila, col.cli + 1).setNote(String(p.notaCelda)); });
   // Filas que sobraron del pedido viejo (producto sacado): se borran de abajo hacia arriba
   sobran.sort(function (a, b) { return b - a; }).forEach(function (n) { hoja.deleteRow(n); });
 

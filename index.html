@@ -754,7 +754,20 @@ button.wa{font-family:inherit;cursor:pointer}
       }
     });
     try { var w = window.open(url, '_blank'); if (w) w.opener = null; } catch (err) {}
+    anotar({ codigo: code, nombre: name, entrega: envio ? 'envio' : 'retiro', direccion: envio ? addr : '', items: c.items.map(function (x) { return { id: x.item_id, n: x.quantity }; }) });
   });
+
+  // text/plain: así el navegador no hace consulta previa (CORS) y el envío sobrevive aunque se abra la app de WhatsApp
+  // El pedido queda anotado solo en el Google Sheet de Burolé y en el panel (con el código para cruzarlo con el WhatsApp).
+  // Si falla no pasa nada: el pedido igual sale por WhatsApp como siempre. Un solo envío por código.
+  var anotados = {};
+  function anotar(p) {
+    if (anotados[p.codigo]) return;
+    anotados[p.codigo] = 1;
+    try {
+      fetch('https://admin.burole.com.ar/api/pedido-web', { method: 'POST', mode: 'cors', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify(p) }).catch(function () {});
+    } catch (e) {}
+  }
 
   // Barra del carrito: se oculta cuando el panel de pedido está a la vista
   try {

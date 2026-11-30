@@ -192,7 +192,8 @@ async function sincronizarSheet(env, req) {
   // Seguro: si el Sheet llega sin ningún pedido válido y en la base hay varios, no se borra nada (evita vaciar todo por un error de lectura)
   if (vistos.size === 0 && previo.size > 3) return json({ error: 'El Sheet llegó vacío: no borro los pedidos por seguridad' }, 409);
   let borrados = 0;
-  for (const id of previo.keys()) if (!vistos.has(id)) { stmts.push(env.DB.prepare("DELETE FROM items WHERE kind = 'pedido' AND id = ?").bind(id)); borrados++; }
+  // Los pedidos web que no se pudieron anotar en el Sheet (id web_…) no se borran solos: se ven en el panel hasta que alguien los resuelva
+  for (const id of previo.keys()) if (!vistos.has(id) && !id.startsWith('web_')) { stmts.push(env.DB.prepare("DELETE FROM items WHERE kind = 'pedido' AND id = ?").bind(id)); borrados++; }
   const cambios = stmts.length - borrados;
   if (stmts.length) stmts.push(subirVersion(env.DB));
   for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
@@ -266,7 +267,7 @@ async function sincronizarEgresos(env, req) {
 const nombreSheet = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\S+/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase());
 // Cada alta, cambio o borrado de un pedido en el panel se escribe primero en el Sheet (app web del Apps Script).
 // Si el Sheet no responde, no se guarda: así los dos lados nunca quedan distintos.
-async function aSheet(env, accion, idViejo, ped) {
+async function aSheet(env, accion, idViejo, ped, notaCelda) {
   if (!env.SHEET_WEBAPP_URL || !env.SHEET_TOKEN) return null; // sin app web configurada: el panel guarda solo en la base
   const cuerpo = { token: env.SHEET_TOKEN, accion, id: idViejo && idViejo.startsWith('sh_') ? idViejo.slice(3) : '' };
   if (ped) {
@@ -282,6 +283,7 @@ async function aSheet(env, accion, idViejo, ped) {
       items: prods.filter((x) => (ped.items || {})[x.id] > 0).map((x) => ({ nombre: nombreSheet(x.nombre), cantidad: ped.items[x.id], precio: (ped.precios && ped.precios[x.id]) || x.precio || 0 })),
       hecho: !!ped.hecho, pagado: !!ped.pagado, entregado: !!ped.entregado, telefono
     };
+    if (notaCelda) cuerpo.pedido.notaCelda = String(notaCelda).slice(0, 500);
   }
   return llamarSheet(env, cuerpo);
 }
@@ -301,6 +303,87 @@ async function llamarSheet(env, cuerpo) {
   try { out = await r.json(); } catch (e) {}
   if (!r.ok || !out.ok) throw new Error(out.error || 'El Sheet no respondió');
   return out; // { ok, id } con el id nuevo del pedido en el Sheet
+}
+
+// ===== Pedido armado en burole.com.ar -> Sheet + panel =====
+// La web manda el pedido al tocar "Pedir por WhatsApp". Se escribe en el Sheet como cualquier pedido del panel
+// (canal Web, No hecho, Sin cobrar) y el código BU-… queda en la nota para cruzarlo con el WhatsApp.
+// Es pública: los precios se toman de Ajustes (no de la web), y hay límites por IP y por día contra el spam.
+const ORIGENES_WEB = ['https://burole.com.ar', 'https://www.burole.com.ar'];
+const WEB_PROD = { med_clasico: 'cm', gde_clasico: 'cg', med_pistacho: 'pm', gde_pistacho: 'pg', mini_clasico: 'mini', mini_pistacho: 'mini' };
+const MAX_WEB_DIA = 40;
+const webIps = new Map();
+const corsWeb = (req) => {
+  const o = req.headers.get('origin') || '';
+  return ORIGENES_WEB.includes(o) ? { 'access-control-allow-origin': o, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'origin' } : {};
+};
+const hoyBA = (dias = 0) => new Date(Date.now() - 3 * 3600000 + dias * 86400000).toISOString().slice(0, 10);
+
+async function pedidoWeb(env, req) {
+  const cors = corsWeb(req);
+  if (!cors['access-control-allow-origin']) return json({ error: 'Prohibido' }, 403);
+  // Límite simple por IP: 4 pedidos cada 10 minutos
+  const ip = req.headers.get('cf-connecting-ip') || '?', ahora = Date.now();
+  const marcas = (webIps.get(ip) || []).filter((t) => ahora - t < 600000);
+  if (marcas.length >= 4) return json({ error: 'Demasiados pedidos seguidos' }, 429, cors);
+  marcas.push(ahora); webIps.set(ip, marcas);
+  if (webIps.size > 5000) webIps.clear();
+
+  const texto = await req.text();
+  if (texto.length > 5000) return json({ error: 'Demasiado grande' }, 413, cors);
+  let b;
+  try { b = JSON.parse(texto); } catch (e) { return json({ error: 'JSON inválido' }, 400, cors); }
+  const codigo = String(b.codigo || '').trim();
+  if (!/^BU-\d{4}-[A-Z0-9]{3}$/.test(codigo)) return json({ error: 'Código inválido' }, 400, cors);
+  const nombre = String(b.nombre || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (nombre.length < 2) return json({ error: 'Falta el nombre' }, 400, cors);
+  const envio = b.entrega === 'envio';
+  const direccion = String(b.direccion || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+
+  const cfgRow = await env.DB.prepare("SELECT data FROM items WHERE kind = 'config' AND id = 'general'").first();
+  const prods = (cfgRow && JSON.parse(cfgRow.data).productos) || PROD_BASE;
+  const items = {}, precios = {}, minis = [];
+  for (const it of (Array.isArray(b.items) ? b.items.slice(0, 10) : [])) {
+    const clave = String(it && it.id || ''), pid = WEB_PROD[clave], n = Math.min(20, Math.max(0, Math.round(+it.n || 0)));
+    if (!pid || !n || !prods.some((x) => x.id === pid)) continue;
+    items[pid] = (items[pid] || 0) + n;
+    const pr = prods.find((x) => x.id === pid);
+    if (pr && pr.precio) precios[pid] = pr.precio;
+    if (pid === 'mini') minis.push(n + ' ' + (clave.endsWith('pistacho') ? 'pistacho' : 'clásico'));
+  }
+  if (!Object.keys(items).length) return json({ error: 'El pedido no tiene productos' }, 400, cors);
+
+  // Si el cliente toca dos veces (o el link de "tocá acá"), no se duplica: se busca el código en las notas
+  const { results: peds } = await env.DB.prepare("SELECT data FROM items WHERE kind = 'pedido'").all();
+  let deHoy = 0;
+  for (const r of peds) {
+    const d = JSON.parse(r.data);
+    if (String(d.nota || '').includes(codigo)) return json({ ok: true, repetido: true }, 200, cors);
+    if (d.canal === 'web' && d.pedidoEl === hoyBA() && /\bBU-\d{4}-/.test(d.nota || '')) deHoy++;
+  }
+  if (deHoy >= MAX_WEB_DIA) return json({ error: 'Límite diario de pedidos web' }, 429, cors);
+
+  // La web no pide fecha: se pone la primera posible (24 h, o 72 h si hay minis) y se confirma por WhatsApp
+  const nota = ['Web ' + codigo, 'Entrega a confirmar', envio ? 'Envío: ' + (direccion || 'a coordinar') : 'Retiro'].concat(minis.length ? ['Minis: ' + minis.join(', ')] : []).join(' · ');
+  const ped = {
+    id: 'web_' + codigo.replace(/-/g, ''), origen: 'web', creado: ahora,
+    fecha: hoyBA(minis.length ? 3 : 1), pedidoEl: hoyBA(), cliente: nombre, clienteId: '', telefono: '',
+    items, precios, ajuste: 0, canal: 'web', entrega: envio ? 'envio' : 'retiro',
+    entregado: false, hecho: false, pagado: false, sena: false, nota: nota.slice(0, 1000), extra: {}
+  };
+  let idFinal = ped.id;
+  try {
+    const s = await aSheet(env, 'guardar', '', ped, nota);
+    if (s && s.id) { idFinal = 'sh_' + String(s.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60); ped.id = idFinal; ped.origen = 'sheet'; }
+  } catch (e) {
+    // Si el Sheet no responde, el pedido igual queda en el panel (y se puede pasar al Sheet editándolo)
+    ped.nota = (ped.nota + ' · No se pudo anotar en el Sheet').slice(0, 1000);
+  }
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO items (kind, id, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT(kind, id) DO UPDATE SET data = excluded.data, updated = excluded.updated').bind('pedido', idFinal, JSON.stringify(ped), ahora),
+    subirVersion(env.DB)
+  ]);
+  return json({ ok: true }, 200, cors);
 }
 
 // Versión antes y después de guardar: si nadie más cambió nada en el medio, el panel no recarga todo por su propio cambio
@@ -383,6 +466,9 @@ export default {
     if (p === '/api/sheet' && req.method === 'POST') return sincronizarSheet(env, req);
     if (p === '/api/ga' && req.method === 'POST') return recibirGA(env, req);
     if (p === '/api/sheet/egresos' && req.method === 'POST') return sincronizarEgresos(env, req);
+    // Pedidos armados en burole.com.ar (público, con CORS solo para la web)
+    if (p === '/api/pedido-web' && req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsWeb(req) });
+    if (p === '/api/pedido-web' && req.method === 'POST') return pedidoWeb(env, req);
     if (p === '/api/logout' && req.method === 'POST') {
       const t = leerCookie(req);
       if (t) { const h = await huella(t); sesCache.delete(h); await env.DB.prepare('DELETE FROM sesiones WHERE token = ?').bind(h).run(); }
