@@ -9,7 +9,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&amp;family=Young+Serif&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
+<!-- Fuentes sin frenar la primera pintura: se aplican apenas llegan -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&amp;family=Young+Serif&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
   --fondo:#170d0b; --panel:#221310; --panel2:#2c1915; --hover:#36201b;
@@ -516,22 +517,31 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   function api(method, path, body) {
     return fetch(path, { method: method, headers: { 'content-type': 'application/json', 'x-burole': '1' }, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' })
       .then(function (r) {
-        if (r.status === 401) { location.href = '/login'; throw new Error('sesion'); }
+        if (r.status === 401) { borrarCache(); location.href = '/login'; throw new Error('sesion'); }
         if (r.status === 502) throw new Error('sheet');
         if (!r.ok) throw new Error('http ' + r.status);
         return r.json();
       });
   }
+  // ===== Copia local: al abrir el panel se muestra al instante lo último que se vio y después se actualiza =====
+  var CACHE = 'burole-datos-v1';
+  function guardarCache() { try { localStorage.setItem(CACHE, JSON.stringify(D)); } catch (e) {} }
+  function borrarCache() { try { localStorage.removeItem(CACHE); } catch (e) {} }
+  function leerCache() { try { var c = JSON.parse(localStorage.getItem(CACHE) || 'null'); return c && c.pedido && c.config ? c : null; } catch (e) { return null; } }
+  // Cambio propio: si nadie más tocó nada en el medio, se adopta la versión nueva sin recargar todo
+  function propia(r) { if (r && r.v && r.prev === version) version = r.v; }
   function guardar(kind, obj, msg) {
     return api('PUT', '/api/item/' + kind + '/' + obj.id, obj).then(function (r) {
+      propia(r);
       // El pedido puede volver con otro id (el que le dio el Sheet): se actualiza acá para no duplicarlo
       if (r && r.id && r.id !== obj.id) { obj.id = r.id; obj.origen = 'sheet'; render(); }
+      guardarCache();
       if (msg) toast(msg);
     }).catch(function (e) { if (e.message !== 'sesion') toast(e.message === 'sheet' ? 'No se pudo escribir en el Sheet. Probá de nuevo.' : 'No se pudo guardar. Revisá la conexión.', true); recargar(); });
   }
   function borrar(kind, id, msg) {
     D[kind] = D[kind].filter(function (x) { return x.id !== id; });
-    return api('DELETE', '/api/item/' + kind + '/' + id).then(function () { if (msg) toast(msg); }, function (e) { if (e.message !== 'sheet') throw e; toast('No se pudo borrar en el Sheet. Probá de nuevo.', true); recargar(); })
+    return api('DELETE', '/api/item/' + kind + '/' + id).then(function (r) { propia(r); guardarCache(); if (msg) toast(msg); }, function (e) { if (e.message !== 'sheet') throw e; toast('No se pudo borrar en el Sheet. Probá de nuevo.', true); recargar(); })
       .catch(function (e) { if (e.message !== 'sesion') toast('No se pudo borrar.', true); });
   }
   var tt;
@@ -746,7 +756,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   document.addEventListener('click', function (e) {
     var t = e.target, b, p;
     if ((b = t.closest('[data-go]'))) return irA(b.dataset.go);
-    if (t.closest('[data-salir]')) return api('POST', '/api/logout').then(function () { location.href = '/login'; });
+    if (t.closest('[data-salir]')) return borrarCache(), api('POST', '/api/logout').then(function () { location.href = '/login'; });
     if ((b = t.closest('[data-filtro]'))) { filtroEst = b.dataset.filtro; return renderPedidos(); }
     if ((b = t.closest('[data-fini]'))) { filtroIni = b.dataset.fini; return renderInicio(); }
     if ((b = t.closest('[data-ent]'))) {
@@ -1227,7 +1237,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   var version = null;
   // Vuelve a traer todo de la base (por ejemplo, si el Sheet rechazó un cambio)
   function recargar() {
-    return api('GET', '/api/datos').then(function (d) { D = d; render(); }).catch(function () {});
+    return api('GET', '/api/datos').then(function (d) { D = d; if (d.v) version = d.v; guardarCache(); render(); }).catch(function () {});
   }
 
   // ===== "Plimm" cuando llega un pedido nuevo =====
@@ -1261,42 +1271,68 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     if (document.hidden) { sinVer += nuevos.length; document.title = '(' + sinVer + ') ' + tituloBase; }
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { sinVer = 0; document.title = tituloBase; } });
+  // Con la pestaña a la vista mira cada 6 s; en segundo plano cada 30 s (así el plimm y el contador del título
+  // avisan aunque estés en otra pestaña). Si se corta internet, espera cada vez más (hasta 1 min) y retoma solo.
+  var VIVO_MS = 6000, FONDO_MS = 30000, timerVivo = null, fallos = 0, chequeando = false;
+  function aplicarCfg(d) { if (d.config.general) cfg = { productos: d.config.general.productos || cfg.productos, canales: d.config.general.canales || cfg.canales, campos: d.config.general.campos || [] }; }
+  function editando() { return $('dlg').open || $('dlg-cl').open || borrador || gEdit; }
+  function programar(ms) { clearTimeout(timerVivo); timerVivo = setTimeout(chequear, ms); }
+  function siguiente() { return fallos ? Math.min(60000, VIVO_MS * Math.pow(2, fallos)) : (document.hidden ? FONDO_MS : VIVO_MS); }
+  function chequear() {
+    if (chequeando) return;
+    if (editando()) return programar(VIVO_MS);
+    chequeando = true;
+    api('GET', '/api/version').then(function (r) {
+      fallos = 0;
+      if (version === null || r.v === version) { version = r.v; return; }
+      var nueva = r.v;
+      return api('GET', '/api/datos').then(function (d) {
+        if (editando()) return; // se reintenta en la próxima vuelta (version sigue vieja)
+        version = d.v || nueva;
+        var antes = {}; D.pedido.forEach(function (p) { antes[p.id] = 1; });
+        var nuevos = d.pedido.filter(function (p) { return !antes[p.id]; });
+        D = d; aplicarCfg(d); guardarCache();
+        render();
+        if (nuevos.length) avisarNuevos(nuevos);
+      });
+    }).catch(function (e) { if (e.message !== 'sesion') fallos = Math.min(fallos + 1, 4); })
+      .then(function () { chequeando = false; programar(siguiente()); });
+  }
   function vivo() {
-    api('GET', '/api/version').then(function (r) { version = r.v; }).catch(function () {});
-    setInterval(function () {
-      if (document.hidden || $('dlg').open || $('dlg-cl').open || borrador || gEdit) return;
-      api('GET', '/api/version').then(function (r) {
-        if (version === null || r.v === version) { version = r.v; return; }
-        version = r.v;
-        return api('GET', '/api/datos').then(function (d) {
-          if ($('dlg').open || $('dlg-cl').open || borrador) return;
-          var antes = {}; D.pedido.forEach(function (p) { antes[p.id] = 1; });
-          var nuevos = d.pedido.filter(function (p) { return !antes[p.id]; });
-          D = d;
-          if (d.config.general) cfg = { productos: d.config.general.productos || cfg.productos, canales: d.config.general.canales || cfg.canales, campos: d.config.general.campos || [] };
-          render();
-          if (nuevos.length) avisarNuevos(nuevos);
-        });
-      }).catch(function () {});
-    }, 5000);
+    programar(VIVO_MS);
+    // Al volver a la pestaña o recuperar internet se mira enseguida, sin esperar la vuelta
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { fallos = 0; programar(300); } });
+    window.addEventListener('online', function () { fallos = 0; programar(300); });
   }
 
   // ===== Inicio =====
   marcarRango();
+  var arrancado = false;
+  function arrancar() {
+    if (arrancado) return; arrancado = true;
+    $('cargando').hidden = true;
+    var h0 = location.hash.slice(1); if (h0 === 'resumen') h0 = 'inicio';
+    irA(TITULOS[h0] ? h0 : 'inicio');
+  }
+  // 1) Lo último guardado en este equipo, al instante
+  var c0 = leerCache();
+  if (c0) { D = c0; if (!D.gasto) D.gasto = []; aplicarCfg(c0); arrancar(); }
+  // 2) Los datos frescos del servidor (pisan la copia local)
   api('GET', '/api/datos').then(function (d) {
-    D = d;
-    if (d.config.general) cfg = { productos: d.config.general.productos || CONFIG_BASE.productos, canales: d.config.general.canales || CONFIG_BASE.canales, campos: d.config.general.campos || [] };
+    D = d; version = d.v || null;
+    if (d.config.general) { cfg = JSON.parse(JSON.stringify(CONFIG_BASE)); aplicarCfg(d); }
     else {
       // Primera vez: se guardan los ajustes base y las tareas de ejemplo
       guardar('config', { id: 'general', productos: cfg.productos, canales: cfg.canales, campos: cfg.campos });
       TAREAS_BASE.forEach(function (t, i) { var x = { id: uid() + i, col: t.col, texto: t.texto, link: t.link, orden: Date.now() - i }; D.tarea.push(x); guardar('tarea', x); });
     }
-    $('cargando').hidden = true;
+    guardarCache();
+    if (arrancado) { if (!editando()) render(); } else arrancar();
     vivo();
-    var h0 = location.hash.slice(1); if (h0 === 'resumen') h0 = 'inicio';
-    irA(TITULOS[h0] ? h0 : 'inicio');
   }).catch(function (e) {
-    if (e.message !== 'sesion') { $('cargando').innerHTML = '<p class="vacio">No se pudo cargar. <a href="" style="color:var(--crema)">Reintentar</a></p>'; }
+    if (e.message === 'sesion') return;
+    if (arrancado) { toast('Sin conexión: mostrando lo último guardado', true); vivo(); return; }
+    $('cargando').innerHTML = '<p class="vacio">No se pudo cargar. <a href="" style="color:var(--crema)">Reintentar</a></p>';
   });
 })();
 </script>

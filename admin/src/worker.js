@@ -21,7 +21,8 @@ async function esquema(db) {
 }
 
 // Una sola fila que cambia con cada escritura: el panel la consulta cada pocos segundos sin leer toda la base
-const subirVersion = (db) => db.prepare('INSERT INTO version (id, v) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET v = excluded.v').bind(Date.now());
+const subirVersion = (db, v = Date.now()) => db.prepare('INSERT INTO version (id, v) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET v = excluded.v').bind(v);
+const leerVersion = (db) => db.prepare('SELECT v FROM version WHERE id = 1');
 
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra } });
@@ -50,11 +51,19 @@ async function huella(token) {
   return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)));
 }
 
+// Caché corta en memoria: el panel consulta /api/version cada pocos segundos y así no se lee la base en cada consulta.
+// 30 s como máximo: un logout desde otro equipo tarda eso en cortar esta sesión.
+const SESION_CACHE_MS = 30000;
+const sesCache = new Map();
 async function sesionValida(env, req) {
   const t = leerCookie(req);
   if (!t) return false;
-  const r = await env.DB.prepare('SELECT expira FROM sesiones WHERE token = ?').bind(await huella(t)).first();
-  return !!r && r.expira > Date.now();
+  const h = await huella(t), ahora = Date.now(), c = sesCache.get(h);
+  if (c && c.hasta > ahora) return c.expira > ahora;
+  const r = await env.DB.prepare('SELECT expira FROM sesiones WHERE token = ?').bind(h).first();
+  if (sesCache.size > 200) sesCache.clear();
+  sesCache.set(h, { expira: r ? r.expira : 0, hasta: ahora + SESION_CACHE_MS });
+  return !!r && r.expira > ahora;
 }
 
 async function login(env, req) {
@@ -284,18 +293,25 @@ async function gastoASheet(env, accion, idViejo, g) {
   return llamarSheet(env, cuerpo);
 }
 async function llamarSheet(env, cuerpo) {
-  const r = await fetch(env.SHEET_WEBAPP_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo), redirect: 'follow' });
+  let r;
+  // Si Google tarda más de 25 s se corta: el panel avisa y no queda colgado esperando
+  try { r = await fetch(env.SHEET_WEBAPP_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo), redirect: 'follow', signal: AbortSignal.timeout(25000) }); }
+  catch (e) { throw new Error(e && e.name === 'TimeoutError' ? 'el Sheet tardó demasiado' : 'el Sheet no respondió'); }
   let out = {};
   try { out = await r.json(); } catch (e) {}
   if (!r.ok || !out.ok) throw new Error(out.error || 'El Sheet no respondió');
   return out; // { ok, id } con el id nuevo del pedido en el Sheet
 }
 
+// Versión antes y después de guardar: si nadie más cambió nada en el medio, el panel no recarga todo por su propio cambio
+const versiones = (r, v) => ({ prev: String((r && r.results && r.results[0] && r.results[0].v) || 0), v: String(v) });
+
 async function api(env, req, url) {
   const p = url.pathname;
   if (p === '/api/datos' && req.method === 'GET') {
-    const { results } = await env.DB.prepare('SELECT kind, id, data FROM items').all();
-    const out = { pedido: [], cliente: [], tarea: [], gasto: [], config: {} };
+    // Datos y versión en la misma lectura: el panel sabe exactamente de qué momento son
+    const [vr, { results }] = await env.DB.batch([leerVersion(env.DB), env.DB.prepare('SELECT kind, id, data FROM items')]);
+    const out = { v: String((vr.results[0] && vr.results[0].v) || 0), pedido: [], cliente: [], tarea: [], gasto: [], config: {} };
     for (const r of results) {
       const d = JSON.parse(r.data);
       if (r.kind === 'config') out.config[r.id] = d;
@@ -330,12 +346,13 @@ async function api(env, req, url) {
         try { s = await gastoASheet(env, 'gasto_guardar', id, data); } catch (e) { return json({ error: 'No se pudo escribir en el Sheet: ' + e.message }, 502); }
         if (s && s.id) { idFinal = 'eg_' + String(s.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60); data.id = idFinal; data.origen = 'sheet'; }
       }
-      const stmts = [env.DB.prepare('INSERT INTO items (kind, id, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT(kind, id) DO UPDATE SET data = excluded.data, updated = excluded.updated')
+      const v = Date.now();
+      const stmts = [leerVersion(env.DB), env.DB.prepare('INSERT INTO items (kind, id, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT(kind, id) DO UPDATE SET data = excluded.data, updated = excluded.updated')
         .bind(kind, idFinal, JSON.stringify(data), Date.now())];
       if (idFinal !== id) stmts.push(env.DB.prepare('DELETE FROM items WHERE kind = ? AND id = ?').bind(kind, id));
-      stmts.push(subirVersion(env.DB));
-      await env.DB.batch(stmts);
-      return json({ ok: true, id: idFinal });
+      stmts.push(subirVersion(env.DB, v));
+      const res = await env.DB.batch(stmts);
+      return json({ ok: true, id: idFinal, ...versiones(res[0], v) });
     }
     if (req.method === 'DELETE') {
       if (kind === 'pedido' && id.startsWith('sh_')) {
@@ -344,8 +361,9 @@ async function api(env, req, url) {
       if (kind === 'gasto' && id.startsWith('eg_')) {
         try { await gastoASheet(env, 'gasto_borrar', id, null); } catch (e) { return json({ error: 'No se pudo borrar en el Sheet: ' + e.message }, 502); }
       }
-      await env.DB.batch([env.DB.prepare('DELETE FROM items WHERE kind = ? AND id = ?').bind(kind, id), subirVersion(env.DB)]);
-      return json({ ok: true });
+      const v = Date.now();
+      const res = await env.DB.batch([leerVersion(env.DB), env.DB.prepare('DELETE FROM items WHERE kind = ? AND id = ?').bind(kind, id), subirVersion(env.DB, v)]);
+      return json({ ok: true, ...versiones(res[0], v) });
     }
   }
   return json({ error: 'No encontrado' }, 404);
@@ -367,7 +385,7 @@ export default {
     if (p === '/api/sheet/egresos' && req.method === 'POST') return sincronizarEgresos(env, req);
     if (p === '/api/logout' && req.method === 'POST') {
       const t = leerCookie(req);
-      if (t) await env.DB.prepare('DELETE FROM sesiones WHERE token = ?').bind(await huella(t)).run();
+      if (t) { const h = await huella(t); sesCache.delete(h); await env.DB.prepare('DELETE FROM sesiones WHERE token = ?').bind(h).run(); }
       return json({ ok: true }, 200, { 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
     }
 
@@ -386,6 +404,13 @@ export default {
     }
     if (!publica && !logueado) return Response.redirect(url.origin + '/login', 302);
     if (p === '/' || p === '/index.html') return env.ASSETS.fetch(new Request(url.origin + '/index.html', req));
-    return env.ASSETS.fetch(req);
+    const r = await env.ASSETS.fetch(req);
+    // Logos e íconos casi no cambian: el navegador los guarda 7 días y no los vuelve a pedir
+    if (r.ok && (publica && p !== '/login')) {
+      const out = new Response(r.body, r);
+      out.headers.set('cache-control', 'public, max-age=604800');
+      return out;
+    }
+    return r;
   }
 };
