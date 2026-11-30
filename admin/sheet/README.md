@@ -36,6 +36,7 @@ Usa el Sheet **Burole General**, pestaña **Clientes Estado**, tal como está ho
 4. Elegir la función `instalar` › Ejecutar › aceptar permisos.
 5. Implementar › Nueva implementación › tipo **App web** › Ejecutar como: **Yo** · Quién tiene acceso: **Cualquier usuario** › Implementar. Copiar la URL (termina en `/exec`) y ponerla en `SHEET_WEBAPP_URL` de `admin/wrangler.jsonc`.
 
-6. Analytics: en el editor, Servicios › + › **Google Analytics Data API** › Agregar. Volver a ejecutar `instalar` (pide permiso de Analytics). La propiedad de G-X8E5VR962N se encuentra sola.
+6. Analytics: en el editor, Servicios › + › **Google Analytics Data API** › Agregar, y otra vez Servicios › + › **Google Analytics Admin API** › Agregar. Volver a ejecutar `instalar` (pide permiso de Analytics). La propiedad de G-X8E5VR962N se encuentra sola (si falla, cargar su número en Propiedades del script › `GA_PROPERTY`).
+   - La cuenta de Google que ejecuta `instalar` tiene que tener acceso (Lector o más) a la propiedad de GA4.
 
 Si después cambiás el script, usá Implementar › Gestionar implementaciones › editar › Versión nueva, así la URL no cambia.

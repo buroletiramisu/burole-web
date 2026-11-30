@@ -352,25 +352,34 @@ function instalar() {
 
 // ===== Google Analytics (GA4) -> pestaña Tráfico del panel =====
 // Usa la cuenta de Google de quien instaló el script (la de Burolé), sin claves extra.
-// Requiere el servicio avanzado "Google Analytics Data API" (Servicios › + › Google Analytics Data API › Agregar).
+// Requiere los servicios avanzados "Google Analytics Data API" y "Google Analytics Admin API" (Servicios › + › Agregar).
 var GA_MEDICION = 'G-X8E5VR962N';
 var GA_EVENTOS = ['click_whatsapp', 'pedido_whatsapp', 'click_social', 'add_to_cart'];
 
-/** Busca el id numérico de la propiedad GA4 que tiene el flujo G-X8E5VR962N (y lo guarda para la próxima). */
+/** Busca el id numérico de la propiedad GA4 que tiene el flujo G-X8E5VR962N (y lo guarda para la próxima).
+ *  Si no lo encuentra solo, se puede cargar a mano: Propiedades del script › GA_PROPERTY = número de la propiedad. */
 function propiedadGA_() {
   var props = PropertiesService.getScriptProperties(), id = props.getProperty('GA_PROPERTY');
-  if (id) return id;
-  var get = function (url) {
-    var r = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
-    if (r.getResponseCode() !== 200) throw new Error('Analytics Admin respondió ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
-    return JSON.parse(r.getContentText());
-  };
-  var cuentas = get('https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200').accountSummaries || [];
+  if (id) return String(id).replace(/\D/g, '');
+  var tiene = function (flujos) { return (flujos || []).some(function (f) { return f.webStreamData && f.webStreamData.measurementId === GA_MEDICION; }); };
+  var cuentas, flujosDe;
+  if (typeof AnalyticsAdmin !== 'undefined') {
+    // Servicio avanzado "Google Analytics Admin API": no hace falta habilitar nada en Google Cloud
+    cuentas = AnalyticsAdmin.AccountSummaries.list({ pageSize: 200 }).accountSummaries || [];
+    flujosDe = function (prop) { return AnalyticsAdmin.Properties.DataStreams.list(prop).dataStreams; };
+  } else {
+    var get = function (url) {
+      var r = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+      if (r.getResponseCode() !== 200) throw new Error('Analytics Admin respondió ' + r.getResponseCode() + ' (agregá el servicio "Google Analytics Admin API"): ' + r.getContentText().slice(0, 200));
+      return JSON.parse(r.getContentText());
+    };
+    cuentas = get('https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200').accountSummaries || [];
+    flujosDe = function (prop) { return get('https://analyticsadmin.googleapis.com/v1beta/' + prop + '/dataStreams').dataStreams; };
+  }
   for (var i = 0; i < cuentas.length; i++) {
     var ps = cuentas[i].propertySummaries || [];
     for (var j = 0; j < ps.length; j++) {
-      var flujos = get('https://analyticsadmin.googleapis.com/v1beta/' + ps[j].property + '/dataStreams').dataStreams || [];
-      if (flujos.some(function (f) { return f.webStreamData && f.webStreamData.measurementId === GA_MEDICION; })) {
+      if (tiene(flujosDe(ps[j].property))) {
         id = ps[j].property.split('/')[1];
         props.setProperty('GA_PROPERTY', id);
         return id;
@@ -397,8 +406,9 @@ function enviarAnalytics() {
   var datos = {
     propiedad: prop,
     dias: reporteGA_(prop, ['date'], ['activeUsers', 'sessions']).map(function (f) { return { fecha: isoGA_(f[0]), visitas: f[1], sesiones: f[2] }; }),
-    eventos: reporteGA_(prop, ['date', 'eventName'], ['eventCount'], { filter: { fieldName: 'eventName', inListFilter: { values: GA_EVENTOS } } })
-      .map(function (f) { return { fecha: isoGA_(f[0]), evento: f[1], n: f[2] }; }),
+    // valor = suma del "value" del evento (en pedido_whatsapp es el total del carrito en ARS)
+    eventos: reporteGA_(prop, ['date', 'eventName'], ['eventCount', 'eventValue'], { filter: { fieldName: 'eventName', inListFilter: { values: GA_EVENTOS } } })
+      .map(function (f) { return { fecha: isoGA_(f[0]), evento: f[1], n: f[2], valor: Math.round(f[3]) }; }),
     fuentes: reporteGA_(prop, ['date', 'sessionDefaultChannelGroup'], ['sessions']).map(function (f) { return { fecha: isoGA_(f[0]), nombre: f[1], n: f[2] }; }),
     dispositivos: reporteGA_(prop, ['date', 'deviceCategory'], ['sessions']).map(function (f) { return { fecha: isoGA_(f[0]), nombre: f[1], n: f[2] }; })
   };
