@@ -205,7 +205,7 @@ async function recibirGA(env, req) {
   const ga = {
     id: 'ga', actualizado: Date.now(),
     dias: lista(b.dias, (r) => ({ fecha: fechaIso(r.fecha), visitas: numero(r.visitas), sesiones: numero(r.sesiones) })),
-    eventos: lista(b.eventos, (r) => ({ fecha: fechaIso(r.fecha), evento: txt(r.evento), n: numero(r.n) })),
+    eventos: lista(b.eventos, (r) => ({ fecha: fechaIso(r.fecha), evento: txt(r.evento), n: numero(r.n), valor: numero(r.valor) })),
     fuentes: lista(b.fuentes, (r) => ({ fecha: fechaIso(r.fecha), nombre: txt(r.nombre), n: numero(r.n) })),
     dispositivos: lista(b.dispositivos, (r) => ({ fecha: fechaIso(r.fecha), nombre: txt(r.nombre), n: numero(r.n) }))
   };

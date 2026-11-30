@@ -388,7 +388,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
 
     <!-- TRÁFICO -->
     <section data-sec="trafico" hidden class="grid" style="gap:20px">
-      <div class="sec-t"><h2 class="ys">1 · Pedidos</h2><p>Lo que cargaste en el panel</p></div>
+      <div class="sec-t"><h2 class="ys">1 · Pedidos</h2><p id="t-ped-sub">Lo que cargaste en el panel</p></div>
       <div class="grid kpis" id="t-pedidos"></div>
       <div class="sec-t"><h2 class="ys">2 · Clicks en la web</h2><p>Qué tocó la gente en burole.com.ar</p><span class="demo">Ejemplo · falta conectar Analytics</span></div>
       <div class="grid kpis" id="t-clicks"></div>
@@ -662,7 +662,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
       kpi('Cobrado', money(cobrado), cobrados.length + ' de ' + act.length + ' pedidos' + (fact ? ' · ' + Math.round(cobrado / fact * 100) + '%' : ''), 'ok') +
       kpi('Falta cobrar', money(resta), sinCobrar.length + ' pedidos', sinCobrar.length ? 'alerta' : '') +
       kpi('Para hacer', noHechos.length, noHechos.length ? 'pedidos sin hacer' : 'nada pendiente 🎉', noHechos.length ? 'alerta' : '') +
-      (ga() ? kpi('Pedidos armados en la web', gaEvento(ga(), 'pedido_whatsapp'), 'enviados por WhatsApp · Analytics')
+      (ga() ? kpi('Pedidos por la web', gaEvento(ga(), 'pedido_whatsapp'), (gaValor(ga(), 'pedido_whatsapp') ? money(gaValor(ga(), 'pedido_whatsapp')) + ' en carritos · ' : '') + 'armados en la web · Analytics')
         : kpi('Pedidos por la web', act.filter(function (p) { return p.canal === 'web'; }).length, act.length ? Math.round(act.filter(function (p) { return p.canal === 'web'; }).length / act.length * 100) + '% del total' : 'en el período'));
 
     // Pendientes: sin filtro de período, así un pedido viejo sin cobrar no se pierde
@@ -1009,15 +1009,26 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   var DISP_GA = { mobile: 'Celular', desktop: 'Computadora', tablet: 'Tablet' };
   function ga() { return D.config && D.config.ga && D.config.ga.dias && D.config.ga.dias.length ? D.config.ga : null; }
   function gaEvento(g, ev) { return g.eventos.filter(function (e) { return e.evento === ev && enRango(e.fecha); }).reduce(function (s, e) { return s + e.n; }, 0); }
+  function gaValor(g, ev) { return g.eventos.filter(function (e) { return e.evento === ev && enRango(e.fecha); }).reduce(function (s, e) { return s + (+e.valor || 0); }, 0); }
   function sumaPor(lista, mapa) {
     var t = {}; lista.filter(function (x) { return enRango(x.fecha); }).forEach(function (x) { var n = mapa[x.nombre] || x.nombre; t[n] = (t[n] || 0) + x.n; });
     return Object.keys(t).map(function (k) { return { nombre: k, v: t[k] }; }).sort(function (a, b) { return b.v - a.v; });
   }
   function renderTrafico() {
     var act = D.pedido.filter(function (p) { return enRango(p.fecha); }), web = act.filter(function (p) { return p.canal === 'web'; });
-    $('t-pedidos').innerHTML = kpi('Pedidos', act.length, 'en el período', 'hero') + kpi('Por la web', web.length, act.length ? Math.round(web.length / act.length * 100) + '% de los pedidos' : '') +
-      kpi('Facturado por la web', money(web.reduce(function (s, p) { return s + total(p); }, 0))) + kpi('Ticket promedio', act.length ? money(act.reduce(function (s, p) { return s + total(p); }, 0) / act.length) : '—');
     var g = ga(), vis, u, wa, ped, ig, fuentes, disp;
+    var ticket = kpi('Ticket promedio', act.length ? money(act.reduce(function (s, p) { return s + total(p); }, 0) / act.length) : '—');
+    if (g) {
+      // Pedidos armados en burole.com.ar y mandados por WhatsApp (evento pedido_whatsapp de GA4, con el total del carrito)
+      var pw = gaEvento(g, 'pedido_whatsapp'), vw = gaValor(g, 'pedido_whatsapp');
+      $('t-ped-sub').textContent = 'Panel + pedidos armados en la web (Analytics)';
+      $('t-pedidos').innerHTML = kpi('Pedidos', act.length, 'cargados en el panel', 'hero') + kpi('Por la web', pw, act.length ? 'armados y enviados por WhatsApp · ' + Math.round(pw / act.length * 100) + '% vs. panel' : 'armados y enviados por WhatsApp') +
+        kpi('Facturado por la web', vw ? money(vw) : '—', vw ? 'total de los carritos enviados' : 'sin valor todavía') + ticket;
+    } else {
+      $('t-ped-sub').textContent = 'Lo que cargaste en el panel';
+      $('t-pedidos').innerHTML = kpi('Pedidos', act.length, 'en el período', 'hero') + kpi('Por la web', web.length, act.length ? Math.round(web.length / act.length * 100) + '% de los pedidos' : '') +
+        kpi('Facturado por la web', money(web.reduce(function (s, p) { return s + total(p); }, 0))) + ticket;
+    }
     if (g) {
       var porDia = {}; g.dias.forEach(function (d) { porDia[d.fecha] = d.visitas; });
       var dias = rango || 120; vis = [];
