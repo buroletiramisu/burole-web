@@ -971,8 +971,10 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
       return '<div class="col ' + c.cls + '" data-col="' + c.id + '"><div class="col-h"><h3 class="ys">' + c.nombre + '</h3><span class="cnt">' + ts.length + '</span></div>' +
         '<form class="add" data-add-t="' + c.id + '"><input class="inp" placeholder="' + c.ph + '" aria-label="Agregar en ' + c.nombre + '"><button aria-label="Agregar">+</button></form>' +
         ts.map(function (t) {
+          // Solo links web (http/https): un "javascript:" guardado en la base nunca se convierte en botón
+          var segura = /^https?:\/\//i.test(t.link || '');
           var link = t.link ? '<span class="tk-l">' + esc(t.link.replace(/^https?:\/\//, '')) + '</span>' : '';
-          var acciones = t.link ? '<a class="btn sm" href="' + esc(t.link) + '" target="_blank" rel="noopener">Abrir</a><button class="btn ghost sm" data-copiar="' + esc(t.id) + '">Copiar</button>' + (navigator.share ? '<button class="btn ghost sm" data-compartir="' + esc(t.id) + '">Compartir</button>' : '') : '';
+          var acciones = t.link ? (segura ? '<a class="btn sm" href="' + esc(t.link) + '" target="_blank" rel="noopener">Abrir</a>' : '') + '<button class="btn ghost sm" data-copiar="' + esc(t.id) + '">Copiar</button>' + (navigator.share ? '<button class="btn ghost sm" data-compartir="' + esc(t.id) + '">Compartir</button>' : '') : '';
           return '<article class="tk" draggable="true" data-t="' + esc(t.id) + '"><div class="tk-t">' + (c.id !== 'mano' ? '<button class="chk" data-check="' + esc(t.id) + '" aria-label="' + (c.id === 'hecho' ? 'Volver a pendiente' : 'Marcar realizado') + '">✓</button>' : '') + '<p>' + esc(t.texto) + '</p></div>' + link +
             '<div class="tk-a">' + acciones + '<button class="icon-btn" data-borrar-t="' + esc(t.id) + '" aria-label="Borrar">✕</button></div></article>';
         }).join('') +
