@@ -101,6 +101,8 @@ form{display:flex;flex-direction:column;gap:28px}
 </main>
 
 <script>
+  // Sin sesión no quedan datos de clientes guardados en este equipo (copia local del panel)
+  try { localStorage.removeItem('burole-datos-v1'); } catch (e) {}
 // ===== Fondo de humo (adaptado del componente SmokeyBackground de 21st.dev, sin React) =====
 (function () {
   var canvas = document.getElementById('humo');
