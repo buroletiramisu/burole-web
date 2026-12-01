@@ -287,6 +287,35 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
 /* Pedido nuevo que llegó en vivo (Sheet) */
 @keyframes nuevo{0%,100%{box-shadow:0 0 0 0 rgba(242,220,166,0)}50%{box-shadow:0 0 0 3px rgba(242,220,166,.9)}}
 .nuevo{animation:nuevo 1.2s ease-in-out 5;outline:2px solid var(--crema);outline-offset:-2px}
+/* Avisos (campanita) */
+.campana{position:relative}
+.campana.grande{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--linea2);color:var(--crema)}
+.campana .badge{position:absolute;top:1px;right:1px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--rojo);color:#2b0a0c;font-size:11px;font-weight:800;line-height:19px;text-align:center;box-sizing:border-box;border:2px solid var(--fondo)}
+.campana.suena svg{animation:suena .6s ease-in-out 3;transform-origin:50% 10%}
+@keyframes suena{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+.avisos{position:fixed;top:84px;right:28px;width:400px;max-height:min(560px,calc(100dvh - 120px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--linea2);border-radius:20px;z-index:60;box-shadow:0 20px 50px rgba(0,0,0,.55);overflow:hidden}
+.avisos[hidden]{display:none}
+.av-h{display:flex;align-items:center;gap:8px;padding:14px 10px 12px 18px;border-bottom:1px solid var(--linea)}
+.av-h h2{margin:0;flex:1;font-size:22px;color:var(--crema)}
+.lnk-b{border:0;background:transparent;color:var(--suave);font-size:13px;font-weight:600;cursor:pointer;padding:8px 10px;border-radius:10px}
+.lnk-b:hover{color:var(--crema);background:var(--hover)}
+.lnk-b[hidden]{display:none}
+.av-l{overflow:auto;padding:6px}
+.av{display:grid;grid-template-columns:36px minmax(0,1fr) 38px;gap:10px;align-items:start;padding:10px 6px 10px 10px;border-radius:14px;cursor:pointer}
+.av:hover{background:var(--hover)}
+.av+.av{border-top:1px solid var(--linea)}
+.av-i{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;background:var(--panel2)}
+.av.web .av-i{background:rgba(163,196,106,.16)}
+.av.sheet .av-i{background:rgba(232,176,74,.16)}
+.av b{display:block;color:var(--crema);font-size:14px}
+.av p{margin:2px 0 0;color:var(--texto);font-size:13.5px;line-height:1.35}
+.av small{display:block;margin-top:3px;color:var(--tenue);font-size:12px}
+.av-vacio{padding:34px 18px;text-align:center;color:var(--tenue);font-size:14px}
+@media (max-width:860px){
+  .campana.grande{display:none}
+  .avisos{top:calc(64px + env(safe-area-inset-top));left:12px;right:12px;width:auto;max-height:calc(100dvh - 170px)}
+  .av{grid-template-columns:36px minmax(0,1fr) 44px}
+}
 </style>
 </head>
 <body>
@@ -304,7 +333,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   <main class="main">
     <div class="top-m">
       <img src="/assets/burole-lockup-crema.svg" alt="Burolé">
-      <span><button class="icon-btn" data-go="ajustes" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button><button class="icon-btn" data-salir aria-label="Salir"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></span>
+      <span><button class="icon-btn campana" data-avisos aria-label="Avisos" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge" hidden></span></button><button class="icon-btn" data-go="ajustes" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button><button class="icon-btn" data-salir aria-label="Salir"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></span>
     </div>
     <header class="top">
       <div><p class="eb" id="fecha-hoy"></p><h1 class="cap" id="titulo">Inicio</h1></div>
@@ -312,6 +341,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
         <div class="seg" role="group" aria-label="Período" id="periodo">
           <button data-rango="7">7 días</button><button data-rango="30">30 días</button><button data-rango="0">Todo</button>
         </div>
+        <button class="icon-btn campana grande" data-avisos aria-label="Avisos" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge" hidden></span></button>
         <button class="btn" id="nuevo">+ Nuevo pedido</button>
       </div>
     </header>
@@ -471,6 +501,10 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   </form>
 </dialog>
 
+<div class="avisos" id="avisos" role="dialog" aria-label="Avisos" hidden>
+  <div class="av-h"><h2 class="cap">Avisos</h2><button type="button" class="lnk-b" id="av-todas">Borrar todas</button><button type="button" class="icon-btn" id="av-cerrar" aria-label="Cerrar">✕</button></div>
+  <div class="av-l" id="av-lista"></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -530,14 +564,18 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   function leerCache() { try { var c = JSON.parse(localStorage.getItem(CACHE) || 'null'); return c && c.pedido && c.config ? c : null; } catch (e) { return null; } }
   // Cambio propio: si nadie más tocó nada en el medio, se adopta la versión nueva sin recargar todo
   function propia(r) { if (r && r.v && r.prev === version) version = r.v; }
+  var guardandoPed = 0; // mientras se guarda un pedido propio no se buscan "nuevos" (así no te avisa de lo que cargaste vos)
   function guardar(kind, obj, msg) {
+    var ped = kind === 'pedido'; if (ped) { guardandoPed++; marcarVisto(obj.id); }
     return api('PUT', '/api/item/' + kind + '/' + obj.id, obj).then(function (r) {
       propia(r);
       // El pedido puede volver con otro id (el que le dio el Sheet): se actualiza acá para no duplicarlo
       if (r && r.id && r.id !== obj.id) { obj.id = r.id; obj.origen = 'sheet'; render(); }
+      if (ped) marcarVisto(obj.id);
       guardarCache();
       if (msg) toast(msg);
-    }).catch(function (e) { if (e.message !== 'sesion') toast(e.message === 'sheet' ? 'No se pudo escribir en el Sheet. Probá de nuevo.' : 'No se pudo guardar. Revisá la conexión.', true); recargar(); });
+    }).catch(function (e) { if (e.message !== 'sesion') toast(e.message === 'sheet' ? 'No se pudo escribir en el Sheet. Probá de nuevo.' : 'No se pudo guardar. Revisá la conexión.', true); recargar(); })
+      .then(function () { if (ped) guardandoPed--; });
   }
   function borrar(kind, id, msg) {
     D[kind] = D[kind].filter(function (x) { return x.id !== id; });
@@ -1239,6 +1277,75 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   });
   limpiarGasto();
 
+  // ===== Avisos (campanita) =====
+  // Se guardan en este equipo (localStorage), así no se pierden al recargar ni al cerrar el panel.
+  // "Vistos" = ids de pedidos que el panel ya conoce: lo que aparece fuera de esa lista es un pedido nuevo,
+  // aunque haya llegado con el panel cerrado.
+  var AVISOS = 'burole-avisos-v1', VISTOS = 'burole-vistos-v1';
+  var avisos = []; try { avisos = JSON.parse(localStorage.getItem(AVISOS) || '[]') || []; } catch (e) { avisos = []; }
+  function leerVistos() { try { var v = JSON.parse(localStorage.getItem(VISTOS) || 'null'); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
+  function guardarVistos(ids) { try { localStorage.setItem(VISTOS, JSON.stringify(ids)); } catch (e) {} }
+  function guardarAvisos() { try { localStorage.setItem(AVISOS, JSON.stringify(avisos.slice(0, 100))); } catch (e) {} }
+  function marcarVisto(id) { var v = leerVistos(); if (v && v.indexOf(id) < 0) { v.push(id); guardarVistos(v); } }
+  function esWeb(p) { return p.canal === 'web' || /^web_/.test(p.id) || /^Web BU-/i.test(p.nota || ''); }
+  function codigoWeb(p) { var m = /BU-\d{4}-[A-Z0-9]+/i.exec(p.nota || ''); return m ? m[0].toUpperCase() : ''; }
+  function detectar(pedidos) {
+    var ids = pedidos.map(function (p) { return p.id; }), v = leerVistos();
+    if (!v) { guardarVistos(ids); return []; } // primera vez en este equipo: no se avisa de lo viejo
+    var set = {}; v.forEach(function (id) { set[id] = 1; });
+    var nuevos = pedidos.filter(function (p) { return !set[p.id]; });
+    nuevos.forEach(function (p) {
+      var web = esWeb(p), cod = codigoWeb(p);
+      if (cod && avisos.some(function (a) { return a.cod === cod; })) return; // mismo pedido web que cambió de id
+      var det = lineas(p).map(function (l) { return l.q + '× ' + l.p.nombre; }).join(', ');
+      avisos.unshift({ id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pid: p.id, cod: cod, tipo: web ? 'web' : 'sheet',
+        titulo: web ? 'Nuevo pedido por la web' : 'Se agregó un pedido desde el Sheet',
+        texto: nombreCli(p) + (det ? ' · ' + det : '') + (p.fecha ? ' · entrega ' + cuando(p.fecha).toLowerCase() : ''), t: Date.now() });
+    });
+    guardarVistos(ids); // solo los que existen hoy (la lista no crece para siempre)
+    if (nuevos.length) { guardarAvisos(); pintarAvisos(); }
+    return nuevos;
+  }
+  function hace(t) {
+    var m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return 'recién'; if (m < 60) return 'hace ' + m + ' min';
+    var h = Math.round(m / 60); if (h < 24) return 'hace ' + h + ' h';
+    var d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function pintarAvisos() {
+    var n = avisos.length;
+    $$('.campana').forEach(function (b) {
+      var s = b.querySelector('.badge'); s.hidden = !n; s.textContent = n > 99 ? '99+' : n;
+      b.setAttribute('aria-label', n ? 'Avisos: ' + n + ' sin resolver' : 'Avisos');
+    });
+    $('av-todas').hidden = !n;
+    $('av-lista').innerHTML = n ? avisos.map(function (a) {
+      return '<div class="av ' + a.tipo + '" data-av="' + esc(a.id) + '"><span class="av-i">' + (a.tipo === 'web' ? '🌐' : '📄') + '</span><div><b>' + esc(a.titulo) + '</b><p>' + esc(a.texto) + '</p><small>' + hace(a.t) + '</small></div>' +
+        '<button type="button" class="icon-btn" data-av-borrar="' + esc(a.id) + '" aria-label="Borrar aviso">✕</button></div>';
+    }).join('') : '<p class="av-vacio">No hay avisos. Cuando llegue un pedido nuevo lo vas a ver acá. 🍰</p>';
+  }
+  function abrirAvisos(abrir) {
+    $('avisos').hidden = !abrir;
+    $$('.campana').forEach(function (b) { b.setAttribute('aria-expanded', abrir ? 'true' : 'false'); });
+    if (abrir) pintarAvisos();
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-avisos]')) return abrirAvisos($('avisos').hidden);
+    var x = e.target.closest('[data-av-borrar]');
+    if (x) { avisos = avisos.filter(function (a) { return a.id !== x.dataset.avBorrar; }); guardarAvisos(); return pintarAvisos(); }
+    var it = e.target.closest('[data-av]');
+    if (it) {
+      var a = avisos.filter(function (z) { return z.id === it.dataset.av; })[0], p = a && D.pedido.filter(function (z) { return z.id === a.pid; })[0];
+      if (!p) return toast('Ese pedido ya no está en la lista', true);
+      abrirAvisos(false); return abrirPedido(p);
+    }
+    if (!$('avisos').hidden && !e.target.closest('#avisos')) abrirAvisos(false);
+  });
+  $('av-cerrar').addEventListener('click', function () { abrirAvisos(false); });
+  $('av-todas').addEventListener('click', function () { avisos = []; guardarAvisos(); pintarAvisos(); toast('Avisos borrados'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('avisos').hidden) abrirAvisos(false); });
+  pintarAvisos();
+
   // ===== En vivo: cada 20 s mira si cambió algo (por ejemplo, una fila nueva en el Google Sheet) y recarga =====
   var version = null;
   // Vuelve a traer todo de la base (por ejemplo, si el Sheet rechazó un cambio)
@@ -1267,7 +1374,8 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   }
   function avisarNuevos(nuevos) {
     plimm();
-    toast(nuevos.length === 1 ? (nuevos[0].canal === 'web' ? '🌐 Pedido web de ' : '🔔 Nuevo pedido de ') + nombreCli(nuevos[0]) : '🔔 ' + nuevos.length + ' pedidos nuevos');
+    $$('.campana').forEach(function (b) { b.classList.remove('suena'); void b.offsetWidth; b.classList.add('suena'); });
+    toast(nuevos.length === 1 ? (esWeb(nuevos[0]) ? '🌐 Nuevo pedido por la web: ' : '📄 Se agregó un pedido desde el Sheet: ') + nombreCli(nuevos[0]) : '🔔 ' + nuevos.length + ' pedidos nuevos');
     nuevos.forEach(function (p) {
       $$('[data-edit="' + p.id + '"]').forEach(function (el) {
         el.classList.add('nuevo');
@@ -1281,7 +1389,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   // avisan aunque estés en otra pestaña). Si se corta internet, espera cada vez más (hasta 1 min) y retoma solo.
   var VIVO_MS = 6000, FONDO_MS = 30000, timerVivo = null, fallos = 0, chequeando = false;
   function aplicarCfg(d) { if (d.config.general) cfg = { productos: d.config.general.productos || cfg.productos, canales: d.config.general.canales || cfg.canales, campos: d.config.general.campos || [] }; }
-  function editando() { return $('dlg').open || $('dlg-cl').open || borrador || gEdit; }
+  function editando() { return $('dlg').open || $('dlg-cl').open || borrador || gEdit || guardandoPed > 0; }
   function programar(ms) { clearTimeout(timerVivo); timerVivo = setTimeout(chequear, ms); }
   function siguiente() { return fallos ? Math.min(60000, VIVO_MS * Math.pow(2, fallos)) : (document.hidden ? FONDO_MS : VIVO_MS); }
   function chequear() {
@@ -1295,9 +1403,8 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
       return api('GET', '/api/datos').then(function (d) {
         if (editando()) return; // se reintenta en la próxima vuelta (version sigue vieja)
         version = d.v || nueva;
-        var antes = {}; D.pedido.forEach(function (p) { antes[p.id] = 1; });
-        var nuevos = d.pedido.filter(function (p) { return !antes[p.id]; });
         D = d; aplicarCfg(d); guardarCache();
+        var nuevos = detectar(d.pedido);
         render();
         if (nuevos.length) avisarNuevos(nuevos);
       });
@@ -1333,7 +1440,9 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
       TAREAS_BASE.forEach(function (t, i) { var x = { id: uid() + i, col: t.col, texto: t.texto, link: t.link, orden: Date.now() - i }; D.tarea.push(x); guardar('tarea', x); });
     }
     guardarCache();
+    var nuevos0 = detectar(d.pedido); // los que llegaron mientras el panel estaba cerrado
     if (arrancado) { if (!editando()) render(); } else arrancar();
+    if (nuevos0.length) avisarNuevos(nuevos0);
     vivo();
   }).catch(function (e) {
     if (e.message === 'sesion') return;
