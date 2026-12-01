@@ -319,7 +319,8 @@ function guardarPedido_(id, p) {
       origen.copyTo(destino, SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
     }
     poner(u.fila, col.fp, aFecha_(p.fechaPedido || p.fecha));
-    poner(u.fila, col.cli, p.cliente);
+    // Si el nombre empieza con = + - @ se guarda como texto (apóstrofo), nunca como fórmula
+    poner(u.fila, col.cli, /^[=+\-@]/.test(String(p.cliente)) ? "'" + p.cliente : p.cliente);
     poner(u.fila, col.fe, aFecha_(p.fecha));
     poner(u.fila, col.prod, u.item.nombre);
     poner(u.fila, col.uni, u.item.cantidad);

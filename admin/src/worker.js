@@ -15,7 +15,8 @@ async function esquema(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS items (kind TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY (kind, id))'),
     db.prepare('CREATE TABLE IF NOT EXISTS sesiones (token TEXT PRIMARY KEY, expira INTEGER NOT NULL)'),
     db.prepare('CREATE TABLE IF NOT EXISTS intentos (ip TEXT NOT NULL, ts INTEGER NOT NULL)'),
-    db.prepare('CREATE TABLE IF NOT EXISTS version (id INTEGER PRIMARY KEY, v INTEGER NOT NULL)')
+    db.prepare('CREATE TABLE IF NOT EXISTS version (id INTEGER PRIMARY KEY, v INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS web_intentos (ip TEXT NOT NULL, ts INTEGER NOT NULL)')
   ]);
   esquemaListo = true;
 }
@@ -312,7 +313,10 @@ async function llamarSheet(env, cuerpo) {
 const ORIGENES_WEB = ['https://burole.com.ar', 'https://www.burole.com.ar'];
 const WEB_PROD = { med_clasico: 'cm', gde_clasico: 'cg', med_pistacho: 'pm', gde_pistacho: 'pg', mini_clasico: 'mini', mini_pistacho: 'mini' };
 const MAX_WEB_DIA = 40;
-const webIps = new Map();
+const MAX_WEB_IP_10MIN = 4, MAX_WEB_IP_DIA = 10;
+// Lo que escribe un visitante va como texto al Sheet: si empieza con = + - @ Google lo toma como fórmula
+// (ej. =IMPORTXML(...) podría mandar datos de la planilla a otro sitio). Se sacan esos signos del principio.
+const textoSeguro = (v, max) => String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[=+\-@'\s]+/, '').slice(0, max);
 const corsWeb = (req) => {
   const o = req.headers.get('origin') || '';
   return ORIGENES_WEB.includes(o) ? { 'access-control-allow-origin': o, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'origin' } : {};
@@ -322,12 +326,15 @@ const hoyBA = (dias = 0) => new Date(Date.now() - 3 * 3600000 + dias * 86400000)
 async function pedidoWeb(env, req) {
   const cors = corsWeb(req);
   if (!cors['access-control-allow-origin']) return json({ error: 'Prohibido' }, 403);
-  // Límite simple por IP: 4 pedidos cada 10 minutos
+  // Límite por IP guardado en la base (vale para todos los servidores de Cloudflare, no solo uno):
+  // 4 intentos cada 10 minutos y 10 por día. Cuenta también los intentos inválidos, así nadie prueba a ciegas.
   const ip = req.headers.get('cf-connecting-ip') || '?', ahora = Date.now();
-  const marcas = (webIps.get(ip) || []).filter((t) => ahora - t < 600000);
-  if (marcas.length >= 4) return json({ error: 'Demasiados pedidos seguidos' }, 429, cors);
-  marcas.push(ahora); webIps.set(ip, marcas);
-  if (webIps.size > 5000) webIps.clear();
+  const lim = await env.DB.prepare('SELECT SUM(ts > ?) AS corto, COUNT(*) AS dia FROM web_intentos WHERE ip = ? AND ts > ?').bind(ahora - 600000, ip, ahora - 86400000).first();
+  if (lim && (lim.corto >= MAX_WEB_IP_10MIN || lim.dia >= MAX_WEB_IP_DIA)) return json({ error: 'Demasiados pedidos seguidos' }, 429, cors);
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO web_intentos (ip, ts) VALUES (?, ?)').bind(ip, ahora),
+    env.DB.prepare('DELETE FROM web_intentos WHERE ts < ?').bind(ahora - 86400000)
+  ]);
 
   const texto = await req.text();
   if (texto.length > 5000) return json({ error: 'Demasiado grande' }, 413, cors);
@@ -335,10 +342,10 @@ async function pedidoWeb(env, req) {
   try { b = JSON.parse(texto); } catch (e) { return json({ error: 'JSON inválido' }, 400, cors); }
   const codigo = String(b.codigo || '').trim();
   if (!/^BU-\d{4}-[A-Z0-9]{3}$/.test(codigo)) return json({ error: 'Código inválido' }, 400, cors);
-  const nombre = String(b.nombre || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const nombre = textoSeguro(b.nombre, 80);
   if (nombre.length < 2) return json({ error: 'Falta el nombre' }, 400, cors);
   const envio = b.entrega === 'envio';
-  const direccion = String(b.direccion || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+  const direccion = textoSeguro(b.direccion, 160);
 
   const cfgRow = await env.DB.prepare("SELECT data FROM items WHERE kind = 'config' AND id = 'general'").first();
   const prods = (cfgRow && JSON.parse(cfgRow.data).productos) || PROD_BASE;
