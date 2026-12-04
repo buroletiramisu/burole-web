@@ -6,7 +6,22 @@
 const COOKIE = 'burole_admin';
 const SESION_DIAS = 14;
 const PUBLICAS = ['/login', '/favicon.svg', '/robots.txt'];
-const TIPOS = ['pedido', 'cliente', 'tarea', 'config', 'gasto'];
+const TIPOS = ['pedido', 'cliente', 'tarea', 'config', 'gasto', 'aviso'];
+
+// ===== Avisos (campanita del panel) =====
+// Se guardan en la base (kind 'aviso') así se ven iguales en el celu y en la compu, y se borran para todos.
+// El id es fijo por pedido (pd_<id>): si el mismo pedido llega por dos caminos (web y Sheet) queda un solo aviso.
+function stmtAvisoPedido(db, ped, prods, web) {
+  const nombres = new Map((prods || PROD_BASE).map((x) => [x.id, x.nombre]));
+  const det = Object.entries(ped.items || {}).filter(([, n]) => n > 0).map(([pid, n]) => n + '× ' + (nombres.get(pid) || pid)).join(', ');
+  const f = String(ped.fecha || '').split('-');
+  const aviso = {
+    id: 'pd_' + ped.id, pid: ped.id, tipo: web ? 'web' : 'sheet', t: Date.now(),
+    titulo: web ? 'Nuevo pedido por la web' : 'Se agregó un pedido desde el Sheet',
+    texto: [ped.cliente || 'Sin nombre', det, f.length === 3 ? 'entrega ' + +f[2] + '/' + +f[1] : ''].filter(Boolean).join(' · ').slice(0, 300)
+  };
+  return db.prepare('INSERT INTO items (kind, id, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT(kind, id) DO UPDATE SET data = excluded.data, updated = excluded.updated').bind('aviso', aviso.id.slice(0, 64), JSON.stringify(aviso), aviso.t);
+}
 
 let esquemaListo = false;
 async function esquema(db) {
@@ -187,6 +202,8 @@ async function sincronizarSheet(env, req) {
     };
     const data = JSON.stringify(ped);
     // Solo se escribe si la fila cambió, así el panel no recarga de gusto
+    // Fila nueva en el Sheet = aviso en la campanita (si la base estaba vacía no, para no llenar de avisos viejos)
+    if (!previo.has(id) && previo.size > 0) stmts.push(stmtAvisoPedido(env.DB, ped, cfg.productos, /\bWeb BU-/i.test(String(f.nota || ''))));
     if (!previo.has(id) || JSON.stringify(ant) !== data)
       stmts.push(env.DB.prepare('INSERT INTO items (kind, id, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT(kind, id) DO UPDATE SET data = excluded.data, updated = excluded.updated').bind('pedido', id, data, ahora));
   }
@@ -388,6 +405,7 @@ async function pedidoWeb(env, req) {
   }
   await env.DB.batch([
     env.DB.prepare('INSERT INTO items (kind, id, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT(kind, id) DO UPDATE SET data = excluded.data, updated = excluded.updated').bind('pedido', idFinal, JSON.stringify(ped), ahora),
+    stmtAvisoPedido(env.DB, ped, prods, true),
     subirVersion(env.DB)
   ]);
   return json({ ok: true }, 200, cors);
@@ -401,7 +419,7 @@ async function api(env, req, url) {
   if (p === '/api/datos' && req.method === 'GET') {
     // Datos y versión en la misma lectura: el panel sabe exactamente de qué momento son
     const [vr, { results }] = await env.DB.batch([leerVersion(env.DB), env.DB.prepare('SELECT kind, id, data FROM items')]);
-    const out = { v: String((vr.results[0] && vr.results[0].v) || 0), pedido: [], cliente: [], tarea: [], gasto: [], config: {} };
+    const out = { v: String((vr.results[0] && vr.results[0].v) || 0), pedido: [], cliente: [], tarea: [], gasto: [], aviso: [], config: {} };
     for (const r of results) {
       const d = JSON.parse(r.data);
       if (r.kind === 'config') out.config[r.id] = d;
@@ -413,6 +431,12 @@ async function api(env, req, url) {
   if (p === '/api/version' && req.method === 'GET') {
     const r = await env.DB.prepare('SELECT v FROM version WHERE id = 1').first();
     return json({ v: String(r ? r.v : 0) });
+  }
+  // "Borrar todas" en la campanita
+  if (p === '/api/avisos' && req.method === 'DELETE') {
+    const v = Date.now();
+    const res = await env.DB.batch([leerVersion(env.DB), env.DB.prepare("DELETE FROM items WHERE kind = 'aviso'"), subirVersion(env.DB, v)]);
+    return json({ ok: true, ...versiones(res[0], v) });
   }
   const m = p.match(/^\/api\/item\/([a-z]+)\/([A-Za-z0-9_-]{1,64})$/);
   if (m && TIPOS.includes(m[1])) {
