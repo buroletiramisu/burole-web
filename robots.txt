@@ -1,4 +1,19 @@
+# Burolé: todos los buscadores y asistentes de IA son bienvenidos.
 User-agent: *
+Allow: /
+
+# Buscadores y asistentes de IA (permitidos explícitamente)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
 Allow: /
 
 Sitemap: https://burole.com.ar/sitemap.xml
