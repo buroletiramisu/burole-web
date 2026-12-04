@@ -287,6 +287,57 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
 /* Pedido nuevo que llegó en vivo (Sheet) */
 @keyframes nuevo{0%,100%{box-shadow:0 0 0 0 rgba(242,220,166,0)}50%{box-shadow:0 0 0 3px rgba(242,220,166,.9)}}
 .nuevo{animation:nuevo 1.2s ease-in-out 5;outline:2px solid var(--crema);outline-offset:-2px}
+/* Stock de cajas */
+.cj-kpis{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cj{display:flex;flex-direction:column;gap:10px}
+.cj .v{font-size:clamp(40px,6vw,56px);line-height:1;color:var(--crema)}
+.cj .v small{font-size:16px;color:var(--tenue);margin-left:6px}
+.cj .d{font-size:13px;color:var(--suave)}
+.cj .trk{height:10px;border-radius:999px;background:var(--panel2);overflow:hidden}
+.cj .trk span{display:block;height:100%;border-radius:999px;background:var(--verde2)}
+.cj.bajo{border-color:rgba(224,122,128,.6)}
+.cj.bajo .v{color:var(--rojo)}
+.cj.bajo .trk span{background:var(--rojo)}
+.cj.medio .trk span{background:var(--alerta)}
+.cj-alerta{margin:0;padding:8px 12px;border-radius:12px;background:rgba(224,122,128,.14);color:var(--rojo);font-weight:700;font-size:13.5px}
+.cj-f{display:grid;grid-template-columns:auto 140px auto;gap:12px;align-items:end}
+.cj-acc{display:flex;gap:8px;flex-wrap:wrap}
+.cj-row{display:grid;grid-template-columns:56px minmax(0,1fr) 38px;gap:12px;align-items:center;padding:10px 6px;border-top:1px solid var(--linea)}
+.cj-row .m{font-weight:700;color:var(--crema)}
+.cj-row .sub{display:block;color:var(--tenue);font-size:12.5px}
+.cj-cfg{margin-top:16px;color:var(--suave);font-size:13.5px}
+.cj-cfg summary{cursor:pointer;font-weight:600}
+.hint{color:var(--tenue);font-size:13px;margin:12px 0 0}
+@media (max-width:860px){.cj-kpis{grid-template-columns:1fr 1fr;gap:10px}.cj-f{grid-template-columns:1fr}.cj-acc .btn{flex:1}.cj .v{font-size:40px}}
+/* Avisos (campanita) */
+.campana{position:relative}
+.campana.grande{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--linea2);color:var(--crema)}
+.campana .badge{position:absolute;top:1px;right:1px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--rojo);color:#2b0a0c;font-size:11px;font-weight:800;line-height:19px;text-align:center;box-sizing:border-box;border:2px solid var(--fondo)}
+.campana.suena svg{animation:suena .6s ease-in-out 3;transform-origin:50% 10%}
+@keyframes suena{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+.avisos{position:fixed;top:84px;right:28px;width:400px;max-height:min(560px,calc(100dvh - 120px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--linea2);border-radius:20px;z-index:60;box-shadow:0 20px 50px rgba(0,0,0,.55);overflow:hidden}
+.avisos[hidden]{display:none}
+.av-h{display:flex;align-items:center;gap:8px;padding:14px 10px 12px 18px;border-bottom:1px solid var(--linea)}
+.av-h h2{margin:0;flex:1;font-size:22px;color:var(--crema)}
+.lnk-b{border:0;background:transparent;color:var(--suave);font-size:13px;font-weight:600;cursor:pointer;padding:8px 10px;border-radius:10px}
+.lnk-b:hover{color:var(--crema);background:var(--hover)}
+.lnk-b[hidden]{display:none}
+.av-l{overflow:auto;padding:6px}
+.av{display:grid;grid-template-columns:36px minmax(0,1fr) 38px;gap:10px;align-items:start;padding:10px 6px 10px 10px;border-radius:14px;cursor:pointer}
+.av:hover{background:var(--hover)}
+.av+.av{border-top:1px solid var(--linea)}
+.av-i{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;background:var(--panel2)}
+.av.web .av-i{background:rgba(163,196,106,.16)}
+.av.sheet .av-i{background:rgba(232,176,74,.16)}
+.av b{display:block;color:var(--crema);font-size:14px}
+.av p{margin:2px 0 0;color:var(--texto);font-size:13.5px;line-height:1.35}
+.av small{display:block;margin-top:3px;color:var(--tenue);font-size:12px}
+.av-vacio{padding:34px 18px;text-align:center;color:var(--tenue);font-size:14px}
+@media (max-width:860px){
+  .campana.grande{display:none}
+  .avisos{top:calc(64px + env(safe-area-inset-top));left:12px;right:12px;width:auto;max-height:calc(100dvh - 170px)}
+  .av{grid-template-columns:36px minmax(0,1fr) 44px}
+}
 </style>
 </head>
 <body>
@@ -304,7 +355,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   <main class="main">
     <div class="top-m">
       <img src="/assets/burole-lockup-crema.svg" alt="Burolé">
-      <span><button class="icon-btn" data-go="ajustes" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button><button class="icon-btn" data-salir aria-label="Salir"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></span>
+      <span><button class="icon-btn campana" data-avisos aria-label="Avisos" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge" hidden></span></button><button class="icon-btn" data-go="ajustes" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button><button class="icon-btn" data-salir aria-label="Salir"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></span>
     </div>
     <header class="top">
       <div><p class="eb" id="fecha-hoy"></p><h1 class="cap" id="titulo">Inicio</h1></div>
@@ -312,6 +363,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
         <div class="seg" role="group" aria-label="Período" id="periodo">
           <button data-rango="7">7 días</button><button data-rango="30">30 días</button><button data-rango="0">Todo</button>
         </div>
+        <button class="icon-btn campana grande" data-avisos aria-label="Avisos" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge" hidden></span></button>
         <button class="btn" id="nuevo">+ Nuevo pedido</button>
       </div>
     </header>
@@ -353,6 +405,30 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     <!-- TAREAS -->
     <section data-sec="tareas" hidden>
       <div class="board" id="board"></div>
+    </section>
+
+    <!-- CAJAS (stock de cajas medianas y grandes) -->
+    <section data-sec="cajas" hidden class="grid">
+      <div class="cj-kpis" id="cj-kpis"></div>
+      <div class="card">
+        <div class="card-h"><h2 class="ys">Sumar o corregir</h2><p>Cuando compres cajas, o si contaste y no da</p></div>
+        <form class="cj-f" id="cj-form" autocomplete="off">
+          <div class="fld"><span class="fl">Caja</span><div class="seg" role="group" id="cj-tipo"><button type="button" data-v="mediana" aria-pressed="true">Medianas</button><button type="button" data-v="grande" aria-pressed="false">Grandes</button></div></div>
+          <div class="fld"><label class="fl" for="cj-n">Cantidad</label><input class="inp num" id="cj-n" type="number" inputmode="numeric" min="0" step="1" placeholder="50"></div>
+          <div class="cj-acc"><button type="submit" class="btn" id="cj-compra">+ Sumar compra</button><button type="button" class="btn ghost" id="cj-ajuste">Hay esta cantidad</button></div>
+        </form>
+        <p class="hint">“Sumar compra” agrega cajas al stock. “Hay esta cantidad” pisa el stock con lo que contaste.</p>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2 class="ys">Movimientos</h2><p id="cj-desde-t"></p></div>
+        <div id="cj-movs"></div>
+        <details class="cj-cfg"><summary>Cambiar desde cuándo se cuenta</summary>
+          <div class="cj-f" style="margin-top:12px"><div class="fld"><label class="fl" for="cj-desde">Contar pedidos desde</label><input class="inp" id="cj-desde" type="date"></div>
+          <div class="fld"><label class="fl" for="cj-bm">Stock inicial medianas</label><input class="inp num" id="cj-bm" type="number" min="0" step="1"></div>
+          <div class="fld"><label class="fl" for="cj-bg">Stock inicial grandes</label><input class="inp num" id="cj-bg" type="number" min="0" step="1"></div>
+          <div class="cj-acc"><button type="button" class="btn ghost" id="cj-cfg-ok">Guardar</button></div></div>
+        </details>
+      </div>
     </section>
 
     <!-- COSTOS (pestaña Egresos del Sheet) -->
@@ -471,6 +547,10 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   </form>
 </dialog>
 
+<div class="avisos" id="avisos" role="dialog" aria-label="Avisos" hidden>
+  <div class="av-h"><h2 class="cap">Avisos</h2><button type="button" class="lnk-b" id="av-todas">Borrar todas</button><button type="button" class="icon-btn" id="av-cerrar" aria-label="Cerrar">✕</button></div>
+  <div class="av-l" id="av-lista"></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -530,14 +610,17 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   function leerCache() { try { var c = JSON.parse(localStorage.getItem(CACHE) || 'null'); return c && c.pedido && c.config ? c : null; } catch (e) { return null; } }
   // Cambio propio: si nadie más tocó nada en el medio, se adopta la versión nueva sin recargar todo
   function propia(r) { if (r && r.v && r.prev === version) version = r.v; }
+  var guardandoPed = 0; // mientras se guarda un pedido propio no se buscan "nuevos" (así no te avisa de lo que cargaste vos)
   function guardar(kind, obj, msg) {
+    var ped = kind === 'pedido'; if (ped) guardandoPed++;
     return api('PUT', '/api/item/' + kind + '/' + obj.id, obj).then(function (r) {
       propia(r);
       // El pedido puede volver con otro id (el que le dio el Sheet): se actualiza acá para no duplicarlo
       if (r && r.id && r.id !== obj.id) { obj.id = r.id; obj.origen = 'sheet'; render(); }
       guardarCache();
       if (msg) toast(msg);
-    }).catch(function (e) { if (e.message !== 'sesion') toast(e.message === 'sheet' ? 'No se pudo escribir en el Sheet. Probá de nuevo.' : 'No se pudo guardar. Revisá la conexión.', true); recargar(); });
+    }).catch(function (e) { if (e.message !== 'sesion') toast(e.message === 'sheet' ? 'No se pudo escribir en el Sheet. Probá de nuevo.' : 'No se pudo guardar. Revisá la conexión.', true); recargar(); })
+      .then(function () { if (ped) guardandoPed--; });
   }
   function borrar(kind, id, msg) {
     D[kind] = D[kind].filter(function (x) { return x.id !== id; });
@@ -569,9 +652,10 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     { id: 'clientes', nombre: 'Clientes', ic: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>' },
     { id: 'tareas', nombre: 'Tareas', ic: '<rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="8" rx="1.5"/>' },
     { id: 'costos', nombre: 'Costos', ic: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>' },
+    { id: 'cajas', nombre: 'Cajas', ic: '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>' },
     { id: 'trafico', nombre: 'Tráfico', ic: '<path d="M3 17l5-6 4 4 8-9"/><path d="M14 6h6v6"/>' }
   ];
-  var TITULOS = { inicio: 'Inicio', pedidos: 'Pedidos', clientes: 'Clientes', tareas: 'Tareas', costos: 'Costos', trafico: 'Tráfico web', ajustes: 'Ajustes' };
+  var TITULOS = { inicio: 'Inicio', pedidos: 'Pedidos', clientes: 'Clientes', tareas: 'Tareas', costos: 'Costos', cajas: 'Stock de cajas', trafico: 'Tráfico web', ajustes: 'Ajustes' };
   function svg(p) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
   $('nav').innerHTML = SECCIONES.map(function (s) { return '<button data-go="' + s.id + '">' + svg(s.ic) + '<span>' + s.nombre + '</span></button>'; }).join('');
   $('tabbar').innerHTML = SECCIONES.map(function (s) { return '<button data-go="' + s.id + '">' + svg(s.ic) + '<span>' + s.nombre + '</span></button>'; }).join('');
@@ -600,8 +684,9 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   $('fecha-hoy').textContent = hoy.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
 
   function render() {
-    D.gasto = D.gasto || [];
-    ({ inicio: renderInicio, pedidos: renderPedidos, clientes: renderClientes, tareas: renderTareas, costos: renderCostos, trafico: renderTrafico, ajustes: renderAjustes })[vista]();
+    D.gasto = D.gasto || []; D.aviso = D.aviso || [];
+    pintarAvisos();
+    ({ inicio: renderInicio, pedidos: renderPedidos, clientes: renderClientes, tareas: renderTareas, costos: renderCostos, cajas: renderCajas, trafico: renderTrafico, ajustes: renderAjustes })[vista]();
   }
 
   // ===== Componentes de gráficos =====
@@ -1241,6 +1326,138 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   });
   limpiarGasto();
 
+  // ===== Stock de cajas =====
+  // Stock = inicial + compras + correcciones − cajas de los pedidos desde la fecha "desde".
+  // Cada producto "… mediano" usa una caja mediana y cada "… grande" una grande (los Minis no cuentan).
+  var CAJAS_MIN = 10, cjTipo = 'mediana';
+  var CJ_NOM = { mediana: 'medianas', grande: 'grandes' };
+  function cajasCfg() {
+    var c = D.config && D.config.cajas;
+    return c ? JSON.parse(JSON.stringify(c)) : { id: 'cajas', desde: '2026-12-04', base: { mediana: 50, grande: 50 }, movs: [], avisados: [] };
+  }
+  function tipoCaja(pid) { var n = normN(prod(pid).nombre); return /median/.test(n) ? 'mediana' : (/grande/.test(n) ? 'grande' : ''); }
+  function cajasEstado(c) {
+    var e = {};
+    ['mediana', 'grande'].forEach(function (t) { e[t] = { base: +c.base[t] || 0, compras: 0, ajustes: 0, usadas: 0, pedidos: 0 }; });
+    (c.movs || []).forEach(function (m) { if (e[m.caja]) e[m.caja][m.tipo === 'ajuste' ? 'ajustes' : 'compras'] += +m.n || 0; });
+    D.pedido.forEach(function (p) {
+      if ((p.pedidoEl || p.fecha || '') < c.desde) return;
+      var usa = {};
+      for (var pid in p.items) { var t = tipoCaja(pid); if (t && p.items[pid] > 0) { e[t].usadas += +p.items[pid]; usa[t] = 1; } }
+      for (var t2 in usa) e[t2].pedidos++;
+    });
+    for (var t in e) { e[t].total = e[t].base + e[t].compras; e[t].quedan = e[t].total + e[t].ajustes - e[t].usadas; }
+    return e;
+  }
+  function renderCajas() {
+    var c = cajasCfg(), e = cajasEstado(c);
+    $('cj-kpis').innerHTML = ['mediana', 'grande'].map(function (t) {
+      var x = e[t], pct = x.total ? Math.max(0, Math.min(100, x.quedan / x.total * 100)) : 0, bajo = x.quedan <= CAJAS_MIN;
+      return '<div class="card cj' + (bajo ? ' bajo' : (x.quedan <= CAJAS_MIN * 2 ? ' medio' : '')) + '"><p class="eb">Cajas ' + CJ_NOM[t] + '</p><div class="v num ys">' + x.quedan + '<small>quedan</small></div>' +
+        '<div class="trk"><span style="width:' + pct.toFixed(1) + '%"></span></div><p class="d">' + x.usadas + ' usadas en ' + x.pedidos + ' pedido' + (x.pedidos === 1 ? '' : 's') + '</p>' +
+        (bajo ? '<p class="cj-alerta">⚠️ Comprar urgente</p>' : '') + '</div>';
+    }).join('');
+    $('cj-desde-t').textContent = 'Contando pedidos desde el ' + corta(c.desde);
+    var filas = [{ fecha: c.desde, txt: 'Stock inicial', det: c.base.mediana + ' medianas · ' + c.base.grande + ' grandes' }].concat((c.movs || []).map(function (m) {
+      return { id: m.id, fecha: m.fecha, txt: m.tipo === 'ajuste' ? 'Corrección por conteo' : 'Compra', det: (m.n > 0 ? '+' : '') + m.n + ' ' + CJ_NOM[m.caja] };
+    }).reverse());
+    $('cj-movs').innerHTML = filas.map(function (f) {
+      return '<div class="cj-row"><span class="num sub">' + corta(f.fecha) + '</span><span><span class="m num">' + esc(f.det) + '</span><span class="sub">' + esc(f.txt) + '</span></span>' +
+        (f.id ? '<button type="button" class="icon-btn" data-cj-borrar="' + esc(f.id) + '" aria-label="Borrar movimiento">✕</button>' : '<span></span>') + '</div>';
+    }).join('');
+    $('cj-desde').value = c.desde; $('cj-bm').value = c.base.mediana; $('cj-bg').value = c.base.grande;
+    $$('#cj-tipo button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === cjTipo); });
+  }
+  function guardarCajas(c, msg) { D.config.cajas = c; guardarCache(); render(); revisarCajas(); return guardar('config', c, msg); }
+  // Si quedan 10 o menos, un solo aviso para Belu en la campanita (vuelve a avisar recién después de una compra nueva)
+  function revisarCajas() {
+    if (!D.pedido) return;
+    var c = cajasCfg(), e = cajasEstado(c), cambio = false;
+    c.avisados = c.avisados || [];
+    ['mediana', 'grande'].forEach(function (t) {
+      var x = e[t], clave = t + '_' + x.total;
+      if (x.quedan > CAJAS_MIN || c.avisados.indexOf(clave) >= 0) return;
+      c.avisados.push(clave); cambio = true;
+      var a = { id: 'cj_' + clave, tipo: 'cajas', t: Date.now(), titulo: 'Belu: hay que comprar urgente cajas ' + CJ_NOM[t], texto: 'Quedan ' + Math.max(0, x.quedan) + ' cajas ' + CJ_NOM[t] + ' en stock.' };
+      D.aviso = (D.aviso || []).filter(function (z) { return z.id !== a.id; }).concat([a]);
+      guardar('aviso', a); plimm(); sacudir(); toast('📦 ' + a.titulo);
+    });
+    if (cambio) { D.config.cajas = c; guardarCache(); pintarAvisos(); guardar('config', c); }
+  }
+  $('cj-tipo').addEventListener('click', function (ev) { var b = ev.target.closest('[data-v]'); if (b) { cjTipo = b.dataset.v; renderCajas(); } });
+  function movCaja(tipo) {
+    var n = Math.round(+$('cj-n').value);
+    if (!(n >= 0) || $('cj-n').value === '') { $('cj-n').focus(); return toast('Poné la cantidad', true); }
+    var c = cajasCfg();
+    if (tipo === 'compra' && !n) return toast('Poné cuántas compraste', true);
+    if (tipo === 'ajuste') { n = n - cajasEstado(c)[cjTipo].quedan; if (!n) return toast('Ya da justo ✓'); }
+    c.movs = (c.movs || []).concat([{ id: uid(), fecha: HOY, tipo: tipo, caja: cjTipo, n: n }]);
+    $('cj-n').value = '';
+    guardarCajas(c, tipo === 'compra' ? 'Compra sumada ✓' : 'Stock corregido ✓');
+  }
+  $('cj-form').addEventListener('submit', function (ev) { ev.preventDefault(); movCaja('compra'); });
+  $('cj-ajuste').addEventListener('click', function () { movCaja('ajuste'); });
+  $('cj-movs').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-cj-borrar]'); if (!b) return;
+    var c = cajasCfg(); c.movs = (c.movs || []).filter(function (m) { return m.id !== b.dataset.cjBorrar; });
+    guardarCajas(c, 'Movimiento borrado');
+  });
+  $('cj-cfg-ok').addEventListener('click', function () {
+    var c = cajasCfg(); c.desde = $('cj-desde').value || c.desde;
+    c.base = { mediana: Math.max(0, Math.round(+$('cj-bm').value || 0)), grande: Math.max(0, Math.round(+$('cj-bg').value || 0)) };
+    guardarCajas(c, 'Guardado ✓');
+  });
+
+  // ===== Avisos (campanita) =====
+  // Viven en la base (D.aviso): se ven iguales en el celu y en la compu, y al borrarlos se borran para todos.
+  // Los de pedidos los crea el servidor cuando entra uno por la web o aparece una fila nueva en el Sheet.
+  function listaAvisos() { return (D.aviso || []).slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); }); }
+  function esWeb(p) { return p.canal === 'web' || /^web_/.test(p.id) || /\bWeb BU-/i.test(p.nota || ''); }
+  function hace(t) {
+    var m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return 'recién'; if (m < 60) return 'hace ' + m + ' min';
+    var h = Math.round(m / 60); if (h < 24) return 'hace ' + h + ' h';
+    var d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function pintarAvisos() {
+    var avisos = listaAvisos(), n = avisos.length;
+    $$('.campana').forEach(function (b) {
+      var s = b.querySelector('.badge'); s.hidden = !n; s.textContent = n > 99 ? '99+' : n;
+      b.setAttribute('aria-label', n ? 'Avisos: ' + n + ' sin resolver' : 'Avisos');
+    });
+    $('av-todas').hidden = !n;
+    $('av-lista').innerHTML = n ? avisos.map(function (a) {
+      return '<div class="av ' + a.tipo + '" data-av="' + esc(a.id) + '"><span class="av-i">' + ({ web: '🌐', sheet: '📄', cajas: '📦' }[a.tipo] || '🔔') + '</span><div><b>' + esc(a.titulo) + '</b><p>' + esc(a.texto) + '</p><small>' + hace(a.t) + '</small></div>' +
+        '<button type="button" class="icon-btn" data-av-borrar="' + esc(a.id) + '" aria-label="Borrar aviso">✕</button></div>';
+    }).join('') : '<p class="av-vacio">No hay avisos. Cuando llegue un pedido nuevo lo vas a ver acá. 🍰</p>';
+  }
+  function abrirAvisos(abrir) {
+    $('avisos').hidden = !abrir;
+    $$('.campana').forEach(function (b) { b.setAttribute('aria-expanded', abrir ? 'true' : 'false'); });
+    if (abrir) pintarAvisos();
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-avisos]')) return abrirAvisos($('avisos').hidden);
+    var x = e.target.closest('[data-av-borrar]');
+    if (x) { borrar('aviso', x.dataset.avBorrar); return pintarAvisos(); }
+    var it = e.target.closest('[data-av]');
+    if (it) {
+      var a = listaAvisos().filter(function (z) { return z.id === it.dataset.av; })[0];
+      if (a && a.tipo === 'cajas') { abrirAvisos(false); return irA('cajas'); }
+      var p = a && D.pedido.filter(function (z) { return z.id === a.pid; })[0];
+      if (!p) return toast('Ese pedido ya no está en la lista', true);
+      abrirAvisos(false); return abrirPedido(p);
+    }
+    if (!$('avisos').hidden && !e.target.closest('#avisos')) abrirAvisos(false);
+  });
+  $('av-cerrar').addEventListener('click', function () { abrirAvisos(false); });
+  $('av-todas').addEventListener('click', function () {
+    D.aviso = []; pintarAvisos(); toast('Avisos borrados');
+    api('DELETE', '/api/avisos').then(function (r) { propia(r); guardarCache(); }).catch(function (e) { if (e.message !== 'sesion') { toast('No se pudieron borrar.', true); recargar(); } });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('avisos').hidden) abrirAvisos(false); });
+  pintarAvisos();
+
   // ===== En vivo: cada 20 s mira si cambió algo (por ejemplo, una fila nueva en el Google Sheet) y recarga =====
   var version = null;
   // Vuelve a traer todo de la base (por ejemplo, si el Sheet rechazó un cambio)
@@ -1267,9 +1484,11 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
       o.connect(g); g.connect(audio.destination); o.start(t + n[1]); o.stop(t + n[1] + 1);
     });
   }
+  function sacudir() { $$('.campana').forEach(function (b) { b.classList.remove('suena'); void b.offsetWidth; b.classList.add('suena'); }); }
   function avisarNuevos(nuevos) {
     plimm();
-    toast(nuevos.length === 1 ? (nuevos[0].canal === 'web' ? '🌐 Pedido web de ' : '🔔 Nuevo pedido de ') + nombreCli(nuevos[0]) : '🔔 ' + nuevos.length + ' pedidos nuevos');
+    sacudir();
+    toast(nuevos.length === 1 ? (esWeb(nuevos[0]) ? '🌐 Nuevo pedido por la web: ' : '📄 Se agregó un pedido desde el Sheet: ') + nombreCli(nuevos[0]) : '🔔 ' + nuevos.length + ' pedidos nuevos');
     nuevos.forEach(function (p) {
       $$('[data-edit="' + p.id + '"]').forEach(function (el) {
         el.classList.add('nuevo');
@@ -1283,7 +1502,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   // avisan aunque estés en otra pestaña). Si se corta internet, espera cada vez más (hasta 1 min) y retoma solo.
   var VIVO_MS = 6000, FONDO_MS = 30000, timerVivo = null, fallos = 0, chequeando = false;
   function aplicarCfg(d) { if (d.config.general) cfg = { productos: d.config.general.productos || cfg.productos, canales: d.config.general.canales || cfg.canales, campos: d.config.general.campos || [] }; }
-  function editando() { return $('dlg').open || $('dlg-cl').open || borrador || gEdit; }
+  function editando() { return $('dlg').open || $('dlg-cl').open || borrador || gEdit || guardandoPed > 0; }
   function programar(ms) { clearTimeout(timerVivo); timerVivo = setTimeout(chequear, ms); }
   function siguiente() { return fallos ? Math.min(60000, VIVO_MS * Math.pow(2, fallos)) : (document.hidden ? FONDO_MS : VIVO_MS); }
   function chequear() {
@@ -1298,10 +1517,13 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
         if (editando()) return; // se reintenta en la próxima vuelta (version sigue vieja)
         version = d.v || nueva;
         var antes = {}; D.pedido.forEach(function (p) { antes[p.id] = 1; });
+        var avAntes = {}; (D.aviso || []).forEach(function (a) { avAntes[a.id] = 1; });
         var nuevos = d.pedido.filter(function (p) { return !antes[p.id]; });
+        var avNuevos = (d.aviso || []).filter(function (a) { return !avAntes[a.id]; });
         D = d; aplicarCfg(d); guardarCache();
-        render();
+        render(); revisarCajas();
         if (nuevos.length) avisarNuevos(nuevos);
+        else if (avNuevos.length) { plimm(); sacudir(); toast('🔔 ' + avNuevos[0].titulo); }
       });
     }).catch(function (e) { if (e.message !== 'sesion') fallos = Math.min(fallos + 1, 4); })
       .then(function () { chequeando = false; programar(siguiente()); });
@@ -1336,6 +1558,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     }
     guardarCache();
     if (arrancado) { if (!editando()) render(); } else arrancar();
+    revisarCajas();
     vivo();
   }).catch(function (e) {
     if (e.message === 'sesion') return;
