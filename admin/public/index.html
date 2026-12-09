@@ -338,17 +338,74 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   .avisos{top:calc(64px + env(safe-area-inset-top));left:12px;right:12px;width:auto;max-height:calc(100dvh - 170px)}
   .av{grid-template-columns:36px minmax(0,1fr) 44px}
 }
+
+/* ===== Side panel glass (estilo "Glass Sidebar"): flota, se pliega a íconos y se expande ===== */
+@media (min-width:861px){.app{grid-template-columns:276px minmax(0,1fr);transition:grid-template-columns .45s cubic-bezier(.2,.9,.2,1)}.app.mini{grid-template-columns:108px minmax(0,1fr)}}
+.app::before{content:"";position:fixed;left:-120px;top:-80px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(138,31,41,.55),transparent 65%);pointer-events:none;z-index:0}
+.side{position:sticky;top:16px;height:calc(100vh - 32px);margin:16px 0 16px 16px;padding:16px 12px;gap:6px;border-radius:28px;background:rgba(106,21,28,.42);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(242,220,166,.2);box-shadow:0 24px 60px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);z-index:5;overflow:visible}
+.main{position:relative;z-index:1}
+.sp-hd{display:flex;align-items:center;gap:12px;padding:2px 4px 12px;border-bottom:1px solid rgba(242,220,166,.14);min-height:56px}
+.sp-logo{flex:none;width:44px;height:44px;border-radius:15px;background:var(--crema);display:grid;place-items:center}
+.sp-logo img{width:26px;height:26px}
+.sp-t{white-space:nowrap;line-height:1.15}
+.sp-t b{display:block;font-family:Caprasimo,Georgia,serif;font-weight:400;font-size:20px;letter-spacing:.02em}
+.sp-t small{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;opacity:.65}
+.sp-tg{position:absolute;top:28px;right:-13px;width:26px;height:26px;border-radius:50%;border:0;background:var(--crema);color:var(--bordo);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4);transition:transform .45s}
+.app.mini .sp-tg{transform:rotate(180deg)}
+.sp-sec{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;opacity:.5;padding:12px 14px 4px;white-space:nowrap;height:30px;transition:opacity .25s}
+.nav{gap:2px}
+.nav button,.side-foot .lnk,.sp-av{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:46px;padding:0 13px;border:0;border-radius:15px;background:transparent;color:var(--crema);font-size:14.5px;font-weight:500;cursor:pointer;text-align:left;white-space:nowrap;transition:background-color .2s,color .2s}
+.nav button svg,.side-foot svg{flex:none}
+.nav button:hover,.side-foot .lnk:hover,.sp-av:hover{background:rgba(242,220,166,.12)}
+.nav button[aria-current="page"]{background:var(--crema);color:var(--bordo);font-weight:600;box-shadow:0 6px 18px -8px rgba(242,220,166,.6)}
+.sp-l{transition:opacity .25s .1s}
+.sp-n{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:rgba(242,220,166,.18);color:var(--crema);font-size:11.5px;font-weight:700;display:grid;place-items:center}
+.sp-n.urg{background:var(--rojo);color:#2b0a0c}
+.nav button[aria-current="page"] .sp-n{background:var(--bordo);color:var(--crema)}
+.side-foot{gap:2px;padding-top:10px;border-top:1px solid rgba(242,220,166,.14)}
+.side .sp-av.campana .badge{position:static;margin-left:auto;min-width:22px;height:22px;line-height:22px}
+.sp-tip{position:absolute;left:calc(100% + 22px);top:50%;transform:translateY(-50%) translateX(-4px);background:var(--panel2);border:1px solid var(--linea2);color:var(--crema);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:9px;opacity:0;pointer-events:none;transition:.18s;white-space:nowrap;z-index:9}
+/* plegado */
+.app.mini .sp-l,.app.mini .sp-t,.app.mini .sp-sec{opacity:0;pointer-events:none}
+.app.mini .sp-l,.app.mini .sp-t{position:absolute;transition:none}
+.app.mini .sp-sec{height:12px;padding:0}
+.app.mini .nav button,.app.mini .side-foot .lnk,.app.mini .sp-av{justify-content:center;padding:0}
+.app.mini .sp-hd{justify-content:center}
+.app.mini .sp-n,.app.mini .side .sp-av.campana .badge{position:absolute;top:3px;right:6px;min-width:18px;height:18px;line-height:18px;padding:0 5px;font-size:10px;margin:0}
+@media (hover:hover){.app.mini .side :is(button):hover .sp-tip{opacity:1;transform:translateY(-50%)}}
+/* celular: barra de abajo flotante de vidrio */
+@media (max-width:860px){
+  .app::before{display:none}
+  .tabbar{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:24px;border:1px solid rgba(242,220,166,.2);background:rgba(106,21,28,.55);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}
+  .tabbar button{position:relative;border-radius:18px;font-size:10px}
+  .tabbar .sp-n{position:absolute;top:2px;right:calc(50% - 22px);min-width:17px;height:17px;padding:0 4px;font-size:9.5px;margin:0}
+  .fab{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+/* Responsive según el ancho real del contenido (no de la pantalla): así nada se corta con el panel abierto */
+.main{container-type:inline-size;container-name:main}
+.kpi .v{font-size:clamp(22px,2.7cqi,32px)}
+@container main (max-width:1060px){.two{grid-template-columns:1fr}#kpis{grid-template-columns:repeat(4,minmax(0,1fr))}#kpis .hero{grid-column:1/-1}.kpi .v{font-size:clamp(22px,3.2cqi,32px)}}
+@container main (max-width:760px){.kpis,#kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:1fr}.paso{grid-template-columns:1fr}.kpi .v{font-size:clamp(22px,5.5cqi,32px)}}
+@container main (max-width:640px){.fgrid{grid-template-columns:1fr 1fr}}
+/* Compu chica (861–1279 px): el panel arranca plegado y, si lo abrís, se apoya encima sin achicar el contenido */
+@media (min-width:861px) and (max-width:1279px){
+  .app,.app.mini{grid-template-columns:108px minmax(0,1fr)}
+  .app:not(.mini) .side{width:260px;box-shadow:0 30px 80px -10px rgba(0,0,0,.85);background:rgba(80,14,20,.78)}
+}
+@media (prefers-reduced-motion:reduce){.app,.side *{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="cargando" id="cargando"><span class="cap" style="font-size:28px">Burolé…</span></div>
-<div class="app">
+<div class="app" id="app">
   <aside class="side">
-    <div class="brand"><img src="/assets/burole-lockup-crema.svg" alt="Burolé"><small>Panel interno</small></div>
+    <button class="sp-tg" id="sp-tg" type="button" aria-label="Plegar menú" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+    <div class="sp-hd"><span class="sp-logo"><img src="/assets/isotipo-bordo.svg" alt="Burolé"></span><span class="sp-t"><b>BUROLÉ</b><small>Panel interno</small></span></div>
     <nav class="nav" aria-label="Secciones" id="nav"></nav>
     <div class="side-foot">
-      <button class="lnk" data-go="ajustes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
-      <button class="lnk" data-salir><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Salir</button>
+      <button class="sp-av campana" data-avisos aria-label="Avisos" aria-haspopup="dialog" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="sp-l">Avisos</span><span class="badge" hidden></span><span class="sp-tip">Avisos</span></button>
+      <button class="lnk" data-go="ajustes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="sp-l">Ajustes</span><span class="sp-tip">Ajustes</span></button>
+      <button class="lnk" data-salir><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="sp-l">Salir</span><span class="sp-tip">Salir</span></button>
     </div>
   </aside>
 
@@ -657,8 +714,24 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   ];
   var TITULOS = { inicio: 'Inicio', pedidos: 'Pedidos', clientes: 'Clientes', tareas: 'Tareas', costos: 'Costos', cajas: 'Stock de cajas', trafico: 'Tráfico web', ajustes: 'Ajustes' };
   function svg(p) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
-  $('nav').innerHTML = SECCIONES.map(function (s) { return '<button data-go="' + s.id + '">' + svg(s.ic) + '<span>' + s.nombre + '</span></button>'; }).join('');
-  $('tabbar').innerHTML = SECCIONES.map(function (s) { return '<button data-go="' + s.id + '">' + svg(s.ic) + '<span>' + s.nombre + '</span></button>'; }).join('');
+  var GRUPOS = { inicio: 'Día a día', costos: 'Negocio' };
+  $('nav').innerHTML = SECCIONES.map(function (s) { return (GRUPOS[s.id] ? '<div class="sp-sec">' + GRUPOS[s.id] + '</div>' : '') + '<button data-go="' + s.id + '">' + svg(s.ic) + '<span class="sp-l">' + s.nombre + '</span><span class="sp-n" data-n="' + s.id + '" hidden></span><span class="sp-tip">' + s.nombre + '</span></button>'; }).join('');
+  $('tabbar').innerHTML = SECCIONES.map(function (s) { return '<button data-go="' + s.id + '">' + svg(s.ic) + '<span>' + s.nombre + '</span><span class="sp-n" data-n="' + s.id + '" hidden></span></button>'; }).join('');
+  // Panel lateral: plegar/expandir (se recuerda en este equipo)
+  (function () {
+    var app = $('app'), tg = $('sp-tg'), k = 'burole_panel_mini', chica = function () { return innerWidth < 1280; };
+    function set(mini, guardar) { app.classList.toggle('mini', mini); tg.setAttribute('aria-expanded', !mini); tg.setAttribute('aria-label', mini ? 'Expandir menú' : 'Plegar menú'); if (guardar && !chica()) try { localStorage.setItem(k, mini ? '1' : ''); } catch (e) {} }
+    var ini = null; try { ini = localStorage.getItem(k); } catch (e) {}
+    set(chica() ? true : ini === '1');
+    tg.addEventListener('click', function () { set(!app.classList.contains('mini'), true); });
+    // En compu chica el panel abierto flota encima: se cierra al elegir sección o tocar afuera
+    document.addEventListener('click', function (e) { if (chica() && !app.classList.contains('mini') && innerWidth > 860 && (!e.target.closest('.side') || e.target.closest('[data-go]'))) set(true); });
+  })();
+  // Contadores del panel: pedidos sin entregar, tareas pendientes, aviso de cajas
+  function pintarPanel() {
+    var n = { pedidos: (D.pedido || []).filter(function (p) { return !p.hecho; }).length, tareas: (D.tarea || []).filter(function (t) { return t.col === 'pendiente'; }).length, cajas: (D.aviso || []).filter(function (a) { return a.tipo === 'cajas'; }).length ? '!' : 0 };
+    $$('[data-n]').forEach(function (b) { var v = n[b.dataset.n]; b.hidden = !v; b.textContent = v || ''; b.classList.toggle('urg', b.dataset.n === 'cajas'); });
+  }
 
   function irA(v) {
     vista = v;
@@ -685,7 +758,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
 
   function render() {
     D.gasto = D.gasto || []; D.aviso = D.aviso || [];
-    pintarAvisos();
+    pintarAvisos(); pintarPanel();
     ({ inicio: renderInicio, pedidos: renderPedidos, clientes: renderClientes, tareas: renderTareas, costos: renderCostos, cajas: renderCajas, trafico: renderTrafico, ajustes: renderAjustes })[vista]();
   }
 
