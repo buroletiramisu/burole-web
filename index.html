@@ -230,8 +230,8 @@ button.wa{font-family:inherit;cursor:pointer}
 .hx-stick{position:relative;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .hx-bgword{position:absolute;left:50%;top:50%;translate:-50% -50%;font-size:clamp(110px,24vw,380px);line-height:1;white-space:nowrap;color:rgba(242,220,166,.07);pointer-events:none}
 .hx-media{position:absolute;left:50%;top:50%;translate:-50% -50%;width:100%;height:100%;overflow:hidden}
-.hx-media video{display:block;width:100%;height:100%;object-fit:cover}
-.hx-vm{display:none}
+.hx-media video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.hx-media .hx-vm{display:none}
 .hx-shade{position:absolute;inset:0;background:var(--bordo);mix-blend-mode:multiply;opacity:var(--tint,.8)}
 .hx-content{position:relative;z-index:2;width:100%;max-width:1200px;padding:0 32px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .hx-title{position:absolute;left:0;right:0;top:50%;translate:0 -50%;display:flex;flex-direction:column;align-items:center;gap:22px}
@@ -273,6 +273,32 @@ button.wa{font-family:inherit;cursor:pointer}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq summary:focus-visible{outline:2px solid #6a151c;outline-offset:4px}
 .faq p{margin:0 0 26px;max-width:720px;font-size:16.5px;line-height:1.7;color:#6b4a40}
+/* Preguntas: fotos a los costados (escritorio) / carrusel arriba (celu y tablet) */
+.fq-wrap{display:flex;flex-direction:column;gap:28px}
+.fq-main{min-width:0}
+.fq-gal{display:flex;align-items:center;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 40px;margin:0 -40px;padding:10px 40px 18px;scrollbar-width:none;overscroll-behavior-x:contain}
+.fq-gal::-webkit-scrollbar{display:none}
+.fq-g{display:contents}
+.fq-p{position:relative;flex:none;margin:0;scroll-snap-align:start;padding:7px;border-radius:26px;background:#fffaf0;border:1.5px solid #e6d3ae;box-shadow:0 22px 40px -26px rgba(90,55,25,.55);rotate:var(--r,0deg);transition:rotate .5s cubic-bezier(.2,.9,.2,1.1),scale .5s cubic-bezier(.2,.9,.2,1.1)}
+.fq-p img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:19px;object-fit:cover;background:#efdcb4}
+.fq-p figcaption{position:absolute;left:18px;bottom:18px;padding:6px 12px;border-radius:999px;background:rgba(251,243,226,.92);color:#6a151c;font:700 12.5px/1 "DM Sans",system-ui,sans-serif;letter-spacing:.04em}
+.fq-p.s-l{width:min(300px,62vw)}.fq-p.s-m{width:min(250px,50vw)}.fq-p.s-s{width:min(200px,42vw)}
+.fq-p:hover{rotate:0deg;scale:1.03}
+.fq-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin-top:34px;padding:24px 26px;border-radius:24px;background:#f2dca6;border:1.5px solid #6a151c}
+.fq-cta p{margin:0;max-width:420px;font-size:16.5px;line-height:1.55;color:#6a151c}
+.fq-btn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 26px;border-radius:999px;background:#6a151c;color:#f2dca6;font:700 16px "DM Sans",system-ui,sans-serif;text-decoration:none;transition:transform .35s cubic-bezier(.2,.9,.2,1.2)}
+.fq-btn:hover{transform:translateX(4px)}.fq-btn:focus-visible{outline:2px solid #6a151c;outline-offset:3px}
+@media (min-width:1080px){
+.fq-wrap{display:grid;grid-template-columns:230px minmax(0,1fr) 230px;gap:56px;align-items:start}
+.fq-gal{display:contents}
+.fq-g{display:flex;flex-direction:column;gap:26px;position:sticky;top:120px;grid-row:1}
+.fq-g1{grid-column:1;align-items:flex-end}.fq-g2{grid-column:3;align-items:flex-start;padding-top:70px}
+.fq-main{grid-column:2;grid-row:1}
+.fq-p.s-l{width:100%}.fq-p.s-m{width:84%}.fq-p.s-s{width:68%}
+.fq-g1 .fq-p:nth-child(2){margin-right:18%}
+}
+@media (max-width:760px){.fq-gal{margin:0 -20px;padding:8px 20px 16px;scroll-padding:0 20px}.fq-cta{padding:20px;margin-top:26px}.fq-btn{width:100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.fq-p,.fq-btn{transition:none}.fq-p:hover{scale:1}.fq-gal{scroll-behavior:auto}}
 .ichip{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#f2dca6;color:#6a151c;font-weight:500;font-size:15px}
 
 /* ===== Panel de pedido ===== */
@@ -299,7 +325,7 @@ button.wa{font-family:inherit;cursor:pointer}
 /* ===== Mobile ===== */
 @media (max-width:760px){
 .hx{--k:.62;height:calc(100vh - 64px);height:calc(100svh - 64px);min-height:560px;max-height:800px}
-.hx-vd{display:none}.hx-vm{display:block}
+.hx-media .hx-vd{display:none}.hx-media .hx-vm{display:block}
 .hx-content{padding:0 20px}
 .hx-title{gap:16px}
 .hx-cta{padding:0 20px;gap:22px}
@@ -618,6 +644,12 @@ button.wa{font-family:inherit;cursor:pointer}
       <p class="eb" style="color: #6a151c">05 · Preguntas frecuentes</p>
       <h2 class="ys" style="margin: 0; font-size: clamp(42px, 4.6vw, 68px); line-height: 1.04; color: #6a151c">Lo que siempre nos preguntan.</h2>
     </div>
+    <div class="fq-wrap">
+    <div class="fq-gal" role="group" aria-label="Fotos de nuestros tiramisú">
+      <div class="fq-g fq-g1"><figure class="fq-p s-l" style="--r:-2deg"><picture><source type="image/avif" srcset="/assets/img/faq/faq-faja-480.avif 480w, /assets/img/faq/faq-faja-720.avif 720w" sizes="(min-width:1080px) 230px, (max-width:760px) 62vw, 300px"><source type="image/webp" srcset="/assets/img/faq/faq-faja-480.webp 480w, /assets/img/faq/faq-faja-720.webp 720w" sizes="(min-width:1080px) 230px, (max-width:760px) 62vw, 300px"><img src="/assets/img/faq/faq-faja-480.jpg" alt="Tiramisú de pistacho Burolé visto desde arriba, con la faja del logo y pistachos picados en el borde" width="480" height="480" loading="lazy" decoding="async"></picture><figcaption>Pistacho</figcaption></figure><figure class="fq-p s-s" style="--r:1.5deg"><picture><source type="image/avif" srcset="/assets/img/faq/faq-capas-480.avif 480w" sizes="(min-width:1080px) 230px, (max-width:760px) 62vw, 300px"><source type="image/webp" srcset="/assets/img/faq/faq-capas-480.webp 480w" sizes="(min-width:1080px) 230px, (max-width:760px) 62vw, 300px"><img src="/assets/img/faq/faq-capas-480.jpg" alt="Pote de tiramisú de pistacho de costado: se ven las capas de vainillas y crema y la etiqueta Pistacho" width="480" height="480" loading="lazy" decoding="async"></picture><figcaption>Las capas</figcaption></figure><figure class="fq-p s-m" style="--r:-1deg"><picture><source type="image/avif" srcset="/assets/img/faq/faq-duo-480.avif 480w, /assets/img/faq/faq-duo-720.avif 720w" sizes="(min-width:1080px) 230px, (max-width:760px) 62vw, 300px"><source type="image/webp" srcset="/assets/img/faq/faq-duo-480.webp 480w, /assets/img/faq/faq-duo-720.webp 720w" sizes="(min-width:1080px) 230px, (max-width:760px) 62vw, 300px"><img src="/assets/img/faq/faq-duo-480.jpg" alt="Dos tiramisú Burolé, Clásico y Pistacho, en sus potes con faja sobre una tabla de madera" width="480" height="480" loading="lazy" decoding="async"></picture><figcaption>Clásico y Pistacho</figcaption></figure></div>
+      <div class="fq-g fq-g2"><figure class="fq-p s-m" style="--r:1.5deg"><picture><source type="image/avif" srcset="/assets/img/faq/faq-cafe-480.avif 480w, /assets/img/faq/faq-cafe-720.avif 720w" sizes="(min-width:1080px) 230px, (max-width:760px) 62vw, 300px"><source type="image/webp" srcset="/assets/img/faq/faq-cafe-480.webp 480w, /assets/img/faq/faq-cafe-720.webp 720w" sizes="(min-width:1080px) 230px, (max-width:760px) 62vw, 300px"><img src="/assets/img/faq/faq-cafe-480.jpg" alt="Tiramisú de pistacho junto a un café con leche art y una cucharita sobre un mantel bordó" width="480" height="480" loading="lazy" decoding="async"></picture><figcaption>Con un cafecito</figcaption></figure><figure class="fq-p s-l" style="--r:-1.5deg"><picture><source type="image/avif" srcset="/assets/img/faq/faq-marmolado-480.avif 480w, /assets/img/faq/faq-marmolado-720.avif 720w" sizes="(min-width:1080px) 230px, (max-width:760px) 62vw, 300px"><source type="image/webp" srcset="/assets/img/faq/faq-marmolado-480.webp 480w, /assets/img/faq/faq-marmolado-720.webp 720w" sizes="(min-width:1080px) 230px, (max-width:760px) 62vw, 300px"><img src="/assets/img/faq/faq-marmolado-480.jpg" alt="Primer plano de la crema de pistacho marmolada con pistachos picados" width="480" height="480" loading="lazy" decoding="async"></picture><figcaption>De cerca</figcaption></figure></div>
+    </div>
+    <div class="fq-main">
     <div class="faq">
       <details>
         <summary>¿Dónde compro tiramisú artesanal en Vicente López o Zona Norte?</summary>
@@ -655,6 +687,9 @@ button.wa{font-family:inherit;cursor:pointer}
         <summary>¿Cómo se conserva? ¿Qué ingredientes tiene?</summary>
         <p>Se mantiene refrigerado, en la heladera. Contiene lácteos, huevo y gluten.</p>
       </details>
+    </div>
+    <div class="fq-cta"><p>¿Te tentaste? Elegí sabor y tamaño, y lo mandás por WhatsApp en un minuto.</p><a class="fq-btn" href="#formatos" data-cta="faq_armar">Armar mi pedido <span aria-hidden="true">→</span></a></div>
+    </div>
     </div>
   </div>
 </section>
@@ -749,7 +784,7 @@ button.wa{font-family:inherit;cursor:pointer}
 .cartbtn.pop{animation:cpop .5s cubic-bezier(.2,.9,.3,1.4)}@keyframes cpop{40%{transform:scale(1.18)}}
 .cd-bg{position:fixed;inset:0;z-index:80;background:rgba(43,26,20,.35);opacity:0;transition:opacity .3s}
 .cd-bg.on{opacity:1}
-.cd{position:fixed;top:0;right:0;bottom:0;z-index:81;width:min(320px,92vw);display:flex;flex-direction:column;gap:14px;padding:22px 20px;background:#fbf3e2;color:#2b1a14;box-shadow:-20px 0 50px -20px rgba(43,26,20,.5);transform:translateX(105%);transition:transform .45s cubic-bezier(.22,.8,.24,1);overflow-y:auto;font-family:"DM Sans",system-ui,sans-serif;visibility:hidden}
+.cd{position:fixed;top:0;right:0;bottom:0;z-index:81;width:min(320px,92vw);display:flex;flex-direction:column;gap:14px;padding:22px 20px;background:#fbf3e2;color:#2b1a14;box-shadow:-20px 0 50px -20px rgba(43,26,20,.5);transform:translateX(105%);transition:transform .45s cubic-bezier(.22,.8,.24,1);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font-family:"DM Sans",system-ui,sans-serif;visibility:hidden}
 .cd.on{transform:none;visibility:visible}
 .cd-hd{display:flex;justify-content:space-between;align-items:center}
 .cd-hd h2{margin:0;font-size:28px;color:#6a151c}
@@ -781,6 +816,7 @@ button.wa{font-family:inherit;cursor:pointer}
 .cd-pt{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;font-size:13.5px;letter-spacing:.02em;white-space:nowrap}
 .cd-pill.pop{animation:ppop .5s cubic-bezier(.2,.9,.3,1.4)}@keyframes ppop{40%{transform:translate(-8px,-50%) scale(1.06)}}
 @media (max-width:760px){.cd-pill{display:none!important}}
+@media (min-width:761px){.cd-bg{display:none!important}}
 @media (prefers-reduced-motion:reduce){.cd,.cd-bg,.cd-pill{transition:none}.cartbtn.pop,.cd-pill.pop{animation:none}}
 </style>
 
@@ -1070,7 +1106,10 @@ button.wa{font-family:inherit;cursor:pointer}
 
   // ===== Carrito lateral (panel de 300 px que entra desde la derecha) =====
   var cd = $('cd'), cdBg = $('cd-bg'), lastFocus = null;
-  function cdOpen() { lastFocus = document.activeElement; cdBg.hidden = false; requestAnimationFrame(function () { cdBg.classList.add('on'); cd.classList.add('on'); }); cd.setAttribute('aria-hidden', 'false'); document.documentElement.style.overflow = 'hidden'; setTimeout(function () { try { cd.focus(); } catch (e) {} }, 60); track({ event: 'ver_carrito' }); }
+  // En compu el panel es lateral y la página se sigue scrolleando; solo en celu (panel casi a pantalla completa) se bloquea el fondo
+  var cdLock = window.matchMedia('(max-width: 760px)');
+  cdLock.addEventListener && cdLock.addEventListener('change', function () { if (cd.classList.contains('on')) { cd.setAttribute('aria-modal', cdLock.matches ? 'true' : 'false'); document.documentElement.style.overflow = cdLock.matches ? 'hidden' : ''; } });
+  function cdOpen() { lastFocus = document.activeElement; cdBg.hidden = false; requestAnimationFrame(function () { cdBg.classList.add('on'); cd.classList.add('on'); }); cd.setAttribute('aria-hidden', 'false'); var lock = cdLock.matches; cd.setAttribute('aria-modal', lock ? 'true' : 'false'); document.documentElement.style.overflow = lock ? 'hidden' : ''; setTimeout(function () { try { cd.focus(); } catch (e) {} }, 60); track({ event: 'ver_carrito' }); }
   function cdClose(keepFocus) { cd.classList.remove('on'); cdBg.classList.remove('on'); cd.setAttribute('aria-hidden', 'true'); document.documentElement.style.overflow = ''; setTimeout(function () { cdBg.hidden = true; }, 300); if (!keepFocus) { try { lastFocus && lastFocus.focus(); } catch (e) {} } }
   // Achicar: el panel se guarda en una pestaña (escritorio) o en la barra "Ver pedido" (celu) y se recuerda la preferencia
   var MINK = 'burole_cart_min', pill = $('cd-pill');
@@ -1147,15 +1186,20 @@ button.wa{font-family:inherit;cursor:pointer}
     var vd = document.querySelector('.hx-vd');
     var vm = document.querySelector('.hx-vm');
     var mq = window.matchMedia('(max-width: 760px)');
-    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // El video es de fondo, lento y sin sonido: se reproduce siempre (también con "reducir movimiento" en iOS/Android).
+    // Si el celu bloquea el autoplay (ahorro de batería/datos), se reintenta con el primer toque o scroll.
+    var tryPlay = function (v) { v.muted = true; v.setAttribute('muted', ''); v.playsInline = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); };
     var start = function () {
       var on = mq.matches ? vm : vd;
       var off = mq.matches ? vd : vm;
       try { off.pause(); } catch (e) {}
       if (!on.poster && on.dataset.poster) on.poster = on.dataset.poster; // solo se baja el poster del video visible
-      on.muted = true;
-      if (!calm) { var p = on.play(); if (p && p.catch) p.catch(function () {}); }
+      if (on.preload === 'none') on.preload = 'auto';
+      tryPlay(on);
     };
+    var nudge = function () { var on = mq.matches ? vm : vd; if (on.paused) tryPlay(on); };
+    ['touchstart', 'scroll', 'click'].forEach(function (ev) { window.addEventListener(ev, nudge, { passive: true, once: true }); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) nudge(); });
     start();
     if (mq.addEventListener) mq.addEventListener('change', start);
   } catch (e) {}
