@@ -235,6 +235,7 @@ async function recibirGA(env, req) {
     dias: lista(b.dias, (r) => ({ fecha: fechaIso(r.fecha), visitas: numero(r.visitas), sesiones: numero(r.sesiones) })),
     eventos: lista(b.eventos, (r) => ({ fecha: fechaIso(r.fecha), evento: txt(r.evento), n: numero(r.n), valor: numero(r.valor) })),
     fuentes: lista(b.fuentes, (r) => ({ fecha: fechaIso(r.fecha), nombre: txt(r.nombre), n: numero(r.n) })),
+    origenes: lista(b.origenes, (r) => ({ fecha: fechaIso(r.fecha), canal: txt(r.canal), origen: txt(r.origen), campana: txt(r.campana), n: numero(r.n) })),
     dispositivos: lista(b.dispositivos, (r) => ({ fecha: fechaIso(r.fecha), nombre: txt(r.nombre), n: numero(r.n) }))
   };
   await env.DB.batch([
@@ -455,7 +456,7 @@ async function api(env, req, url) {
       if (kind === 'gasto') {
         const item = String(data.item || '').trim().slice(0, 120);
         if (!item) return json({ error: 'Falta qué se compró' }, 400);
-        data = { id, fecha: fechaIso(data.fecha) || new Date().toISOString().slice(0, 10), item, cantidad: Math.max(0, +data.cantidad || 1), monto: numero(data.monto) };
+        data = { id, fecha: fechaIso(data.fecha) || hoyBA(), item, cantidad: Math.max(0, +data.cantidad || 1), monto: numero(data.monto) };
         let s;
         try { s = await gastoASheet(env, 'gasto_guardar', id, data); } catch (e) { return json({ error: 'No se pudo escribir en el Sheet: ' + e.message }, 502); }
         if (s && s.id) { idFinal = 'eg_' + String(s.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60); data.id = idFinal; data.origen = 'sheet'; }

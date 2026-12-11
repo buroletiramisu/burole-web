@@ -529,8 +529,8 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
       <div class="card"><p class="frase" id="t-frase"></p></div>
       <div class="sec-t"><h2 class="ys">3 · Visitas</h2><p>Cuánta gente entró y de dónde vino</p><span class="demo">Ejemplo · falta conectar Analytics</span></div>
       <div class="grid two">
-        <div class="card"><div class="card-h"><h2 class="ys">Visitas por día</h2><p>Personas · desde el 24/11</p></div><div class="chart" id="ch-visitas"></div></div>
-        <div class="card"><div class="card-h"><h2 class="ys">De dónde vienen</h2><p>Visitas</p></div><div class="bars" id="fuentes"></div></div>
+        <div class="card"><div class="card-h"><h2 class="ys">Visitas por día</h2><p>Entradas a la web · desde el 24/11</p></div><div class="chart" id="ch-visitas"></div></div>
+        <div class="card"><div class="card-h"><h2 class="ys">De dónde vienen</h2><p>Visitas</p></div><div class="bars" id="fuentes"></div><div id="fuentes-pago"></div></div>
       </div>
       <div class="card"><div class="card-h"><h2 class="ys">Desde qué entran</h2></div><div class="bars" id="dispositivos"></div></div>
     </section>
@@ -622,6 +622,8 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
   var iso = function (d) { var x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
   var HOY = iso(hoy);
+  // Si el panel queda abierto pasada la medianoche, se recarga para que "Hoy", "Mañana" y los períodos sean del día nuevo
+  setInterval(function () { if (iso(Date.now()) !== HOY && !document.querySelector('dialog[open]')) location.reload(); }, 60000);
   var corta = function (s) { if (!s) return ''; var p = s.split('-'); return p[2] + '/' + p[1]; };
   var larga = function (s) { return new Date(s + 'T00:00:00').toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' }); };
   var cuando = function (s) { if (s === HOY) return 'Hoy'; if (s === iso(hoy.getTime() + DIA)) return 'Mañana'; if (s === iso(hoy.getTime() - DIA)) return 'Ayer'; return larga(s); };
@@ -1175,14 +1177,16 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   // ===== TRÁFICO (GA4 real vía Apps Script; si todavía no llegó, datos de ejemplo marcados como tales) =====
   var visitas = [], seed = 42; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
   for (var i = 119; i >= 0; i--) { var dw = new Date(hoy.getTime() - i * DIA).getDay(); visitas.push({ fecha: iso(hoy.getTime() - i * DIA), v: Math.round((38 + (119 - i) * 0.4 + (dw === 5 || dw === 6 ? 22 : dw === 0 ? 14 : 0)) * (0.75 + rnd() * 0.5)) }); }
-  var CANAL_GA = { 'Direct': 'Entraron directo', 'Organic Search': 'Google', 'Organic Social': 'Redes', 'Paid Social': 'Redes (pago)', 'Paid Search': 'Google Ads', 'Referral': 'Otros sitios', 'Unassigned': 'Sin identificar', 'Cross-network': 'Google Ads (PMax)', 'Organic Video': 'Video', 'Email': 'Email' };
+  var CANAL_GA = { 'Direct': 'Entraron directo', 'Organic Search': 'Google', 'Organic Social': 'Redes', 'Paid Social': 'Redes (pago)', 'Paid Search': 'Link marcado como pago', 'Referral': 'Otros sitios', 'Unassigned': 'Sin identificar', 'Cross-network': 'Link marcado como pago', 'Paid Other': 'Link marcado como pago', 'Paid Shopping': 'Link marcado como pago', 'Paid Video': 'Link marcado como pago', 'Display': 'Link marcado como pago', 'Organic Video': 'Video', 'Organic Shopping': 'Google Shopping', 'Email': 'Email', 'SMS': 'SMS', 'Mobile Push Notifications': 'Notificaciones', 'Affiliates': 'Otros sitios', 'Audio': 'Audio' };
+  // Todavía no hay cuenta de Google Ads: lo que GA4 llama "pago" viene de links con gclid o utm_medium=cpc/paid. Se muestra el origen exacto.
+  var CANAL_PAGO = ['Paid Search', 'Cross-network', 'Paid Other', 'Paid Shopping', 'Paid Video', 'Display'];
   var DISP_GA = { mobile: 'Celular', desktop: 'Computadora', tablet: 'Tablet' };
   // Burolé abrió el 24/11/2026: lo anterior en GA4 son pruebas y no cuenta en Tráfico
   var LANZAMIENTO = '2026-11-24';
   function desdeLanz(l) { return (l || []).filter(function (x) { return x.fecha >= LANZAMIENTO; }); }
   function ga() {
     var c = D.config && D.config.ga; if (!c || !c.dias || !c.dias.length) return null;
-    return { actualizado: c.actualizado, dias: desdeLanz(c.dias), eventos: desdeLanz(c.eventos), fuentes: desdeLanz(c.fuentes), dispositivos: desdeLanz(c.dispositivos) };
+    return { actualizado: c.actualizado, dias: desdeLanz(c.dias), eventos: desdeLanz(c.eventos), fuentes: desdeLanz(c.fuentes), origenes: desdeLanz(c.origenes), dispositivos: desdeLanz(c.dispositivos) };
   }
   function gaEvento(g, ev) { return g.eventos.filter(function (e) { return e.evento === ev && enRango(e.fecha); }).reduce(function (s, e) { return s + e.n; }, 0); }
   function gaValor(g, ev) { return g.eventos.filter(function (e) { return e.evento === ev && enRango(e.fecha); }).reduce(function (s, e) { return s + (+e.valor || 0); }, 0); }
@@ -1206,7 +1210,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
         kpi('Facturado por la web', money(web.reduce(function (s, p) { return s + total(p); }, 0))) + ticket;
     }
     if (g) {
-      var porDia = {}; g.dias.forEach(function (d) { porDia[d.fecha] = d.visitas; });
+      var porDia = {}; g.dias.forEach(function (d) { porDia[d.fecha] = d.sesiones || d.visitas; });
       var dias = rango || 120; vis = [];
       for (var k = dias - 1; k >= 0; k--) { var f = iso(hoy.getTime() - k * DIA); if (f >= LANZAMIENTO) vis.push({ fecha: f, v: porDia[f] || 0 }); }
       u = vis.reduce(function (s, x) { return s + x.v; }, 0);
@@ -1222,12 +1226,23 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
       el.textContent = g ? 'Google Analytics · actualizado ' + new Date(g.actualizado).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Ejemplo · falta conectar Analytics';
       el.style.borderStyle = g ? 'solid' : ''; el.style.color = g ? 'var(--verde2)' : ''; el.style.borderColor = g ? 'var(--verde2)' : '';
     });
-    $('t-clicks').innerHTML = kpi('Visitas', u.toLocaleString('es-AR'), 'personas que entraron') + kpi('Tocaron WhatsApp', wa, 'botones de contacto') + kpi('Armaron un pedido', ped, 'y lo mandaron por WhatsApp') + kpi('Fueron a Instagram', ig, 'desde la web');
-    $('t-frase').innerHTML = u ? 'De cada <b>100 personas</b> que entran a la web, <b>' + Math.round(wa / u * 100) + '</b> tocan WhatsApp y <b>' + (ped / u * 100).toFixed(1).replace('.', ',') + '</b> arman un pedido completo.' : 'Todavía no hay visitas en este período.';
-    chart($('ch-visitas'), vis, { label: 'Visitas por día', unidad: 'personas' });
+    $('t-clicks').innerHTML = kpi('Visitas', u.toLocaleString('es-AR'), 'veces que entraron a la web') + kpi('Tocaron WhatsApp', wa, 'botones de contacto') + kpi('Armaron un pedido', ped, 'y lo mandaron por WhatsApp') + kpi('Fueron a Instagram', ig, 'desde la web');
+    $('t-frase').innerHTML = u ? 'De cada <b>100 visitas</b> a la web, <b>' + Math.round(wa / u * 100) + '</b> tocan WhatsApp y <b>' + (ped / u * 100).toFixed(1).replace('.', ',') + '</b> arman un pedido completo.' : 'Todavía no hay visitas en este período.';
+    chart($('ch-visitas'), vis, { label: 'Visitas por día', unidad: 'visitas' });
     barras($('fuentes'), fuentes, function (v) { return v.toLocaleString('es-AR'); });
+    pintarPagos(g);
     var tdisp = disp.reduce(function (s, x) { return s + x.v; }, 0) || 1;
     barras($('dispositivos'), disp, function (v) { return Math.round(v / tdisp * 100) + '%'; });
+  }
+
+  // Detalle de "Link marcado como pago": de qué link exacto vino (fuente / medio · campaña)
+  function pintarPagos(g) {
+    var el = $('fuentes-pago'), pagas = g ? (g.fuentes || []).filter(function (x) { return CANAL_PAGO.indexOf(x.nombre) >= 0 && enRango(x.fecha); }) : [];
+    if (!pagas.length) { el.innerHTML = ''; return; }
+    var t = {}; (g.origenes || []).filter(function (x) { return CANAL_PAGO.indexOf(x.canal) >= 0 && enRango(x.fecha); }).forEach(function (x) { var k = x.origen + (x.campana && x.campana !== '(not set)' ? ' · ' + x.campana : ''); t[k] = (t[k] || 0) + x.n; });
+    var filas = Object.keys(t).sort(function (a, b) { return t[b] - t[a]; }).slice(0, 6);
+    el.innerHTML = '<p class="hint">⚠️ No hay Google Ads activo. Estas visitas llegaron por links con etiqueta de pago (gclid o utm_medium=cpc/paid), no por anuncios de Google.' +
+      (filas.length ? '</p><ul class="hint" style="margin:6px 0 0;padding-left:18px">' + filas.map(function (k) { return '<li>' + esc(k) + ': <b>' + t[k] + '</b></li>'; }).join('') + '</ul>' : ' El detalle del link aparece cuando se actualice el script del Sheet.</p>');
   }
 
   // ===== AJUSTES =====
