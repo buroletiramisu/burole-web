@@ -763,7 +763,7 @@ button.wa{font-family:inherit;cursor:pointer}
 <div id="cd-bg" class="cd-bg" hidden></div>
 <button type="button" id="cd-pill" class="cd-pill" aria-label="Abrir tu pedido" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="cd-pi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="cd-pn"></b></span><span id="cd-pt" class="cd-pt"></span></button>
 <aside id="cd" class="cd" role="dialog" aria-modal="true" aria-labelledby="cd-t" aria-hidden="true" tabindex="-1">
-  <div class="cd-hd"><h2 id="cd-t" class="ys">Tu pedido</h2><div class="cd-acts"><button type="button" class="cd-x cd-min" id="cd-min" aria-label="Achicar el pedido" title="Achicar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="cd-x" id="cd-x" aria-label="Cerrar el pedido" title="Cerrar">×</button></div></div>
+  <div class="cd-hd"><h2 id="cd-t" class="ys">Tu pedido</h2><div class="cd-acts"><button type="button" class="cd-x" id="cd-x" aria-label="Cerrar el pedido" title="Cerrar">×</button></div></div>
   <p id="cd-empty" class="cd-empty">Todavía no sumaste nada. Elegí tu Burolé y tocá "Lo quiero".</p>
   <div id="cd-lines" class="cd-lines"></div>
   <div id="cd-foot" class="cd-foot" hidden>
@@ -776,6 +776,7 @@ button.wa{font-family:inherit;cursor:pointer}
     <a href="#formatos" id="cd-more" class="cd-more">Seguir sumando</a>
   </div>
 </aside>
+<button type="button" class="cd-tab" id="cd-min" aria-label="Achicar el pedido" title="Achicar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 <style>
 .cartbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(242,220,166,.6);background:none;color:#f2dca6;cursor:pointer;transition:background-color .3s,color .3s}
 .cartbtn:hover{background:#f2dca6;color:#6a151c}
@@ -788,7 +789,12 @@ button.wa{font-family:inherit;cursor:pointer}
 .cd.on{transform:none;visibility:visible}
 .cd-hd{display:flex;justify-content:space-between;align-items:center}
 .cd-hd h2{margin:0;font-size:28px;color:#6a151c}
-.cd-acts{display:flex;gap:8px}.cd-min{display:inline-flex;align-items:center;justify-content:center}
+.cd-acts{display:flex;gap:8px}
+/* Flechita de achicar: pegada al borde izquierdo del panel, como en el menú del admin */
+.cd-tab{position:fixed;top:30px;right:calc(min(320px,92vw) - 15px);z-index:82;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid #6a151c;background:#f2dca6;color:#6a151c;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 16px -4px rgba(43,26,20,.45);opacity:0;visibility:hidden;transform:translateX(calc(min(320px,92vw) + 30px));transition:transform .45s cubic-bezier(.22,.8,.24,1),opacity .3s,visibility .45s,background-color .25s}
+.cd.on~.cd-tab{opacity:1;visibility:visible;transform:none}
+.cd-tab:hover{background:#6a151c;color:#f2dca6}
+.cd-tab:focus-visible{outline:2px solid #6a151c;outline-offset:3px}
 .cd-x:focus-visible,.cd-pill:focus-visible{outline:2px solid #6a151c;outline-offset:2px}
 .cd-x{width:40px;height:40px;border-radius:50%;border:1.5px solid #e6d3ae;background:none;font-size:24px;line-height:1;color:#6a151c;cursor:pointer}
 .cd-empty{margin:0;color:#6b4a40;font-size:15px;line-height:1.6}
@@ -817,7 +823,7 @@ button.wa{font-family:inherit;cursor:pointer}
 .cd-pill.pop{animation:ppop .5s cubic-bezier(.2,.9,.3,1.4)}@keyframes ppop{40%{transform:translate(-8px,-50%) scale(1.06)}}
 @media (max-width:760px){.cd-pill{display:none!important}}
 @media (min-width:761px){.cd-bg{display:none!important}}
-@media (prefers-reduced-motion:reduce){.cd,.cd-bg,.cd-pill{transition:none}.cartbtn.pop,.cd-pill.pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.cd,.cd-bg,.cd-pill,.cd-tab{transition:none}.cartbtn.pop,.cd-pill.pop{animation:none}}
 </style>
 
 <div id="floats" class="floats">
