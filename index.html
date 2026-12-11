@@ -230,8 +230,8 @@ button.wa{font-family:inherit;cursor:pointer}
 .hx-stick{position:relative;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .hx-bgword{position:absolute;left:50%;top:50%;translate:-50% -50%;font-size:clamp(110px,24vw,380px);line-height:1;white-space:nowrap;color:rgba(242,220,166,.07);pointer-events:none}
 .hx-media{position:absolute;left:50%;top:50%;translate:-50% -50%;width:100%;height:100%;overflow:hidden}
-.hx-media video{display:block;width:100%;height:100%;object-fit:cover}
-.hx-vm{display:none}
+.hx-media video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.hx-media .hx-vm{display:none}
 .hx-shade{position:absolute;inset:0;background:var(--bordo);mix-blend-mode:multiply;opacity:var(--tint,.8)}
 .hx-content{position:relative;z-index:2;width:100%;max-width:1200px;padding:0 32px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .hx-title{position:absolute;left:0;right:0;top:50%;translate:0 -50%;display:flex;flex-direction:column;align-items:center;gap:22px}
@@ -325,7 +325,7 @@ button.wa{font-family:inherit;cursor:pointer}
 /* ===== Mobile ===== */
 @media (max-width:760px){
 .hx{--k:.62;height:calc(100vh - 64px);height:calc(100svh - 64px);min-height:560px;max-height:800px}
-.hx-vd{display:none}.hx-vm{display:block}
+.hx-media .hx-vd{display:none}.hx-media .hx-vm{display:block}
 .hx-content{padding:0 20px}
 .hx-title{gap:16px}
 .hx-cta{padding:0 20px;gap:22px}
@@ -1186,15 +1186,20 @@ button.wa{font-family:inherit;cursor:pointer}
     var vd = document.querySelector('.hx-vd');
     var vm = document.querySelector('.hx-vm');
     var mq = window.matchMedia('(max-width: 760px)');
-    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // El video es de fondo, lento y sin sonido: se reproduce siempre (también con "reducir movimiento" en iOS/Android).
+    // Si el celu bloquea el autoplay (ahorro de batería/datos), se reintenta con el primer toque o scroll.
+    var tryPlay = function (v) { v.muted = true; v.setAttribute('muted', ''); v.playsInline = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); };
     var start = function () {
       var on = mq.matches ? vm : vd;
       var off = mq.matches ? vd : vm;
       try { off.pause(); } catch (e) {}
       if (!on.poster && on.dataset.poster) on.poster = on.dataset.poster; // solo se baja el poster del video visible
-      on.muted = true;
-      if (!calm) { var p = on.play(); if (p && p.catch) p.catch(function () {}); }
+      if (on.preload === 'none') on.preload = 'auto';
+      tryPlay(on);
     };
+    var nudge = function () { var on = mq.matches ? vm : vd; if (on.paused) tryPlay(on); };
+    ['touchstart', 'scroll', 'click'].forEach(function (ev) { window.addEventListener(ev, nudge, { passive: true, once: true }); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) nudge(); });
     start();
     if (mq.addEventListener) mq.addEventListener('change', start);
   } catch (e) {}
