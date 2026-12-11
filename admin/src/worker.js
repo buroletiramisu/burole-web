@@ -41,7 +41,7 @@ const subirVersion = (db, v = Date.now()) => db.prepare('INSERT INTO version (id
 const leerVersion = (db) => db.prepare('SELECT v FROM version WHERE id = 1');
 
 const json = (data, status = 200, extra = {}) =>
-  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra } });
+  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra } });
 
 function leerCookie(req) {
   const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + COOKIE + '=([a-f0-9]{64})'));
@@ -358,6 +358,8 @@ async function pedidoWeb(env, req) {
   if (texto.length > 5000) return json({ error: 'Demasiado grande' }, 413, cors);
   let b;
   try { b = JSON.parse(texto); } catch (e) { return json({ error: 'JSON inválido' }, 400, cors); }
+  // null, números o listas no son un pedido (antes rompían con error 500)
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return json({ error: 'JSON inválido' }, 400, cors);
   const codigo = String(b.codigo || '').trim();
   if (!/^BU-\d{4}-[A-Z0-9]{3}$/.test(codigo)) return json({ error: 'Código inválido' }, 400, cors);
   const nombre = textoSeguro(b.nombre, 80);
@@ -369,7 +371,8 @@ async function pedidoWeb(env, req) {
   const prods = (cfgRow && JSON.parse(cfgRow.data).productos) || PROD_BASE;
   const items = {}, precios = {}, minis = [];
   for (const it of (Array.isArray(b.items) ? b.items.slice(0, 10) : [])) {
-    const clave = String(it && it.id || ''), pid = WEB_PROD[clave], n = Math.min(20, Math.max(0, Math.round(+it.n || 0)));
+    if (!it || typeof it !== 'object') continue;
+    const clave = String(it.id || ''), pid = Object.prototype.hasOwnProperty.call(WEB_PROD, clave) ? WEB_PROD[clave] : '', n = Math.min(20, Math.max(0, Math.round(+it.n || 0)));
     if (!pid || !n || !prods.some((x) => x.id === pid)) continue;
     items[pid] = (items[pid] || 0) + n;
     const pr = prods.find((x) => x.id === pid);
@@ -378,12 +381,15 @@ async function pedidoWeb(env, req) {
   }
   if (!Object.keys(items).length) return json({ error: 'El pedido no tiene productos' }, 400, cors);
 
-  // Si el cliente toca dos veces (o el link de "tocá acá"), no se duplica: se busca el código en las notas
+  // Si el cliente toca dos veces (o el link de "tocá acá"), no se duplica: se busca "Web <código>" al principio de la nota.
+  // Solo al principio: antes bastaba con que el código apareciera en cualquier parte (por ej. escrito en la dirección
+  // de otro pedido) para que un pedido real se tomara como repetido y no se anotara.
+  const yaEsta = new RegExp('^Web ' + codigo + '(\\s|$)');
   const { results: peds } = await env.DB.prepare("SELECT data FROM items WHERE kind = 'pedido'").all();
   let deHoy = 0;
   for (const r of peds) {
     const d = JSON.parse(r.data);
-    if (String(d.nota || '').includes(codigo)) return json({ ok: true, repetido: true }, 200, cors);
+    if (yaEsta.test(String(d.nota || ''))) return json({ ok: true, repetido: true }, 200, cors);
     if (d.canal === 'web' && d.pedidoEl === hoyBA() && /\bBU-\d{4}-/.test(d.nota || '')) deHoy++;
   }
   if (deHoy >= MAX_WEB_DIA) return json({ error: 'Límite diario de pedidos web' }, 429, cors);
@@ -486,6 +492,14 @@ async function api(env, req, url) {
 
 export default {
   async fetch(req, env) {
+    // Cualquier error inesperado responde un JSON genérico (sin detalles internos) en vez de la página de error de Cloudflare
+    try { return await manejar(req, env); }
+    catch (e) { console.error(e); return json({ error: 'Error interno' }, 500); }
+  }
+};
+
+async function manejar(req, env) {
+  {
     const url = new URL(req.url);
     const p = url.pathname;
     await esquema(env.DB);
@@ -531,4 +545,4 @@ export default {
     }
     return r;
   }
-};
+}
