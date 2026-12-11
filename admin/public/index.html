@@ -325,7 +325,8 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
 .cj.bajo .trk span{background:var(--rojo)}
 .cj.medio .trk span{background:var(--alerta)}
 .cj-alerta{margin:0;padding:8px 12px;border-radius:12px;background:rgba(224,122,128,.14);color:var(--rojo);font-weight:700;font-size:13.5px}
-.cj-f{display:grid;grid-template-columns:auto 140px auto;gap:12px;align-items:end}
+.cj-f{display:grid;grid-template-columns:auto 120px minmax(160px,1fr);gap:12px;align-items:end}
+.cj-f .cj-acc{grid-column:1/-1}
 .cj-acc{display:flex;gap:8px;flex-wrap:wrap}
 .cj-row{display:grid;grid-template-columns:56px minmax(0,1fr) 38px;gap:12px;align-items:center;padding:10px 6px;border-top:1px solid var(--linea)}
 .cj-row .m{font-weight:700;color:var(--crema)}
@@ -493,13 +494,14 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     <section data-sec="cajas" hidden class="grid">
       <div class="cj-kpis" id="cj-kpis"></div>
       <div class="card">
-        <div class="card-h"><h2 class="ys">Sumar o corregir</h2><p>Cuando compres cajas, o si contaste y no da</p></div>
+        <div class="card-h"><h2 class="ys">Sumar o restar</h2><p>Compras, cajas usadas para pruebas o rotas, o si contaste y no da</p></div>
         <form class="cj-f" id="cj-form" autocomplete="off">
           <div class="fld"><span class="fl">Caja</span><div class="seg" role="group" id="cj-tipo"><button type="button" data-v="mediana" aria-pressed="true">Medianas</button><button type="button" data-v="grande" aria-pressed="false">Grandes</button></div></div>
-          <div class="fld"><label class="fl" for="cj-n">Cantidad</label><input class="inp num" id="cj-n" type="number" inputmode="numeric" min="0" step="1" placeholder="50"></div>
-          <div class="cj-acc"><button type="submit" class="btn" id="cj-compra">+ Sumar compra</button><button type="button" class="btn ghost" id="cj-ajuste">Hay esta cantidad</button></div>
+          <div class="fld"><label class="fl" for="cj-n">Cantidad</label><input class="inp num" id="cj-n" type="number" inputmode="numeric" min="0" step="1" placeholder="2"></div>
+          <div class="fld"><label class="fl" for="cj-motivo">Motivo (opcional)</label><input class="inp" id="cj-motivo" type="text" maxlength="60" placeholder="Ej: pruebas, se rompió"></div>
+          <div class="cj-acc"><button type="button" class="btn" id="cj-restar">− Restar</button><button type="button" class="btn ghost" id="cj-sumar">+ Sumar</button><button type="submit" class="btn ghost" id="cj-compra">+ Sumar compra</button><button type="button" class="btn ghost" id="cj-ajuste">Hay esta cantidad</button></div>
         </form>
-        <p class="hint">“Sumar compra” agrega cajas al stock. “Hay esta cantidad” pisa el stock con lo que contaste.</p>
+        <p class="hint">“Restar” y “Sumar” mueven el contador a mano (ej: 2 usadas para pruebas). “Sumar compra” agrega una compra nueva. “Hay esta cantidad” pisa el stock con lo que contaste. Cada cambio queda en Movimientos y se deshace con la ✕.</p>
       </div>
       <div class="card">
         <div class="card-h"><h2 class="ys">Movimientos</h2><p id="cj-desde-t"></p></div>
@@ -1586,7 +1588,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   function cajasEstado(c) {
     var e = {};
     ['mediana', 'grande'].forEach(function (t) { e[t] = { base: +c.base[t] || 0, compras: 0, ajustes: 0, usadas: 0, pedidos: 0 }; });
-    (c.movs || []).forEach(function (m) { if (e[m.caja]) e[m.caja][m.tipo === 'ajuste' ? 'ajustes' : 'compras'] += +m.n || 0; });
+    (c.movs || []).forEach(function (m) { if (e[m.caja]) e[m.caja][m.tipo === 'compra' ? 'compras' : 'ajustes'] += +m.n || 0; });
     D.pedido.forEach(function (p) {
       if ((p.pedidoEl || p.fecha || '') < c.desde) return;
       var usa = {};
@@ -1606,7 +1608,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     }).join('');
     $('cj-desde-t').textContent = 'Contando pedidos desde el ' + corta(c.desde);
     var filas = [{ fecha: c.desde, txt: 'Stock inicial', det: c.base.mediana + ' medianas · ' + c.base.grande + ' grandes' }].concat((c.movs || []).map(function (m) {
-      return { id: m.id, fecha: m.fecha, txt: m.tipo === 'ajuste' ? 'Corrección por conteo' : 'Compra', det: (m.n > 0 ? '+' : '') + m.n + ' ' + CJ_NOM[m.caja] };
+      return { id: m.id, fecha: m.fecha, txt: (m.tipo === 'manual' ? (m.n < 0 ? 'Resta manual' : 'Suma manual') : (m.tipo === 'ajuste' ? 'Corrección por conteo' : 'Compra')) + (m.motivo ? ' · ' + m.motivo : ''), det: (m.n > 0 ? '+' : '') + m.n + ' ' + CJ_NOM[m.caja] };
     }).reverse());
     $('cj-movs').innerHTML = filas.map(function (f) {
       return '<div class="cj-row"><span class="num sub">' + corta(f.fecha) + '</span><span><span class="m num">' + esc(f.det) + '</span><span class="sub">' + esc(f.txt) + '</span></span>' +
@@ -1638,13 +1640,19 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     if (!(n >= 0) || $('cj-n').value === '') { $('cj-n').focus(); return toast('Poné la cantidad', true); }
     var c = cajasCfg();
     if (tipo === 'compra' && !n) return toast('Poné cuántas compraste', true);
+    if ((tipo === 'restar' || tipo === 'sumar') && !n) return toast('Poné cuántas cajas', true);
     if (tipo === 'ajuste') { n = n - cajasEstado(c)[cjTipo].quedan; if (!n) return toast('Ya da justo ✓'); }
-    c.movs = (c.movs || []).concat([{ id: uid(), fecha: HOY, tipo: tipo, caja: cjTipo, n: n }]);
-    $('cj-n').value = '';
-    guardarCajas(c, tipo === 'compra' ? 'Compra sumada ✓' : 'Stock corregido ✓');
+    if (tipo === 'restar') n = -n;
+    var mov = { id: uid(), fecha: HOY, tipo: tipo === 'restar' || tipo === 'sumar' ? 'manual' : tipo, caja: cjTipo, n: n };
+    var motivo = $('cj-motivo').value.trim().slice(0, 60); if (motivo) mov.motivo = motivo;
+    c.movs = (c.movs || []).concat([mov]);
+    $('cj-n').value = ''; $('cj-motivo').value = '';
+    guardarCajas(c, { compra: 'Compra sumada ✓', ajuste: 'Stock corregido ✓', restar: 'Restadas ' + (-n) + ' ' + CJ_NOM[cjTipo] + ' ✓', sumar: 'Sumadas ' + n + ' ' + CJ_NOM[cjTipo] + ' ✓' }[tipo]);
   }
   $('cj-form').addEventListener('submit', function (ev) { ev.preventDefault(); movCaja('compra'); });
   $('cj-ajuste').addEventListener('click', function () { movCaja('ajuste'); });
+  $('cj-restar').addEventListener('click', function () { movCaja('restar'); });
+  $('cj-sumar').addEventListener('click', function () { movCaja('sumar'); });
   $('cj-movs').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-cj-borrar]'); if (!b) return;
     var c = cajasCfg(); c.movs = (c.movs || []).filter(function (m) { return m.id !== b.dataset.cjBorrar; });
