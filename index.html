@@ -63,6 +63,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       "paymentAccepted": "Mercado Pago, transferencia bancaria",
       "knowsAbout": ["Tiramisú", "Tiramisú de pistacho", "Postres para eventos", "Mesas dulces"],
       "potentialAction": { "@type": "OrderAction", "target": "https://wa.me/5491140784385", "deliveryMethod": ["http://purl.org/goodrelations/v1#DeliveryModeOwnFleet", "http://purl.org/goodrelations/v1#DeliveryModePickUp"] },
+      "email": "buroletiramisu@gmail.com",
       "hasMap": "https://maps.google.com/?cid=10464077037764299495",
       "sameAs": ["https://instagram.com/burole_tiramisu", "https://maps.google.com/?cid=10464077037764299495"]
     },
@@ -193,7 +194,7 @@ button.wa{font-family:inherit;cursor:pointer}
 #inicio,#capas,#formatos,#como-pedir{scroll-margin-top:80px}
 .lt{font-size:30px;line-height:1}
 @media (max-width:900px){.nl{display:none}}
-@media (max-width:760px){.tb{padding:10px 16px}.tn{gap:10px}.lt{font-size:24px}.pill{padding:0 18px}}
+@media (max-width:760px){.tn .igbtn{display:none}.tb{padding:10px 16px}.tn{gap:10px}.lt{font-size:24px}.pill{padding:0 18px}}
 
 /* Burbujas flotantes: contacto (WhatsApp) abajo, Instagram arriba */
 .floats{position:fixed;right:28px;bottom:28px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:14px;transition:bottom .35s cubic-bezier(.2,.9,.2,1)}
@@ -349,12 +350,13 @@ button.wa{font-family:inherit;cursor:pointer}
       <a class="nl" href="#formatos">Formatos</a>
       <a class="nl" href="#como-pedir">Cómo pedir</a>
       <a class="nl" href="#preguntas">Preguntas</a>
+      <button type="button" class="cartbtn" id="cartbtn" aria-label="Ver tu pedido"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="cart-n"></b></button>
       <a class="pill" data-wa data-cta="nav_pedir" href="#" target="_blank" rel="noopener">Pedir</a>
       <a class="igbtn" data-social="instagram" data-cta="nav_social" href="https://instagram.com/burole_tiramisu" target="_blank" rel="noopener" aria-label="Instagram @BUROLE_TIRAMISU"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><path d="M17.5 6.5h.01"></path></svg></a>
     </nav>
   </header>
   <nav class="chips" aria-label="Secciones">
-    <a href="#capas">La receta</a><a href="#pistacho">Pistacho</a><a href="#elegi">Elegí</a><a href="#formatos">Formatos</a><a href="#como-pedir">Cómo pedir</a><a href="#preguntas">Preguntas</a>
+    <a href="#capas">La receta</a><a href="#elegi">Elegí</a><a href="#formatos">Formatos</a><a href="#como-pedir">Cómo pedir</a><a href="#preguntas">Preguntas</a>
   </nav>
   <div class="prog" aria-hidden="true"><i id="prog"></i></div>
 </div>
@@ -418,42 +420,6 @@ button.wa{font-family:inherit;cursor:pointer}
   </div>
 </section>
 
-<!-- ================= GALERÍA · PISTACHO ================= -->
-<style>
-.gal{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:auto auto;gap:18px}
-.gal figure{margin:0;position:relative;overflow:hidden;border-radius:22px;background:#efdcb4}
-.gal img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-.gal figure:hover img{transform:scale(1.035)}
-.gal figcaption{position:absolute;left:14px;bottom:14px;padding:7px 13px;border-radius:999px;background:rgba(251,243,226,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#6a151c;font-size:13px;font-weight:600;letter-spacing:.02em}
-.gal .g1{grid-row:1/3}.gal .g1 img{object-position:30% 50%}
-.gal .g2{grid-column:2/4;aspect-ratio:16/9}
-.gal .g3,.gal .g4{aspect-ratio:1/1}
-@media (max-width:760px){
- .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -20px;padding:0 20px 6px;scrollbar-width:none}
- .gal::-webkit-scrollbar{display:none}
- .gal figure{flex:0 0 78%;scroll-snap-align:center;aspect-ratio:4/5!important}
- .galhint{display:block!important}
-}
-@media (prefers-reduced-motion:reduce){.gal img{transition:none}.gal figure:hover img{transform:none}}
-</style>
-<section id="pistacho" data-beans class="sec" style="background: #fbf3e2; padding-top: 0" aria-labelledby="pistacho-t">
-  <div class="col56">
-    <div style="display: flex; flex-direction: column; gap: 20px; max-width: 640px">
-      <p class="eb" style="color: #6a151c">De cerca · Pistacho</p>
-      <h2 id="pistacho-t" class="ys" style="margin: 0; font-size: clamp(38px, 4.2vw, 60px); line-height: 1.04; color: #6a151c">Marmolado a mano, pistacho de verdad.</h2>
-      <p style="margin: 0; font-size: 18px; line-height: 1.7; color: #6b4a40">Crema de mascarpone con pistacho, vainillas embebidas en café y un borde de pistacho tostado. Así llega a tu casa.</p>
-    </div>
-    <div class="gal">
-      <figure class="g1"><picture><source type="image/avif" srcset="/assets/img/galeria/pistacho-cafe-480.avif 480w, /assets/img/galeria/pistacho-cafe-900.avif 900w" sizes="(max-width:760px) 78vw, 40vw"><source type="image/webp" srcset="/assets/img/galeria/pistacho-cafe-480.webp 480w, /assets/img/galeria/pistacho-cafe-900.webp 900w" sizes="(max-width:760px) 78vw, 40vw"><img src="/assets/img/galeria/pistacho-cafe-900.jpg" alt="Tiramisú Burolé de pistacho en su pote sobre un individual bordó, junto a una cuchara y un cappuccino con latte art" width="900" height="1150" loading="lazy" decoding="async"></picture><figcaption>Con un cafecito</figcaption></figure>
-      <figure class="g2"><picture><source type="image/avif" srcset="/assets/img/galeria/pistacho-capas-480.avif 480w, /assets/img/galeria/pistacho-capas-900.avif 900w" sizes="(max-width:760px) 78vw, 46vw"><source type="image/webp" srcset="/assets/img/galeria/pistacho-capas-480.webp 480w, /assets/img/galeria/pistacho-capas-900.webp 900w" sizes="(max-width:760px) 78vw, 46vw"><img src="/assets/img/galeria/pistacho-capas-900.jpg" alt="Vista lateral del tiramisú de pistacho Burolé: capas de crema verde y vainillas embebidas en café, con etiqueta Pistacho" width="900" height="507" loading="lazy" decoding="async"></picture><figcaption>Capa por capa</figcaption></figure>
-      <figure class="g3"><picture><source type="image/avif" srcset="/assets/img/galeria/pistacho-marmolado-480.avif 480w, /assets/img/galeria/pistacho-marmolado-700.avif 700w" sizes="(max-width:760px) 78vw, 23vw"><source type="image/webp" srcset="/assets/img/galeria/pistacho-marmolado-480.webp 480w, /assets/img/galeria/pistacho-marmolado-700.webp 700w" sizes="(max-width:760px) 78vw, 23vw"><img src="/assets/img/galeria/pistacho-marmolado-700.jpg" alt="Detalle del marmolado de crema de pistacho sobre el tiramisú, con borde de pistachos tostados picados" width="700" height="700" loading="lazy" decoding="async"></picture><figcaption>Marmolado a mano</figcaption></figure>
-      <figure class="g4"><picture><source type="image/avif" srcset="/assets/img/galeria/pistacho-faja-480.avif 480w, /assets/img/galeria/pistacho-faja-770.avif 770w" sizes="(max-width:760px) 78vw, 23vw"><source type="image/webp" srcset="/assets/img/galeria/pistacho-faja-480.webp 480w, /assets/img/galeria/pistacho-faja-770.webp 770w" sizes="(max-width:760px) 78vw, 23vw"><img src="/assets/img/galeria/pistacho-faja-770.jpg" alt="Pote de tiramisú de pistacho con la tapa y la etiqueta crema de Burolé Tiramisú" width="770" height="770" loading="lazy" decoding="async"></picture><figcaption>Listo para regalar</figcaption></figure>
-    </div>
-    <a class="cta2 b" href="#formatos" data-cta="galeria_pedir">Quiero el de Pistacho <span aria-hidden="true">→</span></a>
-    <p class="galhint" style="display: none; margin: -18px 0 0; font-size: 13px; color: #6b4a40; text-align: center">Deslizá para ver más →</p>
-  </div>
-</section>
-
 <!-- ================= ELEGÍ TU BUROLÉ · ESCENARIO DE PRODUCTOS ================= -->
 <style>
 .pm{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:center;padding:40px;border-radius:32px;background:#f2dca6;color:#2b1a14}
@@ -467,10 +433,9 @@ button.wa{font-family:inherit;cursor:pointer}
 .pm-it:focus-visible{outline:2px solid #6a151c;outline-offset:2px}
 .pm-stage{position:relative;aspect-ratio:9/10;border-radius:26px;overflow:hidden;background:radial-gradient(80% 62% at 50% 42%,#fffaf0 0%,#fbf3e2 45%,#efdcb4 80%,#e6cf9c 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(120,75,35,.08),0 30px 60px -30px rgba(90,55,25,.5)}
 .pm-stage:after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(rgba(110,66,30,0),rgba(110,66,30,.12));pointer-events:none}
-.pm-sh{position:absolute;left:50%;top:71.5%;width:64%;height:9%;margin-left:-32%;border-radius:50%;background:radial-gradient(closest-side,rgba(60,30,10,.35),rgba(60,30,10,0));will-change:transform,opacity}
-.pm-img{position:absolute;left:50%;bottom:24%;will-change:transform;transform-origin:50% 100%;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(60,30,10,.18))}
+.pm-sh{position:absolute;left:50%;top:71.5%;width:72%;height:9%;margin-left:-36%;border-radius:50%;background:radial-gradient(closest-side,rgba(60,30,10,.3),rgba(60,30,10,0))}
+.pm-img{position:absolute;left:50%;bottom:24%;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(60,30,10,.18))}
 .pm-img img{display:block;width:100%;height:auto}
-.pm-crumb{position:absolute;left:0;top:0;width:6px;height:6px;border-radius:50%;pointer-events:none}
 .pm-info{position:absolute;left:18px;right:18px;top:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;z-index:2}
 .pm-tag{padding:7px 14px;border-radius:999px;background:rgba(251,243,226,.9);color:#6a151c;font-size:13px;font-weight:700}
 .pm-tag.p{background:#6a151c;color:#f2dca6}
@@ -489,7 +454,7 @@ button.wa{font-family:inherit;cursor:pointer}
     <div style="display: flex; flex-direction: column; gap: 20px; max-width: 640px">
       <p class="eb" style="opacity: .85">Conocé cada uno</p>
       <h2 id="elegi-t" class="ys" style="margin: 0; font-size: clamp(38px, 4.2vw, 60px); line-height: 1.04">Elegí tu Burolé.</h2>
-      <p style="margin: 0; font-size: 18px; line-height: 1.7; opacity: .85">Pasá por cada uno (o tocalo en el celu) y miralo llegar a la mesa.</p>
+      <p style="margin: 0; font-size: 18px; line-height: 1.7; opacity: .85">Pasá por cada uno (o tocalo en el celu), elegí el tuyo y sumalo al pedido.</p>
     </div>
     <div class="pm">
       <div>
@@ -499,7 +464,7 @@ button.wa{font-family:inherit;cursor:pointer}
           <button type="button" class="pm-it" role="radio" aria-checked="false" tabindex="-1" data-i="2"><span class="n">Pistacho mediano</span><span class="s">17,5 × 13,5 cm · $28.000</span></button>
           <button type="button" class="pm-it" role="radio" aria-checked="false" tabindex="-1" data-i="3"><span class="n">Pistacho grande</span><span class="s">21,5 × 16,5 cm · $36.000</span></button>
         </div>
-        <button type="button" class="pm-add" id="pm-add" data-cta="elegi_agregar">Lo quiero <span aria-hidden="true">→</span></button>
+        <button type="button" class="pm-add" id="pm-add" data-cta="elegi_agregar">Lo quiero, sumalo al pedido <span aria-hidden="true">+</span></button>
       </div>
       <div class="pm-stage" id="pm-stage">
         <div class="pm-info"><span class="pm-tag" id="pm-size">Mediano · 17,5 × 13,5 cm</span><span class="pm-tag p" id="pm-price">$18.000</span></div>
@@ -514,71 +479,41 @@ button.wa{font-family:inherit;cursor:pointer}
 (function(){
   // Precios: mantener igual que PRECIOS del script principal
   var P=[
-    {n:'Clásico mediano',f:'clasico',t:'Mediano · 17,5 × 13,5 cm',p:'$18.000',w:.62,c:['#6b4a40','#3b2318','#a0785a'],il:false,alt:'Tiramisú Burolé Clásico en su pote con faja bordó'},
-    {n:'Clásico grande',f:'clasico',t:'Grande · 21,5 × 16,5 cm',p:'$28.000',w:.78,c:['#6b4a40','#3b2318','#a0785a'],il:true,alt:'Tiramisú Burolé Clásico tamaño grande'},
-    {n:'Pistacho mediano',f:'pistacho',t:'Mediano · 17,5 × 13,5 cm',p:'$28.000',w:.62,c:['#8fa83c','#56622b','#c9d27a'],il:false,alt:'Tiramisú Burolé de Pistacho en su pote con faja crema'},
-    {n:'Pistacho grande',f:'pistacho',t:'Grande · 21,5 × 16,5 cm',p:'$36.000',w:.78,c:['#8fa83c','#56622b','#c9d27a'],il:true,alt:'Tiramisú Burolé de Pistacho tamaño grande'}
+    {n:'Clásico mediano',fm:'med',f:'clasico',t:'Mediano · 17,5 × 13,5 cm',p:'$18.000',w:.62,il:false,alt:'Tiramisú Burolé Clásico en su pote con faja bordó'},
+    {n:'Clásico grande',fm:'gde',f:'clasico',t:'Grande · 21,5 × 16,5 cm',p:'$28.000',w:.78,il:true,alt:'Tiramisú Burolé Clásico tamaño grande'},
+    {n:'Pistacho mediano',fm:'med',f:'pistacho',t:'Mediano · 17,5 × 13,5 cm',p:'$28.000',w:.62,il:false,alt:'Tiramisú Burolé de Pistacho en su pote con faja crema'},
+    {n:'Pistacho grande',fm:'gde',f:'pistacho',t:'Grande · 21,5 × 16,5 cm',p:'$36.000',w:.78,il:true,alt:'Tiramisú Burolé de Pistacho tamaño grande'}
   ];
   var stage=document.getElementById('pm-stage');if(!stage)return;
-  var sh=document.getElementById('pm-sh'),btns=[].slice.call(document.querySelectorAll('.pm-it'));
+  var btns=[].slice.call(document.querySelectorAll('.pm-it'));
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var cur=-1,bodies=[],crumbs=[],raf=0,started=false;
+  var cur=-1,shown=null,started=false,EASE='cubic-bezier(.22,.8,.24,1)';
   function mk(i){
     var d=document.createElement('div');d.className='pm-img';var it=P[i];
     d.innerHTML='<picture><source type="image/avif" srcset="/assets/img/productos/'+it.f+'.avif"><img src="/assets/img/productos/'+it.f+'.webp" alt="'+it.alt+'" width="512" height="290" decoding="async"></picture>';
-    d.style.width=(it.w*100)+'%';d.style.marginLeft=(-it.w*50)+'%';
-    stage.appendChild(d);return d;
+    d.style.width=(it.w*100)+'%';d.style.marginLeft=(-it.w*50)+'%';stage.appendChild(d);return d;
   }
-  function H(){return stage.clientHeight}
   function select(i,focus){
-    if(i===cur)return;cur=i;var it=P[i];
+    if(i===cur)return;var dir=i>cur?1:-1;cur=i;var it=P[i];
     btns.forEach(function(b,k){b.setAttribute('aria-checked',k===i);b.tabIndex=k===i?0:-1});
     if(focus)btns[i].focus();
     document.getElementById('pm-size').textContent=it.t;document.getElementById('pm-price').textContent=it.p;
     document.getElementById('pm-ilus').hidden=!it.il;document.getElementById('pm-live').textContent=it.n+', '+it.p;
-    // el que está en escena sale volando
-    bodies.forEach(function(b){if(b.mode!=='fall'){b.mode='fall';b.vy=-260-Math.random()*120;b.vx=-(120+Math.random()*120);b.va=-(2+Math.random()*2.5)}});
-    var b={el:mk(i),it:it,x:0,y:rm?0:-H()*1.05,vx:0,vy:0,a:rm?0:(Math.random()-.5)*.5,va:0,sq:1,sv:0,mode:rm?'rest':'drop',op:rm?0:1};
-    bodies.push(b);
-    if(rm){bodies.forEach(function(o){if(o!==b)o.el.remove()});bodies=[b];b.el.style.transition='opacity .35s';b.el.style.opacity=0;requestAnimationFrame(function(){b.el.style.opacity=1});place(b);return}
-    loop();
+    var old=shown,nw=mk(i);shown=nw;
+    if(rm||!nw.animate){if(old)old.remove();return}
+    // el anterior se va deslizando y el nuevo entra suave desde el costado
+    if(old){var oa=old.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX('+(-dir*60)+'%)',opacity:0}],{duration:420,easing:'ease-in',fill:'forwards'});oa.onfinish=function(){old.remove()}}
+    nw.animate([{transform:'translateX('+(dir*70)+'%)',opacity:0},{transform:'translateX(0)',opacity:1}],{duration:650,easing:EASE,delay:old?120:0,fill:'backwards'});
   }
-  function splash(b){
-    var h=H(),w=stage.clientWidth;
-    for(var k=0;k<14;k++){var e=document.createElement('i');e.className='pm-crumb';e.style.background=b.it.c[k%3];stage.appendChild(e);
-      crumbs.push({el:e,x:w/2+(Math.random()-.5)*w*b.it.w*.9,y:h*.76-4,vx:(Math.random()-.5)*260,vy:-140-Math.random()*240,s:.5+Math.random()*.9,life:1});}
-  }
-  function place(b){b.el.style.transform='translate3d('+b.x.toFixed(1)+'px,'+b.y.toFixed(1)+'px,0) rotate('+b.a.toFixed(3)+'rad) scale('+(1/Math.sqrt(b.sq)).toFixed(3)+','+b.sq.toFixed(3)+')';}
-  function loop(){if(raf)return;var last=performance.now();
-    var tick=function(now){var dt=Math.min(1/30,(now-last)/1000);last=now;var h=H(),busy=false,top=null;
-      bodies=bodies.filter(function(b){
-        if(b.mode==='drop'){b.vy+=3200*dt;b.y+=b.vy*dt;b.a+=(0-b.a)*Math.min(1,dt*6);
-          if(b.y>=0){b.y=0;if(b.vy>260){splash(b);b.sv=-b.vy/2600;b.vy=-b.vy*.32;}else{b.vy=0;b.mode='settle'}}busy=true;}
-        else if(b.mode==='settle'){b.a*=.85;if(Math.abs(b.sq-1)<.002&&Math.abs(b.sv)<.002){b.sq=1;b.mode='rest'}else busy=true}
-        else if(b.mode==='fall'){b.vy+=2600*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;busy=true;if(b.y>h*1.2){b.el.remove();return false}}
-        // resorte de aplastado (squash & stretch)
-        b.sv+=(1-b.sq)*420*dt;b.sv*=Math.pow(.02,dt);b.sq+=b.sv*dt*8;if(b.mode!=='rest')busy=true;
-        place(b);if(b.mode!=='fall')top=b;return true});
-      // sombra según la altura del producto
-      if(top){var k=Math.max(0,Math.min(1,1+top.y/(h*.9)));sh.style.transform='scale('+(top.it.w/.62*(0.45+0.55*k)).toFixed(3)+',1)';sh.style.opacity=(0.25+0.75*k).toFixed(2)}
-      crumbs=crumbs.filter(function(c){c.vy+=1800*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.life-=dt*1.1;if(c.y>h*.76+6&&c.vy>0){c.y=h*.76+6;c.vy*=-.3;c.vx*=.6}
-        c.el.style.transform='translate3d('+c.x.toFixed(1)+'px,'+c.y.toFixed(1)+'px,0) scale('+c.s.toFixed(2)+')';c.el.style.opacity=Math.max(0,c.life).toFixed(2);
-        if(c.life<=0){c.el.remove();return false}busy=true;return true});
-      raf=busy?requestAnimationFrame(tick):0};
-    raf=requestAnimationFrame(tick)}
   btns.forEach(function(b,i){
     b.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'&&started)select(i)});
     b.addEventListener('click',function(){select(i)});
     b.addEventListener('keydown',function(e){var n=-1;if(e.key==='ArrowDown'||e.key==='ArrowRight')n=(cur+1)%4;else if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=(cur+3)%4;if(n<0)return;e.preventDefault();select(n,true)});
   });
-  // "Lo quiero": elige el sabor en Armá tu pedido y lleva ahí
+  // "Lo quiero": suma 1 de ese tamaño y sabor al pedido y abre el carrito
   document.getElementById('pm-add').addEventListener('click',function(){
-    var fl=P[cur].f==='pistacho'?'Pistacho':'Clásico';
-    [].slice.call(document.querySelectorAll('#flavors button')).forEach(function(x){if(x.textContent.indexOf(fl)>-1)x.click()});
-    var t=document.getElementById('formatos');t.scrollIntoView({behavior:rm?'auto':'smooth'});t.focus({preventScroll:true});
-    try{(window.dataLayer=window.dataLayer||[]).push({event:'click_cta',cta:'elegi_agregar',producto:P[cur].n})}catch(e){}
+    var it=P[cur<0?0:cur];if(window.BUROLE)window.BUROLE.add(it.fm,it.f,'elegi_lo_quiero');
   });
-  // arranca con la primera caída cuando la sección entra en pantalla
   var go=function(){if(started)return;started=true;select(0)};
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();go()}},{threshold:.35});io.observe(stage)}else go();
 })();
@@ -677,7 +612,7 @@ button.wa{font-family:inherit;cursor:pointer}
 
 <!-- ================= 05 · PREGUNTAS FRECUENTES =================
      Si cambiás algo acá (precios, días, zonas), actualizalo también en el FAQPage del JSON-LD del <head> y en /llms.txt -->
-<section id="preguntas" class="sec" style="background: #fbf3e2; padding-top: 0">
+<section id="preguntas" data-beans="vain" class="sec" style="background: #fbf3e2; padding-top: 0">
   <div class="col64">
     <div style="display: flex; flex-direction: column; gap: 20px; max-width: 760px">
       <p class="eb" style="color: #6a151c">05 · Preguntas frecuentes</p>
@@ -725,7 +660,7 @@ button.wa{font-family:inherit;cursor:pointer}
 </section>
 
 <!-- ================= CTA FINAL ================= -->
-<section class="ctaf" style="background: #f2dca6; color: #6a151c; text-align: center">
+<section class="ctaf" data-beans="vain" style="background: #f2dca6; color: #6a151c; text-align: center">
   <div style="max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 36px">
     <img src="/assets/img/isotipo-bordo.svg" alt="" width="70" height="73" loading="lazy">
     <h2 class="ys" style="margin: 0; font-size: clamp(48px, 8.4vw, 136px); line-height: .95">¿Se te antojó?</h2>
@@ -749,11 +684,24 @@ button.wa{font-family:inherit;cursor:pointer}
   .fmap-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
   .fbtn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none}
   .fbtn.c{background:#f2dca6;color:#6a151c}.fbtn.o{border:1.5px solid rgba(242,220,166,.6);color:#f2dca6}
-  @media (max-width:760px){.fgrid{grid-template-columns:1fr;gap:30px;justify-items:center}}
+  .fbrand{display:flex;flex-direction:column;gap:26px;align-items:flex-start}
+  .fcont{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:16px}
+  .fcont li{display:flex;align-items:center;gap:12px}.fcont svg{flex:none;opacity:.9}
+  .fcont a{color:#f2dca6;text-decoration:none;border-bottom:1px solid rgba(242,220,166,.35)}.fcont a:hover{border-color:#f2dca6}
+  .flegal a{color:inherit}
+  @media (max-width:760px){.fgrid{grid-template-columns:1fr;gap:36px}}
   </style>
   <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 56px">
     <div class="fgrid">
-      <img src="/assets/img/burole-lockup-crema.svg" alt="Burolé Tiramisú" width="153" height="87" loading="lazy" style="width: min(560px, 90%); height: auto">
+      <div class="fbrand">
+        <img src="/assets/img/burole-lockup-crema.svg" alt="Burolé Tiramisú" width="153" height="87" loading="lazy" style="width: min(260px, 70%); height: auto">
+        <ul class="fcont">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><a data-wa data-cta="footer_telefono" href="#" target="_blank" rel="noopener">+54 9 11 4078-4385</a></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:buroletiramisu@gmail.com">buroletiramisu@gmail.com</a></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><a data-social="instagram" data-cta="footer_social" href="https://instagram.com/burole_tiramisu" target="_blank" rel="noopener">@burole_tiramisu</a></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Florida, Vicente López</span></li>
+        </ul>
+      </div>
       <div style="width: 100%">
         <p class="eb" style="opacity: .85; margin-bottom: 12px">Dónde estamos</p>
         <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6; opacity: .9">Retiro sin cargo en Florida, Vicente López. Envíos a Vicente López, Olivos, Martínez y Núñez.</p>
@@ -769,13 +717,72 @@ button.wa{font-family:inherit;cursor:pointer}
     </div>
     <div style="width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 13px; letter-spacing: .06em; border-top: 1px solid rgba(242,220,166,.25); padding-top: 26px; opacity: .85">
       <span>© 2026 Burolé · Tiramisú hecho a mano</span>
-      <span>@BUROLE_TIRAMISU</span>
-      <span>Mantener refrigerado · Contiene lácteos, huevo y gluten</span>
+            <span>Mantener refrigerado · Contiene lácteos, huevo y gluten</span>
+      <!-- Stand by: legales en standby/ (fuera del deploy). Para volver: mover a la raíz y descomentar.
+      <span class="flegal"><a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos y condiciones</a></span> -->
     </div>
   </div>
 </footer>
 
 <a id="cartbar" class="cartbar" href="#pedido" hidden><span id="bar-label"></span><span>Ver pedido →</span></a>
+<div id="cd-bg" class="cd-bg" hidden></div>
+<button type="button" id="cd-pill" class="cd-pill" aria-label="Abrir tu pedido" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="cd-pi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="cd-pn"></b></span><span id="cd-pt" class="cd-pt"></span></button>
+<aside id="cd" class="cd" role="dialog" aria-modal="true" aria-labelledby="cd-t" aria-hidden="true" tabindex="-1">
+  <div class="cd-hd"><h2 id="cd-t" class="ys">Tu pedido</h2><div class="cd-acts"><button type="button" class="cd-x cd-min" id="cd-min" aria-label="Achicar el pedido" title="Achicar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="cd-x" id="cd-x" aria-label="Cerrar el pedido" title="Cerrar">×</button></div></div>
+  <p id="cd-empty" class="cd-empty">Todavía no sumaste nada. Elegí tu Burolé y tocá "Lo quiero".</p>
+  <div id="cd-lines" class="cd-lines"></div>
+  <div id="cd-foot" class="cd-foot" hidden>
+    <div class="cd-tot"><span>Total</span><b id="cd-total" class="ys"></b></div>
+    <input id="cd-nombre" class="cd-inp" type="text" autocomplete="name" placeholder="Tu nombre y apellido" aria-label="Nombre y apellido">
+    <div class="cd-modes" id="cd-modes"><button type="button" data-m="retiro">Retiro</button><button type="button" data-m="envio">Envío</button></div>
+    <input id="cd-dir" class="cd-inp" type="text" autocomplete="street-address" placeholder="Calle, número, localidad" aria-label="Dirección de envío" hidden>
+    <p id="cd-err" class="cd-err" hidden></p>
+    <button type="button" id="cd-wa" class="cd-wa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>Pedir por WhatsApp</button>
+    <a href="#formatos" id="cd-more" class="cd-more">Seguir sumando</a>
+  </div>
+</aside>
+<style>
+.cartbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(242,220,166,.6);background:none;color:#f2dca6;cursor:pointer;transition:background-color .3s,color .3s}
+.cartbtn:hover{background:#f2dca6;color:#6a151c}
+.cartbtn b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#f2dca6;color:#6a151c;font:700 12px/20px "DM Sans",system-ui,sans-serif;text-align:center;border:1.5px solid #6a151c}
+.cartbtn b:empty{display:none}
+.cartbtn.pop{animation:cpop .5s cubic-bezier(.2,.9,.3,1.4)}@keyframes cpop{40%{transform:scale(1.18)}}
+.cd-bg{position:fixed;inset:0;z-index:80;background:rgba(43,26,20,.35);opacity:0;transition:opacity .3s}
+.cd-bg.on{opacity:1}
+.cd{position:fixed;top:0;right:0;bottom:0;z-index:81;width:min(320px,92vw);display:flex;flex-direction:column;gap:14px;padding:22px 20px;background:#fbf3e2;color:#2b1a14;box-shadow:-20px 0 50px -20px rgba(43,26,20,.5);transform:translateX(105%);transition:transform .45s cubic-bezier(.22,.8,.24,1);overflow-y:auto;font-family:"DM Sans",system-ui,sans-serif;visibility:hidden}
+.cd.on{transform:none;visibility:visible}
+.cd-hd{display:flex;justify-content:space-between;align-items:center}
+.cd-hd h2{margin:0;font-size:28px;color:#6a151c}
+.cd-acts{display:flex;gap:8px}.cd-min{display:inline-flex;align-items:center;justify-content:center}
+.cd-x:focus-visible,.cd-pill:focus-visible{outline:2px solid #6a151c;outline-offset:2px}
+.cd-x{width:40px;height:40px;border-radius:50%;border:1.5px solid #e6d3ae;background:none;font-size:24px;line-height:1;color:#6a151c;cursor:pointer}
+.cd-empty{margin:0;color:#6b4a40;font-size:15px;line-height:1.6}
+.cd-lines{display:flex;flex-direction:column;gap:10px}
+.cd-l{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:12px;border-radius:14px;background:#f2dca6}
+.cd-l b{font-size:14.5px;color:#2b1a14}.cd-l span{font-size:14px;color:#6a151c;font-weight:700;text-align:right}
+.cd-q{grid-column:1/3;display:flex;align-items:center;gap:10px}
+.cd-q button{width:32px;height:32px;border-radius:50%;border:1.5px solid #6a151c;background:none;color:#6a151c;font-size:18px;cursor:pointer}
+.cd-q i{font-style:normal;min-width:18px;text-align:center;font-weight:700}
+.cd-foot{display:flex;flex-direction:column;gap:12px;margin-top:auto;padding-top:14px;border-top:1px solid #e6d3ae}
+.cd-tot{display:flex;justify-content:space-between;align-items:baseline}.cd-tot b{font-size:24px;color:#6a151c}
+.cd-inp{width:100%;box-sizing:border-box;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid #e6d3ae;background:#fff;font:inherit;font-size:15px;color:#2b1a14}
+.cd-inp:focus{outline:2px solid #6a151c;outline-offset:1px}
+.cd-modes{display:flex;gap:8px}.cd-modes button{flex:1;min-height:42px;border-radius:999px;border:1.5px solid #6a151c;background:none;color:#6a151c;font:700 14px "DM Sans",system-ui,sans-serif;cursor:pointer}
+.cd-modes button[aria-pressed=true]{background:#6a151c;color:#f2dca6}
+.cd-err{margin:0;color:#9b1c1c;font-size:13.5px}
+.cd-wa{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:999px;border:0;background:#6a151c;color:#f2dca6;font:700 16px "DM Sans",system-ui,sans-serif;cursor:pointer}
+.cd-more{text-align:center;color:#6a151c;font-weight:600;font-size:14px}
+/* Carrito achicado: pestaña en el borde derecho (solo escritorio; en celu queda la barra "Ver pedido") */
+.cd-pill{position:fixed;right:0;top:50%;z-index:56;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 14px 12px;border:1.5px solid #6a151c;border-right:0;border-radius:18px 0 0 18px;background:#fbf3e2;color:#6a151c;cursor:pointer;box-shadow:-12px 10px 30px -14px rgba(43,26,20,.55);transform:translateY(-50%);transition:transform .35s cubic-bezier(.22,.8,.24,1),background-color .25s;font-family:"DM Sans",system-ui,sans-serif}
+.cd-pill:hover{background:#f2dca6;transform:translate(-4px,-50%)}
+.cd-pill[hidden]{display:flex;transform:translate(110%,-50%);pointer-events:none;visibility:hidden}
+.cd-pi{position:relative;display:inline-flex}
+.cd-pi b{position:absolute;top:-8px;right:-10px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#6a151c;color:#f2dca6;font:700 11px/18px "DM Sans",system-ui,sans-serif;text-align:center}
+.cd-pt{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;font-size:13.5px;letter-spacing:.02em;white-space:nowrap}
+.cd-pill.pop{animation:ppop .5s cubic-bezier(.2,.9,.3,1.4)}@keyframes ppop{40%{transform:translate(-8px,-50%) scale(1.06)}}
+@media (max-width:760px){.cd-pill{display:none!important}}
+@media (prefers-reduced-motion:reduce){.cd,.cd-bg,.cd-pill{transition:none}.cartbtn.pop,.cd-pill.pop{animation:none}}
+</style>
 
 <div id="floats" class="floats">
   <a class="float ig" data-social="instagram" data-cta="float_social" href="https://instagram.com/burole_tiramisu" target="_blank" rel="noopener" aria-label="Seguinos en Instagram @BUROLE_TIRAMISU">
@@ -887,7 +894,7 @@ button.wa{font-family:inherit;cursor:pointer}
     return b;
   });
 
-  function change(key, d) {
+  function change(key, d, where) {
     var before = state.qty[key] || 0;
     state.qty[key] = Math.max(0, Math.min(20, before + d));
     if (state.qty[key] > before) {
@@ -896,7 +903,7 @@ button.wa{font-family:inherit;cursor:pointer}
       var s = SABORES.filter(function (x) { return x.id === k[1]; })[0];
       var unit = price(k[0], k[1]);
       track({ ecommerce: null });
-      track({ event: 'add_to_cart', cta_location: 'card_formato', value: unit, currency: 'ARS', ecommerce: { currency: 'ARS', value: unit, items: [{ item_id: key.replace('|', '_'), item_name: f.name, item_variant: s.name, price: unit, quantity: 1 }] } });
+      track({ event: 'add_to_cart', cta_location: where || 'card_formato', value: unit, currency: 'ARS', ecommerce: { currency: 'ARS', value: unit, items: [{ item_id: key.replace('|', '_'), item_name: f.name, item_variant: s.name, price: unit, quantity: 1 }] } });
     }
     setErr('');
     render();
@@ -973,14 +980,17 @@ button.wa{font-family:inherit;cursor:pointer}
     $('cartbar').hidden = !showBar;
     $('bar-label').textContent = c.count + (c.count === 1 ? ' producto' : ' productos') + ' · ' + totalText(c);
     $('floats').classList.toggle('up', showBar);
+    renderDrawer(c);
   }
 
   function setErr(msg) {
     $('ord-err').textContent = msg;
     $('ord-err').hidden = !msg;
+    if ($('cd-err')) { $('cd-err').textContent = msg; $('cd-err').hidden = !msg; }
   }
   function fail(msg, id) {
     setErr(msg);
+    if ($('cd') && $('cd').classList.contains('on')) id = { 'f-nombre': 'cd-nombre', 'f-dir': 'cd-dir' }[id] || 'cd';
     try { $(id).focus(); } catch (e) {}
   }
 
@@ -1058,6 +1068,70 @@ button.wa{font-family:inherit;cursor:pointer}
     } catch (e) {}
   }
 
+  // ===== Carrito lateral (panel de 300 px que entra desde la derecha) =====
+  var cd = $('cd'), cdBg = $('cd-bg'), lastFocus = null;
+  function cdOpen() { lastFocus = document.activeElement; cdBg.hidden = false; requestAnimationFrame(function () { cdBg.classList.add('on'); cd.classList.add('on'); }); cd.setAttribute('aria-hidden', 'false'); document.documentElement.style.overflow = 'hidden'; setTimeout(function () { try { cd.focus(); } catch (e) {} }, 60); track({ event: 'ver_carrito' }); }
+  function cdClose(keepFocus) { cd.classList.remove('on'); cdBg.classList.remove('on'); cd.setAttribute('aria-hidden', 'true'); document.documentElement.style.overflow = ''; setTimeout(function () { cdBg.hidden = true; }, 300); if (!keepFocus) { try { lastFocus && lastFocus.focus(); } catch (e) {} } }
+  // Achicar: el panel se guarda en una pestaña (escritorio) o en la barra "Ver pedido" (celu) y se recuerda la preferencia
+  var MINK = 'burole_cart_min', pill = $('cd-pill');
+  function getMin() { try { return localStorage.getItem(MINK) === '1'; } catch (e) { return false; } }
+  function setMin(v) { try { v ? localStorage.setItem(MINK, '1') : localStorage.removeItem(MINK); } catch (e) {} syncPill(); }
+  function syncPill() { var n = +($('cart-n').textContent || 0); pill.hidden = !(getMin() && n > 0 && !cd.classList.contains('on')); }
+  function popEl(x) { x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); }
+  function cdMin() { setMin(true); cdClose(true); syncPill(); track({ event: 'achicar_carrito' }); setTimeout(function () { var t = !pill.hidden && getComputedStyle(pill).display !== 'none' ? pill : (!$('cartbar').hidden && getComputedStyle($('cartbar')).display !== 'none' ? $('cartbar') : $('cartbtn')); try { t.focus(); } catch (e) {} }, 320); }
+  function cdExpand() { setMin(false); cdOpen(); }
+  $('cd-min').addEventListener('click', cdMin);
+  pill.addEventListener('click', cdExpand);
+  // en celu: deslizar el panel hacia la derecha lo achica
+  (function () { var x0 = null, y0 = 0; cd.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true }); cd.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0, dy = Math.abs(e.changedTouches[0].clientY - y0); x0 = null; if (dx > 70 && dy < 50) cdMin(); }, { passive: true }); })();
+  $('cartbtn').addEventListener('click', cdExpand);
+  $('cd-x').addEventListener('click', function () { setMin(false); cdClose(); });
+  cdBg.addEventListener('click', function () { cdClose(); syncPill(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cd.classList.contains('on')) { cdClose(); syncPill(); } });
+  $('cd-more').addEventListener('click', function () { cdClose(true); syncPill(); });
+  $('cartbar').addEventListener('click', function (e) { e.preventDefault(); cdExpand(); });
+  Array.prototype.forEach.call(document.querySelectorAll('#cd-modes button'), function (b) {
+    b.addEventListener('click', function () { state.mode = b.getAttribute('data-m'); setErr(''); render(); });
+  });
+  // nombre y dirección sincronizados con el formulario principal
+  [['cd-nombre', 'f-nombre'], ['cd-dir', 'f-dir']].forEach(function (p) {
+    $(p[0]).addEventListener('input', function () { $(p[1]).value = $(p[0]).value; });
+    $(p[1]).addEventListener('input', function () { $(p[0]).value = $(p[1]).value; });
+  });
+  $('cd-wa').addEventListener('click', function () {
+    $('f-nombre').value = $('cd-nombre').value; $('f-dir').value = $('cd-dir').value;
+    var f = $('ord-form');
+    if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true }));
+  });
+  function renderDrawer(c) {
+    $('cart-n').textContent = c.count > 0 ? c.count : '';
+    $('cd-pn').textContent = c.count; $('cd-pt').textContent = totalText(c);
+    pill.setAttribute('aria-label', 'Abrir tu pedido: ' + c.count + (c.count === 1 ? ' producto, ' : ' productos, ') + totalText(c));
+    syncPill();
+    $('cd-empty').hidden = c.count > 0; $('cd-foot').hidden = c.count === 0;
+    var box = $('cd-lines'); box.innerHTML = '';
+    Object.keys(state.qty).forEach(function (key) {
+      var n = state.qty[key]; if (!n) return;
+      var k = key.split('|');
+      var f = FORMATOS.filter(function (x) { return x.id === k[0]; })[0], s = SABORES.filter(function (x) { return x.id === k[1]; })[0];
+      if (!f || !s) return;
+      var unit = price(k[0], k[1]);
+      var r = el('div', { 'class': 'cd-l' }, '<b></b><span></span><div class="cd-q"><button type="button" aria-label="Restar">−</button><i></i><button type="button" aria-label="Sumar">+</button></div>');
+      r.querySelector('b').textContent = f.name + ' · ' + s.name;
+      r.querySelector('span').textContent = unit > 0 ? money(unit * n) : 'A coordinar';
+      r.querySelector('i').textContent = n;
+      var bs = r.querySelectorAll('button');
+      bs[0].addEventListener('click', function () { change(key, -1); });
+      bs[1].addEventListener('click', function () { change(key, 1); });
+      box.appendChild(r);
+    });
+    $('cd-total').textContent = totalText(c);
+    Array.prototype.forEach.call(document.querySelectorAll('#cd-modes button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-m') === state.mode ? 'true' : 'false'); });
+    $('cd-dir').hidden = state.mode !== 'envio';
+  }
+  // API para otras secciones (ej. "Elegí tu Burolé"): suma 1 y abre el carrito
+  window.BUROLE = { add: function (fm, fl, where) { state.flavor = fl; change(fm + '|' + fl, 1, where); if (getMin()) { syncPill(); popEl(pill); } else cdOpen(); popEl($('cartbtn')); } };
+
   // Barra del carrito: se oculta cuando el panel de pedido está a la vista
   try {
     if ('IntersectionObserver' in window) {
@@ -1096,7 +1170,7 @@ button.wa{font-family:inherit;cursor:pointer}
 .prog{height:3px;background:rgba(242,220,166,.15)}
 .prog i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#f2dca6,#e9c27a)}
 .nl.act{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
-#pistacho,#elegi,#preguntas{scroll-margin-top:110px}
+#elegi,#preguntas{scroll-margin-top:110px}
 @media (max-width:900px){
  .chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
  .chips::-webkit-scrollbar{display:none}
@@ -1115,8 +1189,8 @@ button.wa{font-family:inherit;cursor:pointer}
 /* Fondo divertido: granos de café y pistachos que flotan al scrollear */
 .fx{position:relative;isolation:isolate}
 .fx>.beans{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.beans>svg,.beans>span>svg{position:absolute;will-change:transform}.beans .swirl{opacity:.75;transform-origin:50% 50%}.vains{top:auto!important;height:200px}
-@media (max-width:760px){.beans .swirl{opacity:.5}}
+.beans>.swirl{position:absolute;opacity:.28}.beans .bn{position:absolute;will-change:translate;animation:bfl var(--fd,9s) ease-in-out infinite alternate}.beans .bn>svg{display:block}@keyframes bfl{from{transform:translateY(calc(var(--fy,10px)*-1))}to{transform:translateY(var(--fy,10px))}}@media (prefers-reduced-motion:reduce){.beans .bn{animation:none}}
+@media (max-width:760px){.beans>.swirl{opacity:.2}}
 @media (prefers-reduced-motion:reduce){.armar,.armar span,.cta2{transition:none}}
 </style>
 <script>
@@ -1125,7 +1199,7 @@ button.wa{font-family:inherit;cursor:pointer}
   // 1) Barra de progreso + sección activa
   var prog=document.getElementById('prog');
   var links=[].slice.call(document.querySelectorAll('.chips a,.tn .nl'));
-  var ids=['capas','pistacho','elegi','formatos','como-pedir','preguntas'];
+  var ids=['capas','elegi','formatos','como-pedir','preguntas'];
   var secs=ids.map(function(i){return document.getElementById(i)}).filter(Boolean);
   if('IntersectionObserver' in window){
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var id=e.target.id;links.forEach(function(a){var on=a.getAttribute('href')==='#'+id;a.classList.toggle('act',on);if(on&&a.parentNode.classList.contains('chips'))a.parentNode.scrollTo({left:a.offsetLeft-16,behavior:rm?'auto':'smooth'})})})},{rootMargin:'-45% 0px -50% 0px'});
@@ -1141,74 +1215,47 @@ button.wa{font-family:inherit;cursor:pointer}
     var ends=new Set();new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?ends.add(e.target):ends.delete(e.target)});inEnd=ends.size>0;upd()}).observe(fin0||document.body);var ft=document.querySelector('footer');if(ft)new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?ends.add(e.target):ends.delete(e.target)});inEnd=ends.size>0;upd()}).observe(ft);
     if(cart)new MutationObserver(upd).observe(cart,{attributes:true,attributeFilter:['hidden']});
   }
-  // 3) Fondo vivo: granos y pistachos que reaccionan al scroll y al mouse, remolino de crema y vainillas al final
+  // 3) Fondo vivo: granos, pistachos y vainillas que flotan suave (sin girar) con parallax lento, y remolinos de crema muy sutiles
   var BEAN='<svg viewBox="0 0 40 52" width="W" height="H"><ellipse cx="20" cy="26" rx="17" ry="23" fill="C"/><path d="M20 5c-7 9 7 15 0 22s7 13 0 22" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2.6" stroke-linecap="round"/></svg>';
   var PIS='<svg viewBox="0 0 40 52" width="W" height="H"><path d="M20 3C9 3 4 17 4 29s7 20 16 20 16-8 16-20S31 3 20 3z" fill="C"/><path d="M20 10c-6 0-8 9-8 18s3 14 8 14 8-5 8-14-2-18-8-18z" fill="#8fa83c" opacity=".8"/></svg>';
-  var NS='http://www.w3.org/2000/svg',mob=innerWidth<760,items=[],swirls=[],vains=null,mx=-1e4,my=-1e4;
-  function spiral(){ // remolino de crema batida: espiral con ondas de manga pastelera
-    var d='',n=520;for(var i=0;i<=n;i++){var t=i/n,th=t*Math.PI*2*3.2,r=18+t*170+Math.sin(th*7)*6*t;d+=(i?'L':'M')+(200+Math.cos(th)*r).toFixed(1)+' '+(200+Math.sin(th)*r).toFixed(1)}return d}
+  function VAIN(w){var g='<svg viewBox="0 0 150 46" width="'+w+'" height="'+(w*.31).toFixed(0)+'"><rect x="2" y="3" width="146" height="40" rx="20" fill="url(#vg)"/><rect x="14" y="8" width="118" height="9" rx="4.5" fill="#fff" opacity=".25"/>';
+    for(var d=0;d<12;d++)g+='<circle cx="'+(16+Math.random()*118).toFixed(0)+'" cy="'+(12+Math.random()*22).toFixed(0)+'" r="1.4" fill="#fffaf0" opacity=".8"/>';return g+'</svg>'}
+  var NS='http://www.w3.org/2000/svg',mob=innerWidth<760,items=[],swirls=[];
+  var defs=document.createElement('div');defs.innerHTML='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d79a"/><stop offset=".55" stop-color="#dba45a"/><stop offset="1" stop-color="#b9783a"/></linearGradient></defs></svg>';document.body.appendChild(defs.firstChild);
+  function spiral(){var d='',n=520;for(var i=0;i<=n;i++){var t=i/n,th=t*Math.PI*2*3.2,r=18+t*170+Math.sin(th*7)*6*t;d+=(i?'L':'M')+(200+Math.cos(th)*r).toFixed(1)+' '+(200+Math.sin(th)*r).toFixed(1)}return d}
   var SP=spiral();
   document.querySelectorAll('[data-beans]').forEach(function(sec,si){
     sec.classList.add('fx');var box=document.createElement('div');box.className='beans';box.setAttribute('aria-hidden','true');
-    var dark=sec.getAttribute('data-beans')==='dark',n=mob?7:13;
-    // remolino
-    var sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 400 400');sv.setAttribute('class','swirl');
-    var sz=mob?300:520;sv.style.cssText='width:'+sz+'px;height:'+sz+'px;top:'+(si%2?8:30)+'%;'+(si%2?'left:-'+(sz*.28)+'px':'right:-'+(sz*.25)+'px');
-    var p1=document.createElementNS(NS,'path'),p2=document.createElementNS(NS,'path'),p3=document.createElementNS(NS,'path');
-    [p1,p2,p3].forEach(function(p){p.setAttribute('d',SP);p.setAttribute('fill','none');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');sv.appendChild(p)});
-    p1.setAttribute('stroke',dark?'rgba(0,0,0,.18)':'#e6cf9c');p1.setAttribute('stroke-width','30');
-    p2.setAttribute('stroke',dark?'rgba(242,220,166,.16)':'#fffaf0');p2.setAttribute('stroke-width','24');
-    p3.setAttribute('stroke',dark?'rgba(255,255,255,.06)':'#fff');p3.setAttribute('stroke-width','6');p3.setAttribute('transform','translate(-3 -4)');
-    box.appendChild(sv);
+    var type=sec.getAttribute('data-beans'),dark=type==='dark',vain=type==='vain',n=mob?6:11;
+    if(!vain){
+      var sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 400 400');sv.setAttribute('class','swirl');
+      var sz=mob?300:520;sv.style.cssText='width:'+sz+'px;height:'+sz+'px;top:'+(si%2?8:30)+'%;'+(si%2?'left:-'+(sz*.28)+'px':'right:-'+(sz*.25)+'px');
+      var p1=document.createElementNS(NS,'path'),p2=document.createElementNS(NS,'path');
+      [p1,p2].forEach(function(p){p.setAttribute('d',SP);p.setAttribute('fill','none');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');sv.appendChild(p)});
+      p1.setAttribute('stroke',dark?'rgba(0,0,0,.25)':'#e6cf9c');p1.setAttribute('stroke-width','28');
+      p2.setAttribute('stroke',dark?'rgba(242,220,166,.3)':'#fffaf0');p2.setAttribute('stroke-width','22');
+      box.appendChild(sv);swirls.push({sec:sec,paths:[p1,p2],len:0});
+    }
     for(var i=0;i<n;i++){
-      var pis=!dark&&i%3===1,s=(mob?14:16)+Math.random()*(mob?18:30);
-      var col=dark?'rgba(242,220,166,.15)':(pis?'#c9b37a':'#9a5b2a');
-      var w=document.createElement('span');w.innerHTML=(pis?PIS:BEAN).replace('W',s).replace('H',s*1.3).replace('C',col);
-      var el=w.firstChild;el.style.left=(Math.random()*96)+'%';el.style.top=(Math.random()*92)+'%';el.style.opacity=dark?1:(.16+Math.random()*.14);
-      box.appendChild(el);items.push({el:el,sec:sec,k:.3+Math.random()*.9,r:(Math.random()<.5?-1:1)*(.4+Math.random()),r0:Math.random()*360,spin:0,ph:Math.random()*6.28,px:0,py:0,s:s});
+      var isV=vain?i%2===0:(type===''&&si>=2&&i%4===3),pis=!dark&&!isV&&i%3===1,s=(mob?14:16)+Math.random()*(mob?16:24);
+      var html=isV?VAIN(mob?70:110):(pis?PIS:BEAN).replace('W',s).replace('H',s*1.3).replace('C',dark?'rgba(242,220,166,.15)':(pis?'#c9b37a':'#9a5b2a'));
+      var wrap=document.createElement('span');wrap.className='bn';wrap.innerHTML=html;
+      wrap.style.left=(Math.random()*94)+'%';wrap.style.top=(Math.random()*90)+'%';
+      wrap.style.opacity=dark?1:isV?(.16+Math.random()*.08):(.15+Math.random()*.12);
+      var inner=wrap.firstChild;inner.style.transform='rotate('+(Math.random()*360).toFixed(0)+'deg)';
+      wrap.style.setProperty('--fd',(7+Math.random()*6).toFixed(1)+'s');wrap.style.setProperty('--fy',(6+Math.random()*10).toFixed(0)+'px');wrap.style.animationDelay=(-Math.random()*8).toFixed(1)+'s';
+      box.appendChild(wrap);items.push({el:wrap,sec:sec,k:.06+Math.random()*.2});
     }
     sec.insertBefore(box,sec.firstChild);
-    swirls.push({sec:sec,paths:[p1,p2,p3],len:0,sv:sv});
   });
   swirls.forEach(function(w){w.len=w.paths[0].getTotalLength();w.paths.forEach(function(p){p.style.strokeDasharray=w.len;p.style.strokeDashoffset=w.len})});
-  // vainillas al final (sección ¿Se te antojó?)
-  var fin=document.querySelector('.ctaf');
-  if(fin){fin.classList.add('fx');var vb=document.createElement('div');vb.className='beans vains';vb.setAttribute('aria-hidden','true');
-    var VW=mob?96:150,VH=VW*.3,cnt=mob?5:9,html='<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d79a"/><stop offset=".55" stop-color="#dba45a"/><stop offset="1" stop-color="#b9783a"/></linearGradient></defs></svg>';
-    vb.innerHTML=html;vains=[];
-    for(var v=0;v<cnt;v++){var g='<svg viewBox="0 0 150 46" width="'+VW+'" height="'+(VH*1.0)+'"><rect x="2" y="3" width="146" height="40" rx="20" fill="url(#vg)" stroke="#a8692f" stroke-opacity=".35"/><rect x="14" y="8" width="118" height="9" rx="4.5" fill="#fff" opacity=".22"/>';
-      for(var d=0;d<16;d++)g+='<circle cx="'+(16+Math.random()*118).toFixed(0)+'" cy="'+(10+Math.random()*24).toFixed(0)+'" r="'+(1+Math.random()*1.4).toFixed(1)+'" fill="#fffaf0" opacity=".85"/>';
-      g+='</svg>';var sp=document.createElement('span');sp.innerHTML=g;var el=sp.firstChild;el.style.position='absolute';
-      // prolijas: en abanico parejo abajo del título
-      var mid=(cnt-1)/2,off=v-mid;el.style.left='calc(50% + '+(off*VW*(mob?.62:.6)-VW/2).toFixed(0)+'px)';el.style.bottom=(mob?14:22)+'px';
-      vb.appendChild(el);vains.push({el:el,rot:off*(mob?9:6),dl:Math.abs(off)/cnt});}
-    fin.insertBefore(vb,fin.firstChild);}
-  function onR(){mob=innerWidth<760}addEventListener('resize',onR);
-  addEventListener('pointermove',function(e){if(e.pointerType==='mouse'){mx=e.clientX;my=e.clientY;kick()}},{passive:true});
-  var lastY=scrollY,vel=0,run=0,lastT=0;
-  function frame(now){
-    var dt=Math.min(.05,(now-(lastT||now))/1000)||.016;lastT=now;var y=scrollY,vh=innerHeight;
-    vel+=((y-lastY)/Math.max(dt,.001)-vel)*.25;lastY=y;var busy=Math.abs(vel)>8;
-    var h=document.documentElement.scrollHeight-vh;prog.style.transform='scaleX('+(h>0?y/h:0).toFixed(4)+')';
-    for(var i=0;i<items.length;i++){var it=items[i],top=it.sec.offsetTop,d=y-top;
-      if(d<-vh*1.3||d>it.sec.offsetHeight+vh*.3)continue;
-      it.spin+=vel*.0009*it.r;it.spin*=Math.pow(.15,dt);
-      var sway=Math.sin(now/900+it.ph)*Math.min(40,Math.abs(vel)*.03)*it.k;
-      // el mouse los empuja
-      var r=it.el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=cx-mx,dy=cy-my,dd=dx*dx+dy*dy,tx=0,ty=0;
-      if(dd<22500){var f=(1-Math.sqrt(dd)/150)*60;var m=Math.sqrt(dd)||1;tx=dx/m*f;ty=dy/m*f;busy=true}
-      it.px+=(tx-it.px)*Math.min(1,dt*8);it.py+=(ty-it.py)*Math.min(1,dt*8);if(Math.abs(it.px)+Math.abs(it.py)>.5)busy=true;
-      it.r0+=it.spin;if(Math.abs(it.spin)>.05)busy=true;
-      it.el.style.transform='translate3d('+(sway+it.px).toFixed(1)+'px,'+(-d*it.k+it.py).toFixed(1)+'px,0) rotate('+(it.r0+d*it.r*.3).toFixed(1)+'deg)'}
-    for(var j=0;j<swirls.length;j++){var w=swirls[j],rc=w.sec.getBoundingClientRect(),p=(vh-rc.top)/(vh+rc.height*.6);p=Math.max(0,Math.min(1,p));
-      var off=(w.len*(1-p)).toFixed(1);w.paths.forEach(function(q){q.style.strokeDashoffset=off});w.sv.style.transform='rotate('+(p*120-60).toFixed(1)+'deg)'}
-    if(vains){var rc2=fin.getBoundingClientRect(),q=(vh-rc2.top)/(rc2.height*.9);q=Math.max(0,Math.min(1,q));
-      for(var k=0;k<vains.length;k++){var vn=vains[k],e=Math.max(0,Math.min(1,(q-vn.dl*.5)/.5));e=1-Math.pow(1-e,3);
-        vn.el.style.transform='translate3d(0,'+((1-e)*180).toFixed(1)+'px,0) rotate('+(vn.rot+(1-e)*(k%2?40:-40)).toFixed(1)+'deg)';vn.el.style.opacity=e.toFixed(2)}}
-    run=busy?requestAnimationFrame(frame):0}
-  function kick(){if(!run&&!rm)run=requestAnimationFrame(frame)}
-  addEventListener('scroll',function(){if(rm){prog.style.transform='scaleX('+(scrollY/(document.documentElement.scrollHeight-innerHeight)).toFixed(4)+')';return}kick()},{passive:true});
-  if(rm){swirls.forEach(function(w){w.paths.forEach(function(q){q.style.strokeDashoffset=0})});if(vains)vains.forEach(function(v){v.el.style.transform='rotate('+v.rot+'deg)'})}else kick();
+  var tick=false;
+  function frame(){tick=false;var y=scrollY,vh=innerHeight,h=document.documentElement.scrollHeight-vh;prog.style.transform='scaleX('+(h>0?y/h:0).toFixed(4)+')';if(rm)return;
+    for(var i=0;i<items.length;i++){var it=items[i],d=y-it.sec.offsetTop;if(d<-vh*1.3||d>it.sec.offsetHeight+vh*.3)continue;it.el.style.translate='0 '+(-d*it.k).toFixed(1)+'px'}
+    for(var j=0;j<swirls.length;j++){var w=swirls[j],rc=w.sec.getBoundingClientRect(),p=(vh-rc.top)/(vh+rc.height*.6);p=Math.max(0,Math.min(1,p));var off=(w.len*(1-p)).toFixed(1);w.paths[0].style.strokeDashoffset=off;w.paths[1].style.strokeDashoffset=off}}
+  addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});
+  if(rm)swirls.forEach(function(w){w.paths.forEach(function(q){q.style.strokeDashoffset=0})});
+  frame();
 })();
 </script>
 

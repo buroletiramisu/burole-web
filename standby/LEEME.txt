@@ -1,0 +1,2 @@
+Páginas legales en stand by (pedido del 11/12). Esta carpeta está en .assetsignore: no se publica.
+Para retomarlas: completar los [completar], moverlas a la raíz, descomentar el link del footer en index.html y sumarlas al sitemap.
