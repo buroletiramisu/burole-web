@@ -416,6 +416,10 @@ function enviarAnalytics() {
     eventos: reporteGA_(prop, ['date', 'eventName'], ['eventCount', 'eventValue'], { filter: { fieldName: 'eventName', inListFilter: { values: GA_EVENTOS } } })
       .map(function (f) { return { fecha: isoGA_(f[0]), evento: f[1], n: f[2], valor: Math.round(f[3]) }; }),
     fuentes: reporteGA_(prop, ['date', 'sessionDefaultChannelGroup'], ['sessions']).map(function (f) { return { fecha: isoGA_(f[0]), nombre: f[1], n: f[2] }; }),
+    // Detalle de las visitas que GA4 marca como "pago" (sin Google Ads activo vienen de links con gclid o utm_medium=cpc)
+    origenes: reporteGA_(prop, ['date', 'sessionDefaultChannelGroup', 'sessionSource', 'sessionMedium', 'sessionCampaignName'], ['sessions'],
+      { filter: { fieldName: 'sessionDefaultChannelGroup', inListFilter: { values: ['Paid Search', 'Cross-network', 'Paid Other', 'Paid Shopping', 'Paid Video', 'Display'] } } })
+      .map(function (f) { return { fecha: isoGA_(f[0]), canal: f[1], origen: f[2] + ' / ' + f[3], campana: f[4], n: f[5] }; }),
     dispositivos: reporteGA_(prop, ['date', 'deviceCategory'], ['sessions']).map(function (f) { return { fecha: isoGA_(f[0]), nombre: f[1], n: f[2] }; })
   };
   var res = UrlFetchApp.fetch(URL_PANEL.replace(/\/sheet$/, '/ga'), {
