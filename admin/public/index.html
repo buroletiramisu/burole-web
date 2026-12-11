@@ -268,11 +268,36 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Costos */
 .g-filtro{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.seg.fechas{gap:4px;align-items:center;padding:4px 6px 4px 14px}
-.seg.fechas label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue)}
-.seg.fechas input{min-height:36px;padding:0 10px;border:0;border-radius:999px;background:var(--panel2);color:var(--crema);font-size:13.5px;font-weight:600;color-scheme:dark}
-.seg.fechas input:focus-visible{outline:2px solid var(--crema)}
-@media (max-width:860px){.g-filtro .seg{width:100%;justify-content:space-between}.seg.fechas{padding-left:10px}.seg.fechas input{flex:1;min-width:0;width:0;padding:0 6px}}
+/* Calendario propio (estilo Meta, colores Burolé): reemplaza al del navegador en todo el panel */
+.rg-btn,.cal-in{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--linea2);background:var(--panel);color:var(--texto);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
+.cal-in{width:100%;white-space:nowrap;overflow:hidden;border-radius:14px;background:var(--panel2);border-color:var(--linea)}
+.rg-btn:hover,.cal-in:hover{border-color:var(--crema)}.rg-btn:focus-visible,.cal-in:focus-visible{outline:2px solid var(--crema);outline-offset:2px}
+.rg-btn svg,.cal-in svg{width:18px;height:18px;fill:none;stroke:var(--crema);stroke-width:1.8;stroke-linecap:round;flex:none}
+.rg-f{color:var(--suave);font-weight:500}.rg-v{margin-left:4px}.cal-in .ph{color:var(--tenue);font-weight:500}
+.cal-pop{position:fixed;z-index:200;background:var(--panel);border:1px solid var(--linea2);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:16px;color:var(--texto)}
+.cal-pop[hidden]{display:none}
+.rg-pop{display:flex;gap:18px;padding:0;overflow:hidden}
+.rg-presets{display:flex;flex-direction:column;gap:2px;padding:14px 10px;border-right:1px solid var(--linea);min-width:170px;background:var(--panel2)}
+.rg-presets button{min-height:38px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--suave);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.rg-presets button:hover{background:var(--hover);color:var(--texto)}.rg-presets button[aria-pressed="true"]{background:var(--crema);color:var(--bordo)}
+.rg-main{padding:16px 16px 14px 0}.rg-meses{display:flex;gap:22px}
+.rg-pie{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--linea);font-size:13.5px;color:var(--suave)}
+.rg-acc{display:flex;gap:8px}
+.cal-mes{width:252px}
+.cal-cab{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-cab b{font-family:var(--serif,inherit);font-size:15px;color:var(--crema)}
+.cal-nav{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--crema);font-size:18px;cursor:pointer}.cal-nav:hover{background:var(--hover)}.cal-nav[disabled]{visibility:hidden}
+.cal-g{display:grid;grid-template-columns:repeat(7,36px);row-gap:2px}
+.cal-g .dw{height:28px;display:grid;place-items:center;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tenue)}
+.cal-d{height:36px;border:0;background:transparent;color:var(--texto);font:inherit;font-size:13.5px;cursor:pointer;border-radius:50%;position:relative}
+.cal-d:hover{background:var(--hover)}.cal-d.fuera{visibility:hidden}
+.cal-d.hoy{box-shadow:inset 0 0 0 1.5px var(--linea2);font-weight:700}
+.cal-d.en{background:rgba(242,220,166,.14);border-radius:0}
+.cal-d.ini,.cal-d.fin,.cal-d.sel{background:var(--crema);color:var(--bordo);font-weight:700;border-radius:50%}
+.cal-d.ini.r{border-radius:50% 0 0 50%}.cal-d.fin.r{border-radius:0 50% 50% 0}.cal-d.ini.fin{border-radius:50%}
+.cal-pie{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--linea)}
+.cal-pie button{border:0;background:transparent;color:var(--crema);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:6px 8px;border-radius:8px}.cal-pie button:hover{background:var(--hover)}
+@media (max-width:860px){.rg-btn{width:100%}.rg-pop{flex-direction:column;gap:0;left:8px!important;right:8px;max-height:calc(100dvh - 24px);overflow:auto}.rg-presets{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--linea);min-width:0}.rg-presets button{min-height:34px;padding:0 10px;font-size:13px}.rg-main{padding:14px}.cal-mes{width:100%}.cal-g{grid-template-columns:repeat(7,1fr)}}
 .gasto-f{display:grid;grid-template-columns:minmax(0,2.2fr) 90px minmax(0,1fr) 150px auto;gap:10px;align-items:end}
 .gasto-f .fl{font-size:12px}
 .g-acc{display:flex;gap:8px}
@@ -504,11 +529,17 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
         <div class="rapidos" id="g-rapidos"></div>
       </div>
       <div class="g-filtro">
-        <div class="seg" role="group" aria-label="Período de gastos" id="g-periodo">
-          <button data-grango="7">7 días</button><button data-grango="30">30 días</button><button data-grango="mes">Este mes</button><button data-grango="0">Todo</button>
+        <button type="button" class="rg-btn" id="g-rango-btn" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="rg-t" id="g-rango-t">Últimos 30 días</span><span class="rg-f num" id="g-rango-f"></span><svg class="rg-v" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <input type="hidden" id="g-desde"><input type="hidden" id="g-hasta">
+      </div>
+      <div class="cal-pop rg-pop" id="g-rango-pop" role="dialog" aria-label="Elegir período" hidden>
+        <div class="rg-presets" role="group" aria-label="Atajos">
+          <button type="button" data-gpre="hoy">Hoy</button><button type="button" data-gpre="ayer">Ayer</button>
+          <button type="button" data-grango="7">Últimos 7 días</button><button type="button" data-grango="30">Últimos 30 días</button>
+          <button type="button" data-grango="mes">Este mes</button><button type="button" data-gpre="mesant">Mes pasado</button><button type="button" data-grango="0">Todo</button>
         </div>
-        <div class="seg fechas" role="group" aria-label="Elegir fechas">
-          <label for="g-desde">Desde</label><input type="date" id="g-desde"><label for="g-hasta">Hasta</label><input type="date" id="g-hasta">
+        <div class="rg-main"><div class="rg-meses" id="g-rango-cal"></div>
+          <div class="rg-pie"><span class="num" id="g-rango-sel"></span><span class="rg-acc"><button type="button" class="btn ghost sm" id="g-rango-no">Cancelar</button><button type="button" class="btn sm" id="g-rango-ok">Actualizar</button></span></div>
         </div>
       </div>
       <div class="grid kpis" id="g-kpis"></div>
@@ -1245,6 +1276,75 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
       (filas.length ? '</p><ul class="hint" style="margin:6px 0 0;padding-left:18px">' + filas.map(function (k) { return '<li>' + esc(k) + ': <b>' + t[k] + '</b></li>'; }).join('') + '</ul>' : ' El detalle del link aparece cuando se actualice el script del Sheet.</p>');
   }
 
+  // ===== Calendario propio (un mes, estilo Meta) =====
+  var DW = ['LU', 'MA', 'MI', 'JU', 'VI', 'SA', 'DO'];
+  function mesHTML(m, sel, nav) {
+    var y = m.getFullYear(), mo = m.getMonth(), pri = (new Date(y, mo, 1).getDay() + 6) % 7, nd = new Date(y, mo + 1, 0).getDate();
+    var h = '<div class="cal-mes"><div class="cal-cab"><button type="button" class="cal-nav" data-nav="-1" aria-label="Mes anterior"' + (nav.prev ? '' : ' disabled') + '>‹</button><b>' +
+      m.toLocaleDateString('es-AR', { month: 'long' }).replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + y + '</b><button type="button" class="cal-nav" data-nav="1" aria-label="Mes siguiente"' + (nav.next ? '' : ' disabled') + '>›</button></div><div class="cal-g">' +
+      DW.map(function (d) { return '<span class="dw">' + d + '</span>'; }).join('');
+    for (var i = 0; i < pri; i++) h += '<span class="cal-d fuera"></span>';
+    for (var d = 1; d <= nd; d++) {
+      var f = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'), c = 'cal-d';
+      if (f === HOY) c += ' hoy';
+      if (sel.f && f === sel.f) c += ' sel';
+      if (sel.d) { var hh = sel.h || sel.d, rg = sel.h && sel.h !== sel.d; if (f === sel.d) c += ' ini' + (rg ? ' r' : ''); if (f === hh) c += ' fin' + (rg ? ' r' : ''); if (f > sel.d && f < hh) c += ' en'; }
+      h += '<button type="button" class="' + c + '" data-f="' + f + '" aria-label="' + d + '">' + d + '</button>';
+    }
+    return h + '</div></div>';
+  }
+  function ubicarPop(pop, btn) {
+    var r = btn.getBoundingClientRect(), w = pop.offsetWidth, hgt = pop.offsetHeight;
+    var x = Math.max(8, Math.min(r.left, innerWidth - w - 8)), y = r.bottom + 8;
+    if (y + hgt > innerHeight - 8) y = Math.max(8, r.top - hgt - 8);
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+  }
+  var calAbierto = null, calMes = null;
+  var calPop = document.createElement('div'); calPop.className = 'cal-pop'; calPop.hidden = true; calPop.setAttribute('role', 'dialog'); calPop.setAttribute('aria-label', 'Elegir fecha');
+  var VAL = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  function etiquetaFecha(inp) {
+    var v = VAL.get.call(inp), b = inp._calBtn;
+    b.querySelector('span').innerHTML = v ? esc(+v.slice(8) + ' ' + ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][+v.slice(5, 7) - 1] + ' ' + v.slice(0, 4)) : '<span class="ph">Elegir fecha</span>';
+  }
+  function pintarCal() {
+    var v = VAL.get.call(calAbierto);
+    calPop.innerHTML = mesHTML(calMes, { f: v }, { prev: true, next: true }) + '<div class="cal-pie">' + (calAbierto.required ? '<span></span>' : '<button type="button" data-cal="borrar">Borrar</button>') + '<button type="button" data-cal="hoy">Hoy</button></div>';
+  }
+  function abrirCal(inp) {
+    calAbierto = inp; var v = VAL.get.call(inp) || HOY, d = new Date(v + 'T00:00:00'); calMes = new Date(d.getFullYear(), d.getMonth(), 1);
+    (inp.closest('dialog') || document.body).appendChild(calPop);
+    calPop.hidden = false; pintarCal(); ubicarPop(calPop, inp._calBtn); inp._calBtn.setAttribute('aria-expanded', 'true');
+  }
+  function cerrarCal() { if (calAbierto) calAbierto._calBtn.setAttribute('aria-expanded', 'false'); calPop.hidden = true; calAbierto = null; }
+  function ponerFecha(inp, f) {
+    inp.value = f; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  calPop.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var b = e.target.closest('button'); if (!b || !calAbierto) return;
+    if (b.dataset.nav) { calMes = new Date(calMes.getFullYear(), calMes.getMonth() + (+b.dataset.nav), 1); return pintarCal(); }
+    var inp = calAbierto;
+    if (b.dataset.f) ponerFecha(inp, b.dataset.f); else if (b.dataset.cal === 'hoy') ponerFecha(inp, HOY); else if (b.dataset.cal === 'borrar' && !inp.required) ponerFecha(inp, '');
+    cerrarCal(); inp._calBtn.focus();
+  });
+  $$('input[type="date"]').forEach(function (inp) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'cal-in'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span></span>';
+    if (inp.id) { var lab = document.querySelector('label[for="' + inp.id + '"]'); if (lab) { b.id = inp.id + '-cal'; lab.htmlFor = b.id; } }
+    inp._calBtn = b; inp.type = 'hidden'; inp.parentNode.insertBefore(b, inp);
+    // Si el código cambia la fecha por su cuenta (abrir un pedido, etc.) el botón se actualiza solo
+    Object.defineProperty(inp, 'value', { get: function () { return VAL.get.call(this); }, set: function (v) { VAL.set.call(this, v); etiquetaFecha(this); } });
+    etiquetaFecha(inp);
+    b.addEventListener('click', function (e) { e.stopPropagation(); calAbierto === inp ? cerrarCal() : abrirCal(inp); });
+  });
+  document.addEventListener('click', function (e) {
+    if (calAbierto && !calPop.contains(e.target)) cerrarCal();
+    var rp = $('g-rango-pop'); if (!rp.hidden && !rp.contains(e.target) && !e.target.closest('#g-rango-btn')) cerrarRango();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (calAbierto) { e.preventDefault(); var b = calAbierto._calBtn; cerrarCal(); b.focus(); } cerrarRango(); } });
+  addEventListener('resize', function () { cerrarCal(); cerrarRango(); });
+  document.addEventListener('scroll', function (e) { if (calAbierto && !calPop.contains(e.target)) cerrarCal(); }, true);
+
   // ===== AJUSTES =====
   var borrador = null;
   function renderAjustes() {
@@ -1315,7 +1415,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   }
   function enRangoG(f) { var l = limitesGasto(); return !!f && (!l.d || f >= l.d) && (!l.h || f <= l.h); }
   function marcarGRango() {
-    var manual = !!(gDesde || gHasta);
+    var manual = !!(gDesde || gHasta); pintarRangoG();
     $$('[data-grango]').forEach(function (b) { b.setAttribute('aria-pressed', !manual && b.dataset.grango === gRango); });
     $('g-desde').value = gDesde; $('g-hasta').value = gHasta;
   }
@@ -1326,12 +1426,62 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
       marcarGRango(); renderCostos();
     });
   });
-  ['g-desde', 'g-hasta'].forEach(function (id) {
-    $(id).addEventListener('change', function () {
-      gDesde = $('g-desde').value; gHasta = $('g-hasta').value;
-      if (gDesde && gHasta && gDesde > gHasta) { var t = gDesde; gDesde = gHasta; gHasta = t; }
-      marcarGRango(); renderCostos();
+  // Botón y popover del período (estilo Meta)
+  var MES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function fCorta(f) { var p = f.split('-'); return +p[2] + ' ' + MES_C[+p[1] - 1] + (p[0] !== HOY.slice(0, 4) ? ' ' + p[0] : ''); }
+  function nombreRangoG() {
+    if (gDesde || gHasta) {
+      var h = gHasta || HOY;
+      if (gDesde === HOY && h === HOY) return 'Hoy';
+      if (gDesde === h && h === iso(hoy.getTime() - DIA)) return 'Ayer';
+      var ma = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
+      if (gDesde === iso(ma) && h === iso(new Date(hoy.getFullYear(), hoy.getMonth(), 0))) return 'Mes pasado';
+      return 'Personalizado';
+    }
+    return { '7': 'Últimos 7 días', '30': 'Últimos 30 días', mes: 'Este mes', '0': 'Todo' }[gRango] || 'Período';
+  }
+  function pintarRangoG() {
+    var l = limitesGasto();
+    $('g-rango-t').textContent = nombreRangoG();
+    $('g-rango-f').textContent = l.d ? (l.d === l.h ? fCorta(l.d) : fCorta(l.d) + ' – ' + fCorta(l.h)) : 'desde el principio';
+  }
+  $$('[data-gpre]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.dataset.gpre, d, h;
+      if (k === 'hoy') d = h = HOY; else if (k === 'ayer') d = h = iso(hoy.getTime() - DIA);
+      else { d = iso(new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1)); h = iso(new Date(hoy.getFullYear(), hoy.getMonth(), 0)); }
+      gDesde = d; gHasta = h; cerrarRango(); marcarGRango(); renderCostos();
     });
+  });
+  $$('[data-grango]').forEach(function (b) { b.addEventListener('click', function () { cerrarRango(); }); });
+  var rgSel = null, rgMes = null;
+  function abrirRango() {
+    var l = limitesGasto(); rgSel = { d: l.d, h: l.h };
+    var base = new Date((l.h || HOY) + 'T00:00:00'); rgMes = new Date(base.getFullYear(), base.getMonth() - 1, 1);
+    var pop = $('g-rango-pop'); pop.hidden = false; $('g-rango-btn').setAttribute('aria-expanded', 'true');
+    $$('#g-rango-pop [data-gpre], #g-rango-pop [data-grango]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.gpre ? nombreRangoG() === b.textContent : (!gDesde && !gHasta && b.dataset.grango === gRango)); });
+    pintarRangoCal(); ubicarPop(pop, $('g-rango-btn'));
+  }
+  function cerrarRango() { $('g-rango-pop').hidden = true; $('g-rango-btn').setAttribute('aria-expanded', 'false'); }
+  function pintarRangoCal() {
+    var m2 = new Date(rgMes.getFullYear(), rgMes.getMonth() + 1, 1);
+    // En el celu se ve un solo mes (el más nuevo) con flechas para los dos lados
+    $('g-rango-cal').innerHTML = matchMedia('(max-width:860px)').matches ? mesHTML(m2, rgSel, { prev: true, next: true }) : mesHTML(rgMes, rgSel, { prev: true }) + mesHTML(m2, rgSel, { next: true });
+    $('g-rango-sel').textContent = rgSel.d ? fCorta(rgSel.d) + (rgSel.h && rgSel.h !== rgSel.d ? ' – ' + fCorta(rgSel.h) : rgSel.h ? '' : ' – elegí el último día') : 'Elegí el primer día';
+  }
+  $('g-rango-btn').addEventListener('click', function (e) { e.stopPropagation(); $('g-rango-pop').hidden ? abrirRango() : cerrarRango(); });
+  $('g-rango-pop').addEventListener('click', function (e) { e.stopPropagation(); });
+  $('g-rango-cal').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.nav) { rgMes = new Date(rgMes.getFullYear(), rgMes.getMonth() + (+b.dataset.nav), 1); return pintarRangoCal(); }
+    var f = b.dataset.f; if (!f) return;
+    if (!rgSel.d || rgSel.h) rgSel = { d: f, h: '' }; else if (f < rgSel.d) rgSel = { d: f, h: rgSel.d }; else rgSel.h = f;
+    pintarRangoCal();
+  });
+  $('g-rango-no').addEventListener('click', cerrarRango);
+  $('g-rango-ok').addEventListener('click', function () {
+    if (!rgSel.d) return cerrarRango();
+    gDesde = rgSel.d; gHasta = rgSel.h || rgSel.d; cerrarRango(); marcarGRango(); renderCostos();
   });
   function irAGasto() { limpiarGasto(); window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(function () { $('g-item').focus(); }, 250); }
   function renderCostos() {
@@ -1343,7 +1493,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     var mes = HOY.slice(0, 7), delMes = todos.filter(function (g) { return (g.fecha || '').slice(0, 7) === mes; }).reduce(function (s, g) { return s + (+g.monto || 0); }, 0);
     var fact = D.pedido.filter(function (p) { return enRangoG(p.fecha); }).reduce(function (s, p) { return s + total(p); }, 0);
     var queda = fact - gastado;
-    $('g-kpis').innerHTML = kpi('Gastado', money(gastado), act.length + ' compras ' + (manual ? 'entre esas fechas' : gRango === 'mes' ? 'este mes' : +gRango ? 'en ' + gRango + ' días' : 'en total'), 'hero') +
+    $('g-kpis').innerHTML = kpi('Gastado', money(gastado), act.length + (act.length === 1 ? ' compra ' : ' compras ') + (manual ? 'entre esas fechas' : gRango === 'mes' ? 'este mes' : +gRango ? 'en ' + gRango + ' días' : 'en total'), 'hero') +
       kpi('Este mes', money(delMes), new Date().toLocaleDateString('es-AR', { month: 'long' })) +
       kpi('Facturado', money(fact), 'pedidos del mismo período') +
       kpi('Queda', money(queda), fact ? Math.round(queda / fact * 100) + '% de lo facturado' : 'facturado − gastado', queda < 0 ? 'alerta' : '');
@@ -1366,7 +1516,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
         '<span><b>' + esc(g.item) + '</b><span class="sub">' + categoria(g.item) + (g.cantidad > 1 ? ' · ' + money(unitario(g)) + ' c/u' : '') + '</span></span>' +
         '<span class="g-cant num sub">× ' + (+g.cantidad || 1).toLocaleString('es-AR') + '</span><span class="m num">' + money(g.monto) + '</span>' +
         '<button type="button" class="icon-btn" data-gborrar="' + esc(g.id) + '" aria-label="Borrar">✕</button></div>';
-    }).join('') + '<p class="vacio" style="padding-bottom:0">' + act.length + ' compras · ' + money(gastado) + '</p>' : '<p class="vacio">No hay compras en este período. Cargá la primera arriba.</p>';
+    }).join('') + '<p class="vacio" style="padding-bottom:0">' + act.length + (act.length === 1 ? ' compra · ' : ' compras · ') + money(gastado) + '</p>' : '<p class="vacio">No hay compras en este período. Cargá la primera arriba.</p>';
     // Autocompletar: lo que ya se compró antes, con su último precio
     var ultimos = {}, veces = {};
     D.gasto.slice().sort(ordenGasto).forEach(function (g) { var k = sinTilde(g.item); veces[k] = (veces[k] || 0) + 1; if (!ultimos[k]) ultimos[k] = g; });
