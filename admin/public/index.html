@@ -1571,7 +1571,16 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   var CJ_NOM = { mediana: 'medianas', grande: 'grandes' };
   function cajasCfg() {
     var c = D.config && D.config.cajas;
-    return c ? JSON.parse(JSON.stringify(c)) : { id: 'cajas', desde: '2026-12-04', base: { mediana: 50, grande: 50 }, movs: [], avisados: [] };
+    return c ? JSON.parse(JSON.stringify(c)) : { id: 'cajas', v: 2, desde: CJ_DESDE, base: { mediana: 50, grande: 50 }, movs: [], avisados: [] };
+  }
+  // Las 50/50 se compraron antes del primer pedido (24/11): se cuentan TODOS los pedidos, no solo desde el 4/12.
+  // Arreglo de una vez: la config vieja (sin v) arrancaba el 4/12 y dejaba afuera los pedidos anteriores.
+  var CJ_DESDE = '2026-11-01';
+  function migrarCajas() {
+    var c = D.config && D.config.cajas;
+    if (!c || c.v >= 2) return;
+    c = cajasCfg(); c.v = 2; if (c.desde === '2026-12-04') c.desde = CJ_DESDE;
+    D.config.cajas = c; guardarCache(); guardar('config', c);
   }
   function tipoCaja(pid) { var n = normN(prod(pid).nombre); return /median/.test(n) ? 'mediana' : (/grande/.test(n) ? 'grande' : ''); }
   function cajasEstado(c) {
@@ -1610,6 +1619,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   // Si quedan 10 o menos, un solo aviso para Belu en la campanita (vuelve a avisar recién después de una compra nueva)
   function revisarCajas() {
     if (!D.pedido) return;
+    migrarCajas();
     var c = cajasCfg(), e = cajasEstado(c), cambio = false;
     c.avisados = c.avisados || [];
     ['mediana', 'grande'].forEach(function (t) {
