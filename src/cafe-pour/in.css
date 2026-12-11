@@ -1,0 +1,2 @@
+@tailwind utilities;
+#cafe-pour .cpm-name{font-family:"Young Serif",Georgia,serif;font-weight:400}#cafe-pour button{border:0;background:none;font:inherit;cursor:pointer;color:inherit}#cafe-pour .cpm-pill{animation:cpmIn .35s cubic-bezier(.2,.9,.3,1.2)}@keyframes cpmIn{from{opacity:0;transform:scale(.94)}}@media (prefers-reduced-motion:reduce){#cafe-pour .cpm-pill{animation:none}}
