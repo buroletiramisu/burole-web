@@ -718,15 +718,17 @@ button.wa{font-family:inherit;cursor:pointer}
     <div style="width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 13px; letter-spacing: .06em; border-top: 1px solid rgba(242,220,166,.25); padding-top: 26px; opacity: .85">
       <span>© 2026 Burolé · Tiramisú hecho a mano</span>
             <span>Mantener refrigerado · Contiene lácteos, huevo y gluten</span>
-      <span class="flegal"><a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos y condiciones</a></span>
+      <!-- Stand by: legales en standby/ (fuera del deploy). Para volver: mover a la raíz y descomentar.
+      <span class="flegal"><a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos y condiciones</a></span> -->
     </div>
   </div>
 </footer>
 
 <a id="cartbar" class="cartbar" href="#pedido" hidden><span id="bar-label"></span><span>Ver pedido →</span></a>
 <div id="cd-bg" class="cd-bg" hidden></div>
+<button type="button" id="cd-pill" class="cd-pill" aria-label="Abrir tu pedido" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="cd-pi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="cd-pn"></b></span><span id="cd-pt" class="cd-pt"></span></button>
 <aside id="cd" class="cd" role="dialog" aria-modal="true" aria-labelledby="cd-t" aria-hidden="true" tabindex="-1">
-  <div class="cd-hd"><h2 id="cd-t" class="ys">Tu pedido</h2><button type="button" class="cd-x" id="cd-x" aria-label="Cerrar el pedido">×</button></div>
+  <div class="cd-hd"><h2 id="cd-t" class="ys">Tu pedido</h2><div class="cd-acts"><button type="button" class="cd-x cd-min" id="cd-min" aria-label="Achicar el pedido" title="Achicar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="cd-x" id="cd-x" aria-label="Cerrar el pedido" title="Cerrar">×</button></div></div>
   <p id="cd-empty" class="cd-empty">Todavía no sumaste nada. Elegí tu Burolé y tocá "Lo quiero".</p>
   <div id="cd-lines" class="cd-lines"></div>
   <div id="cd-foot" class="cd-foot" hidden>
@@ -751,6 +753,8 @@ button.wa{font-family:inherit;cursor:pointer}
 .cd.on{transform:none;visibility:visible}
 .cd-hd{display:flex;justify-content:space-between;align-items:center}
 .cd-hd h2{margin:0;font-size:28px;color:#6a151c}
+.cd-acts{display:flex;gap:8px}.cd-min{display:inline-flex;align-items:center;justify-content:center}
+.cd-x:focus-visible,.cd-pill:focus-visible{outline:2px solid #6a151c;outline-offset:2px}
 .cd-x{width:40px;height:40px;border-radius:50%;border:1.5px solid #e6d3ae;background:none;font-size:24px;line-height:1;color:#6a151c;cursor:pointer}
 .cd-empty{margin:0;color:#6b4a40;font-size:15px;line-height:1.6}
 .cd-lines{display:flex;flex-direction:column;gap:10px}
@@ -768,7 +772,16 @@ button.wa{font-family:inherit;cursor:pointer}
 .cd-err{margin:0;color:#9b1c1c;font-size:13.5px}
 .cd-wa{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:999px;border:0;background:#6a151c;color:#f2dca6;font:700 16px "DM Sans",system-ui,sans-serif;cursor:pointer}
 .cd-more{text-align:center;color:#6a151c;font-weight:600;font-size:14px}
-@media (prefers-reduced-motion:reduce){.cd,.cd-bg{transition:none}.cartbtn.pop{animation:none}}
+/* Carrito achicado: pestaña en el borde derecho (solo escritorio; en celu queda la barra "Ver pedido") */
+.cd-pill{position:fixed;right:0;top:50%;z-index:56;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 14px 12px;border:1.5px solid #6a151c;border-right:0;border-radius:18px 0 0 18px;background:#fbf3e2;color:#6a151c;cursor:pointer;box-shadow:-12px 10px 30px -14px rgba(43,26,20,.55);transform:translateY(-50%);transition:transform .35s cubic-bezier(.22,.8,.24,1),background-color .25s;font-family:"DM Sans",system-ui,sans-serif}
+.cd-pill:hover{background:#f2dca6;transform:translate(-4px,-50%)}
+.cd-pill[hidden]{display:flex;transform:translate(110%,-50%);pointer-events:none;visibility:hidden}
+.cd-pi{position:relative;display:inline-flex}
+.cd-pi b{position:absolute;top:-8px;right:-10px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#6a151c;color:#f2dca6;font:700 11px/18px "DM Sans",system-ui,sans-serif;text-align:center}
+.cd-pt{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;font-size:13.5px;letter-spacing:.02em;white-space:nowrap}
+.cd-pill.pop{animation:ppop .5s cubic-bezier(.2,.9,.3,1.4)}@keyframes ppop{40%{transform:translate(-8px,-50%) scale(1.06)}}
+@media (max-width:760px){.cd-pill{display:none!important}}
+@media (prefers-reduced-motion:reduce){.cd,.cd-bg,.cd-pill{transition:none}.cartbtn.pop,.cd-pill.pop{animation:none}}
 </style>
 
 <div id="floats" class="floats">
@@ -1058,13 +1071,25 @@ button.wa{font-family:inherit;cursor:pointer}
   // ===== Carrito lateral (panel de 300 px que entra desde la derecha) =====
   var cd = $('cd'), cdBg = $('cd-bg'), lastFocus = null;
   function cdOpen() { lastFocus = document.activeElement; cdBg.hidden = false; requestAnimationFrame(function () { cdBg.classList.add('on'); cd.classList.add('on'); }); cd.setAttribute('aria-hidden', 'false'); document.documentElement.style.overflow = 'hidden'; setTimeout(function () { try { cd.focus(); } catch (e) {} }, 60); track({ event: 'ver_carrito' }); }
-  function cdClose() { cd.classList.remove('on'); cdBg.classList.remove('on'); cd.setAttribute('aria-hidden', 'true'); document.documentElement.style.overflow = ''; setTimeout(function () { cdBg.hidden = true; }, 300); try { lastFocus && lastFocus.focus(); } catch (e) {} }
-  $('cartbtn').addEventListener('click', cdOpen);
-  $('cd-x').addEventListener('click', cdClose);
-  cdBg.addEventListener('click', cdClose);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cd.classList.contains('on')) cdClose(); });
-  $('cd-more').addEventListener('click', cdClose);
-  $('cartbar').addEventListener('click', function (e) { e.preventDefault(); cdOpen(); });
+  function cdClose(keepFocus) { cd.classList.remove('on'); cdBg.classList.remove('on'); cd.setAttribute('aria-hidden', 'true'); document.documentElement.style.overflow = ''; setTimeout(function () { cdBg.hidden = true; }, 300); if (!keepFocus) { try { lastFocus && lastFocus.focus(); } catch (e) {} } }
+  // Achicar: el panel se guarda en una pestaña (escritorio) o en la barra "Ver pedido" (celu) y se recuerda la preferencia
+  var MINK = 'burole_cart_min', pill = $('cd-pill');
+  function getMin() { try { return localStorage.getItem(MINK) === '1'; } catch (e) { return false; } }
+  function setMin(v) { try { v ? localStorage.setItem(MINK, '1') : localStorage.removeItem(MINK); } catch (e) {} syncPill(); }
+  function syncPill() { var n = +($('cart-n').textContent || 0); pill.hidden = !(getMin() && n > 0 && !cd.classList.contains('on')); }
+  function popEl(x) { x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); }
+  function cdMin() { setMin(true); cdClose(true); syncPill(); track({ event: 'achicar_carrito' }); setTimeout(function () { var t = !pill.hidden && getComputedStyle(pill).display !== 'none' ? pill : (!$('cartbar').hidden && getComputedStyle($('cartbar')).display !== 'none' ? $('cartbar') : $('cartbtn')); try { t.focus(); } catch (e) {} }, 320); }
+  function cdExpand() { setMin(false); cdOpen(); }
+  $('cd-min').addEventListener('click', cdMin);
+  pill.addEventListener('click', cdExpand);
+  // en celu: deslizar el panel hacia la derecha lo achica
+  (function () { var x0 = null, y0 = 0; cd.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true }); cd.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0, dy = Math.abs(e.changedTouches[0].clientY - y0); x0 = null; if (dx > 70 && dy < 50) cdMin(); }, { passive: true }); })();
+  $('cartbtn').addEventListener('click', cdExpand);
+  $('cd-x').addEventListener('click', function () { setMin(false); cdClose(); });
+  cdBg.addEventListener('click', function () { cdClose(); syncPill(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cd.classList.contains('on')) { cdClose(); syncPill(); } });
+  $('cd-more').addEventListener('click', function () { cdClose(true); syncPill(); });
+  $('cartbar').addEventListener('click', function (e) { e.preventDefault(); cdExpand(); });
   Array.prototype.forEach.call(document.querySelectorAll('#cd-modes button'), function (b) {
     b.addEventListener('click', function () { state.mode = b.getAttribute('data-m'); setErr(''); render(); });
   });
@@ -1080,6 +1105,9 @@ button.wa{font-family:inherit;cursor:pointer}
   });
   function renderDrawer(c) {
     $('cart-n').textContent = c.count > 0 ? c.count : '';
+    $('cd-pn').textContent = c.count; $('cd-pt').textContent = totalText(c);
+    pill.setAttribute('aria-label', 'Abrir tu pedido: ' + c.count + (c.count === 1 ? ' producto, ' : ' productos, ') + totalText(c));
+    syncPill();
     $('cd-empty').hidden = c.count > 0; $('cd-foot').hidden = c.count === 0;
     var box = $('cd-lines'); box.innerHTML = '';
     Object.keys(state.qty).forEach(function (key) {
@@ -1102,7 +1130,7 @@ button.wa{font-family:inherit;cursor:pointer}
     $('cd-dir').hidden = state.mode !== 'envio';
   }
   // API para otras secciones (ej. "Elegí tu Burolé"): suma 1 y abre el carrito
-  window.BUROLE = { add: function (fm, fl, where) { state.flavor = fl; change(fm + '|' + fl, 1, where); cdOpen(); var cb = $('cartbtn'); cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop'); } };
+  window.BUROLE = { add: function (fm, fl, where) { state.flavor = fl; change(fm + '|' + fl, 1, where); if (getMin()) { syncPill(); popEl(pill); } else cdOpen(); popEl($('cartbtn')); } };
 
   // Barra del carrito: se oculta cuando el panel de pedido está a la vista
   try {
