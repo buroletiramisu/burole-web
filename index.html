@@ -267,6 +267,9 @@ button.wa{font-family:inherit;cursor:pointer}
 .xm-main{display:block;aspect-ratio:3/4;border-radius:220px 220px 26px 26px;overflow:hidden;border:1.5px solid rgba(242,220,166,.45);box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
 .xm-main img,.xm-side img{display:block;width:100%;height:100%;object-fit:cover}
 .xm-side{position:absolute;left:-74px;bottom:-34px;width:158px;aspect-ratio:3/4;border-radius:18px;overflow:hidden;border:5px solid #fbf3e2;box-shadow:0 24px 50px -18px rgba(0,0,0,.55);transform:rotate(-5deg)}
+.xm-tag{position:absolute;z-index:2;padding:5px 12px;border-radius:999px;background:rgba(43,26,20,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(242,220,166,.35);color:var(--crema);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;line-height:1}
+.xm-tag-c{right:18px;bottom:18px}
+.xm-tag-p{left:-60px;bottom:-62px;transform:rotate(-5deg)}
 .xm-glow{position:absolute;inset:0;pointer-events:none}
 .xm-glow i{position:absolute;width:10px;height:10px;border-radius:50%;background:#f6c76b;filter:blur(1px);opacity:.0;box-shadow:0 0 18px 6px rgba(246,199,107,.35);animation:xmTw 6s ease-in-out infinite}
 .xm-glow i:nth-child(1){left:8%;top:18%}.xm-glow i:nth-child(2){left:46%;top:10%;animation-delay:1.2s}.xm-glow i:nth-child(3){left:92%;top:22%;animation-delay:2.4s}
@@ -284,6 +287,9 @@ button.wa{font-family:inherit;cursor:pointer}
 .xm-main{aspect-ratio:1/1;border-radius:150px 150px 20px 20px}
 .xm-main img{object-position:50% 62%}
 .xm-side{left:-30px;bottom:-18px;width:86px;border-width:4px}
+.xm-tag{font-size:9.5px;padding:4px 9px}
+.xm-tag-c{right:12px;bottom:12px}
+.xm-tag-p{left:-24px;bottom:-8px}
 .xm-copy{align-items:center;text-align:center;gap:14px}
 .xm-eb{font-size:11px;letter-spacing:.14em}
 .xm-t{font-size:clamp(36px,10.5vw,50px)}
@@ -438,10 +444,12 @@ button.wa{font-family:inherit;cursor:pointer}
         <source type="image/webp" srcset="/assets/img/navidad/mesa-640.webp 640w, /assets/img/navidad/mesa-1080.webp 1080w" sizes="(max-width:760px) 92vw, 520px">
         <img src="/assets/img/navidad/mesa-1080.jpg" alt="Tiramisú Burolé Clásico en una mesa navideña con velas" width="1080" height="1440" fetchpriority="high" decoding="async">
       </picture>
+      <span class="xm-tag xm-tag-c" aria-hidden="true">Clásico</span>
       <picture class="xm-side">
         <source type="image/avif" srcset="/assets/img/navidad/pistacho-480.avif">
         <img src="/assets/img/navidad/pistacho-480.webp" alt="Tiramisú Burolé de Pistacho con café" width="480" height="640" loading="lazy" decoding="async">
       </picture>
+      <span class="xm-tag xm-tag-p" aria-hidden="true">Pistacho</span>
     </div>
   </div>
 </section>
