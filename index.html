@@ -127,8 +127,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="/assets/img/hero-poster.webp" type="image/webp" media="(min-width: 761px)" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/img/hero-poster-mobile.webp" type="image/webp" media="(max-width: 760px)" fetchpriority="high">
+<link rel="preload" as="image" imagesrcset="/assets/img/navidad/mesa-640.avif 640w, /assets/img/navidad/mesa-1080.avif 1080w" imagesizes="(max-width:760px) 92vw, 520px" type="image/avif" fetchpriority="high">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Caprasimo&amp;family=Young+Serif&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&amp;family=Young+Serif&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&amp;family=Young+Serif&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap"></noscript>
@@ -252,6 +251,47 @@ button.wa{font-family:inherit;cursor:pointer}
 @keyframes hxR{from{transform:none;opacity:1}to{transform:translateX(62vw);opacity:0}}
 @keyframes hxIn{from{opacity:0;transform:translateY(30px);visibility:hidden}to{opacity:1;transform:none;visibility:visible}}
 @media (prefers-reduced-motion: reduce){.hx-title{display:none}.hx *{animation:none!important}.mq,.spin,.wa .liq,.float .orb::before,.float .orb::after{animation:none}}
+/* ===== Banner Navidad (reemplaza al hero de video mientras dura la temporada) ===== */
+.xm{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 80% 30%,#7d1d25 0%,#6a151c 45%,#4f0f15 100%);color:var(--crema);padding:72px 40px 88px}
+.xm-in{position:relative;z-index:1;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:64px;min-height:640px}
+.xm-copy{display:flex;flex-direction:column;align-items:flex-start;gap:26px}
+.xm-eb{color:rgba(242,220,166,.75)}
+.xm-t{margin:0;font-size:clamp(44px,6.2vw,92px);line-height:1;color:var(--crema)}
+.xm-t span{display:block;color:#f6c76b}
+.xm-sub{margin:0;max-width:30em;font-size:18px;line-height:1.55;color:rgba(242,220,166,.88)}
+.xm-btns{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:6px}
+.xm-wa{display:inline-flex;align-items:center;gap:10px;min-height:58px;color:var(--crema);font-weight:600;font-size:15px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border-bottom:1.5px solid rgba(242,220,166,.5);transition:border-color .3s}
+.xm-wa:hover{border-color:var(--crema)}
+.xm-logo{width:150px;height:auto;margin-top:18px;opacity:.85}
+.xm-pics{position:relative;justify-self:center;width:min(440px,100%)}
+.xm-main{display:block;aspect-ratio:3/4;border-radius:220px 220px 26px 26px;overflow:hidden;border:1.5px solid rgba(242,220,166,.45);box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
+.xm-main img,.xm-side img{display:block;width:100%;height:100%;object-fit:cover}
+.xm-side{position:absolute;left:-74px;bottom:-34px;width:158px;aspect-ratio:3/4;border-radius:18px;overflow:hidden;border:5px solid #fbf3e2;box-shadow:0 24px 50px -18px rgba(0,0,0,.55);transform:rotate(-5deg)}
+.xm-glow{position:absolute;inset:0;pointer-events:none}
+.xm-glow i{position:absolute;width:10px;height:10px;border-radius:50%;background:#f6c76b;filter:blur(1px);opacity:.0;box-shadow:0 0 18px 6px rgba(246,199,107,.35);animation:xmTw 6s ease-in-out infinite}
+.xm-glow i:nth-child(1){left:8%;top:18%}.xm-glow i:nth-child(2){left:46%;top:10%;animation-delay:1.2s}.xm-glow i:nth-child(3){left:92%;top:22%;animation-delay:2.4s}
+.xm-glow i:nth-child(4){left:52%;top:84%;animation-delay:3.1s}.xm-glow i:nth-child(5){left:4%;top:78%;animation-delay:4s}.xm-glow i:nth-child(6){left:88%;top:88%;animation-delay:5s}
+@keyframes xmTw{0%,100%{opacity:0}50%{opacity:.7}}
+.xm-copy>*,.xm-pics{animation:xmIn .9s cubic-bezier(.2,.7,.2,1) both}
+.xm-copy>:nth-child(2){animation-delay:.08s}.xm-copy>:nth-child(3){animation-delay:.16s}.xm-copy>:nth-child(4){animation-delay:.24s}.xm-copy>:nth-child(5){animation-delay:.32s}
+.xm-pics{animation-delay:.15s}
+@keyframes xmIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.xm *{animation:none!important}}
+@media (max-width:760px){
+.xm{padding:22px 20px 52px}
+.xm-in{grid-template-columns:1fr;gap:26px;min-height:0}
+.xm-pics{order:-1;width:min(290px,76vw)}
+.xm-main{aspect-ratio:1/1;border-radius:150px 150px 20px 20px}
+.xm-main img{object-position:50% 62%}
+.xm-side{left:-30px;bottom:-18px;width:86px;border-width:4px}
+.xm-copy{align-items:center;text-align:center;gap:14px}
+.xm-eb{font-size:11px;letter-spacing:.14em}
+.xm-t{font-size:clamp(36px,10.5vw,50px)}
+.xm-sub{font-size:16px}
+.xm-btns{flex-direction:column;gap:4px;width:100%}
+.xm-btns .wa{width:100%;justify-content:center}
+.xm-logo{display:none}
+}
 
 /* ===== Secciones (padding fluido) ===== */
 .sec{padding:150px 40px}
@@ -371,33 +411,37 @@ button.wa{font-family:inherit;cursor:pointer}
 </div>
 
 <main>
-<!-- ================= 01 · HERO con video de fondo ================= -->
-<section id="inicio" class="hx" style="--tint: .8" aria-label="Burolé, tiramisú artesanal">
-  <div class="hx-stick">
-    <div class="hx-bgword cap" aria-hidden="true">BUROLÉ</div>
-    <div class="hx-media">
-      <video class="hx-vd" src="/assets/video/hero.mp4" data-poster="/assets/img/hero-poster.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
-      <video class="hx-vm" src="/assets/video/hero-mobile.mp4" data-poster="/assets/img/hero-poster-mobile.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
-      <div class="hx-shade"></div>
+<!-- ================= 01 · BANNER NAVIDAD (el hero original está guardado en standby/hero-original.html) ================= -->
+<section id="inicio" class="xm" aria-labelledby="xm-t">
+  <div class="xm-glow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="xm-in">
+    <div class="xm-copy">
+      <h1 class="eb xm-eb">Tiramisú artesanal en Zona Norte · Hecho a mano</h1>
+      <p id="xm-t" class="ys xm-t">Esta Navidad, <span>el postre lo llevás&nbsp;vos.</span></p>
+      <p class="xm-sub">Clásico o Pistacho, hecho a mano para la mesa del 24. Encargalo con tiempo y llegá con el postre resuelto.</p>
+      <div class="xm-btns">
+        <a class="wa on-bordo" href="#elegi" data-cta="hero_navidad_armar">
+          <span class="liq" aria-hidden="true"></span>
+          <span class="lbl">Armá tu pedido</span>
+          <span class="arr" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+        </a>
+        <a class="xm-wa" data-wa data-cta="hero_navidad_whatsapp" href="#" target="_blank" rel="noopener">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>
+          <span>Escribinos por WhatsApp</span>
+        </a>
+      </div>
+      <img class="xm-logo" src="/assets/img/burole-lockup-crema.svg" alt="Burolé Tiramisú" width="153" height="87">
     </div>
-    <div class="hx-content">
-      <div class="hx-title">
-        <h1 class="eb hx-eb">Tiramisú artesanal en Zona Norte · Hecho a mano</h1>
-        <p class="ys" style="margin: 0; font-size: clamp(40px, 7.6vw, 118px); line-height: 1; display: flex; flex-direction: column; align-items: center; gap: 4px"><span class="hx-t1">Capas de</span><span class="hx-t2">pura debilidad.</span></p>
-      </div>
-      <div class="hx-cta">
-        <img src="/assets/img/burole-lockup-crema.svg" alt="Burolé Tiramisú" width="153" height="87" style="width: min(400px, 78%); height: auto">
-        <div class="hx-btns">
-          <a class="wa on-bordo" data-wa data-cta="hero_whatsapp" href="#" target="_blank" rel="noopener">
-            <span class="liq" aria-hidden="true"></span>
-            <span class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-            <span class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path><path d="M9 10h.01M12.5 10h.01M16 10h.01"></path></svg></span>
-            <span class="lbl">Pedí por WhatsApp</span>
-            <span class="arr" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
-          </a>
-          <a class="ghost" href="#formatos" style="color: #f2dca6">Ver formatos</a>
-        </div>
-      </div>
+    <div class="xm-pics">
+      <picture class="xm-main">
+        <source type="image/avif" srcset="/assets/img/navidad/mesa-640.avif 640w, /assets/img/navidad/mesa-1080.avif 1080w" sizes="(max-width:760px) 92vw, 520px">
+        <source type="image/webp" srcset="/assets/img/navidad/mesa-640.webp 640w, /assets/img/navidad/mesa-1080.webp 1080w" sizes="(max-width:760px) 92vw, 520px">
+        <img src="/assets/img/navidad/mesa-1080.jpg" alt="Tiramisú Burolé Clásico en una mesa navideña con velas" width="1080" height="1440" fetchpriority="high" decoding="async">
+      </picture>
+      <picture class="xm-side">
+        <source type="image/avif" srcset="/assets/img/navidad/pistacho-480.avif">
+        <img src="/assets/img/navidad/pistacho-480.webp" alt="Tiramisú Burolé de Pistacho con café" width="480" height="640" loading="lazy" decoding="async">
+      </picture>
     </div>
   </div>
 </section>
@@ -1172,6 +1216,7 @@ button.wa{font-family:inherit;cursor:pointer}
   try {
     var vd = document.querySelector('.hx-vd');
     var vm = document.querySelector('.hx-vm');
+    if (!vd || !vm) throw 0; // hero de video en stand by (banner de Navidad)
     var mq = window.matchMedia('(max-width: 760px)');
     // El video es de fondo, lento y sin sonido: se reproduce siempre (también con "reducir movimiento" en iOS/Android).
     // Si el celu bloquea el autoplay (ahorro de batería/datos), se reintenta con el primer toque o scroll.
