@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://burole.com.ar/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://burole.com.ar/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <image:image><image:loc>https://burole.com.ar/assets/img/receta.jpg</image:loc></image:image>
+    <image:image><image:loc>https://burole.com.ar/assets/img/navidad/mesa-1080.jpg</image:loc></image:image>
+    <image:image><image:loc>https://burole.com.ar/assets/img/productos/clasico.webp</image:loc></image:image>
+    <image:image><image:loc>https://burole.com.ar/assets/img/productos/pistacho.webp</image:loc></image:image>
+  </url>
 </urlset>
