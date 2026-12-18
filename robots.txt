@@ -1,6 +1,7 @@
 # Burolé: todos los buscadores y asistentes de IA son bienvenidos.
 User-agent: *
 Allow: /
+Disallow: /standby/
 
 # Buscadores y asistentes de IA (permitidos explícitamente)
 User-agent: GPTBot
@@ -14,6 +15,18 @@ User-agent: Perplexity-User
 User-agent: Google-Extended
 User-agent: Applebot-Extended
 User-agent: Bingbot
+User-agent: Googlebot
+User-agent: GoogleOther
+User-agent: Gemini-Deep-Research
+User-agent: Meta-ExternalAgent
+User-agent: Meta-ExternalFetcher
+User-agent: Amazonbot
+User-agent: DuckAssistBot
+User-agent: MistralAI-User
+User-agent: CCBot
+User-agent: cohere-ai
+User-agent: YouBot
 Allow: /
+Disallow: /standby/
 
 Sitemap: https://burole.com.ar/sitemap.xml
