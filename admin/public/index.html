@@ -686,8 +686,17 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   try { var r0 = localStorage.getItem('burole-rango'); if (r0 !== null) rango = +r0; } catch (e) {}
 
   // ===== API =====
+  // Con límite de tiempo: si el celu suspende la app a mitad de una consulta, no queda colgada para siempre
+  // (al guardar se espera más, porque el Worker le da hasta 25 s al Sheet)
   function api(method, path, body) {
-    return fetch(path, { method: method, headers: { 'content-type': 'application/json', 'x-burole': '1' }, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' })
+    var corte = new AbortController(), reloj = setTimeout(function () { corte.abort(); }, method === 'GET' ? 15000 : 40000);
+    var listo = function () { clearTimeout(reloj); };
+    var res = pedir(method, path, body, corte.signal);
+    res.then(listo, listo);
+    return res;
+  }
+  function pedir(method, path, body, signal) {
+    return fetch(path, { method: method, signal: signal, headers: { 'content-type': 'application/json', 'x-burole': '1' }, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' })
       .then(function (r) {
         if (r.status === 401) { borrarCache(); location.href = '/login'; throw new Error('sesion'); }
         if (r.status === 502) throw new Error('sheet');
@@ -769,6 +778,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   }
 
   function irA(v) {
+    if (v !== 'costos' && gEdit) limpiarGasto(); // corrección a medio hacer: se descarta al salir de Costos
     vista = v;
     $$('[data-go]').forEach(function (b) { if (b.dataset.go === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     $$('[data-sec]').forEach(function (s) { s.hidden = s.dataset.sec !== v; });
@@ -1348,9 +1358,9 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   document.addEventListener('scroll', function (e) { if (calAbierto && !calPop.contains(e.target)) cerrarCal(); }, true);
 
   // ===== AJUSTES =====
-  var borrador = null;
+  var borrador = null, ajTocado = false; // ajTocado = hay cambios sin guardar en Ajustes
   function renderAjustes() {
-    if (!borrador) borrador = JSON.parse(JSON.stringify(cfg));
+    if (!borrador || !ajTocado) borrador = JSON.parse(JSON.stringify(cfg));
     $('aj-prods').innerHTML = borrador.productos.map(function (x, i) {
       if (x.activo === false) return '';
       return '<div class="aj-row"><input type="color" value="' + esc(x.color) + '" data-aj="productos.' + i + '.color" aria-label="Color"><input class="inp" value="' + esc(x.nombre) + '" data-aj="productos.' + i + '.nombre" aria-label="Nombre"><input class="inp num" type="number" inputmode="numeric" step="500" value="' + (x.precio || 0) + '" data-aj="productos.' + i + '.precio" aria-label="Precio"><button class="icon-btn" data-quitar="productos.' + i + '" aria-label="Quitar">✕</button></div>';
@@ -1360,18 +1370,21 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   }
   document.querySelector('[data-sec="ajustes"]').addEventListener('input', function (e) {
     var k = e.target.dataset.aj; if (!k) return; var p = k.split('.');
+    ajTocado = true;
     borrador[p[0]][+p[1]][p[2]] = p[2] === 'precio' ? (parseFloat(e.target.value) || 0) : e.target.value;
   });
   document.querySelector('[data-sec="ajustes"]').addEventListener('click', function (e) {
     var b;
     if ((b = e.target.closest('[data-quitar]'))) {
       var p = b.dataset.quitar.split('.');
+      ajTocado = true;
       if (p[0] === 'productos') borrador.productos[+p[1]].activo = false; // se oculta: los pedidos viejos lo siguen mostrando
       else borrador[p[0]].splice(+p[1], 1);
       return renderAjustes();
     }
     if ((b = e.target.closest('[data-add]'))) {
       var t = b.dataset.add;
+      ajTocado = true;
       if (t === 'prod') borrador.productos.push({ id: uid(), nombre: 'Nuevo producto', precio: 0, color: '#c4ad92', activo: true });
       if (t === 'canal') borrador.canales.push({ id: uid(), nombre: 'Nuevo canal' });
       if (t === 'campo') borrador.campos.push({ id: uid(), nombre: 'Nuevo campo' });
@@ -1380,7 +1393,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     }
   });
   $('aj-guardar').addEventListener('click', function () {
-    cfg = borrador; borrador = null;
+    cfg = borrador; borrador = null; ajTocado = false;
     guardar('config', { id: 'general', productos: cfg.productos, canales: cfg.canales, campos: cfg.campos }, 'Ajustes guardados ✓');
     renderAjustes();
   });
@@ -1758,16 +1771,21 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
   // avisan aunque estés en otra pestaña). Si se corta internet, espera cada vez más (hasta 1 min) y retoma solo.
   var VIVO_MS = 6000, FONDO_MS = 30000, timerVivo = null, fallos = 0, chequeando = false;
   function aplicarCfg(d) { if (d.config.general) cfg = { productos: d.config.general.productos || cfg.productos, canales: d.config.general.canales || cfg.canales, campos: d.config.general.campos || [] }; }
-  function editando() { return $('dlg').open || $('dlg-cl').open || borrador || gEdit || guardandoPed > 0; }
+  // Solo frena la actualización si hay algo a medio escribir A LA VISTA (antes, con entrar una vez a Ajustes, el panel no se actualizaba más)
+  function editando() { return $('dlg').open || $('dlg-cl').open || (vista === 'ajustes' && ajTocado) || (vista === 'costos' && gEdit) || guardandoPed > 0; }
+  // Panel abierto desde ayer: se recarga para que "hoy", "mañana" y los períodos sean los de hoy
+  function cambioElDia() { return iso(new Date()) !== HOY && !ajTocado && !gEdit && !$('g-item').value; }
   function programar(ms) { clearTimeout(timerVivo); timerVivo = setTimeout(chequear, ms); }
   function siguiente() { return fallos ? Math.min(60000, VIVO_MS * Math.pow(2, fallos)) : (document.hidden ? FONDO_MS : VIVO_MS); }
   function chequear() {
     if (chequeando) return;
     if (editando()) return programar(VIVO_MS);
+    if (navigator.onLine !== false && cambioElDia()) return location.reload();
     chequeando = true;
     api('GET', '/api/version').then(function (r) {
       fallos = 0;
-      if (version === null || r.v === version) { version = r.v; return; }
+      // version null = al abrir no se pudieron traer los datos y se ve la copia guardada: hay que traerlos igual
+      if (r.v === version) return;
       var nueva = r.v;
       return api('GET', '/api/datos').then(function (d) {
         if (editando()) return; // se reintenta en la próxima vuelta (version sigue vieja)
@@ -1788,6 +1806,7 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     programar(VIVO_MS);
     // Al volver a la pestaña o recuperar internet se mira enseguida, sin esperar la vuelta
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { fallos = 0; programar(300); } });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { fallos = 0; programar(300); } });
     window.addEventListener('online', function () { fallos = 0; programar(300); });
   }
 
