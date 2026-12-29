@@ -891,9 +891,10 @@ dialog::backdrop{background:rgba(10,5,4,.72)}
     }).filter(function (f) { return f.v || f.activo; }), function (v) { return v + ' u.'; });
     barras($('canales'), cfg.canales.map(function (c) { return { nombre: c.nombre, v: act.filter(function (p) { return p.canal === c.id; }).length }; }).sort(function (a, b) { return b.v - a.v; }), function (v) { return v; });
 
-    // El gráfico arranca el día del primer pedido (no antes) y llega hasta la última entrega agendada
-    var primero = D.pedido.reduce(function (m, p) { var f = p.pedidoEl && p.pedidoEl < p.fecha ? p.pedidoEl : p.fecha; return f < m ? f : m; }, HOY);
-    var ultimo = D.pedido.reduce(function (m, p) { return p.fecha > m ? p.fecha : m; }, HOY);
+    // El gráfico arranca el día que empezó Burolé y llega hasta la última entrega agendada (como mucho, 60 días para adelante).
+    // Así una fecha mal tipeada en el Sheet (otro año, por ejemplo) no lo estira
+    var primero = LANZAMIENTO, tope = iso(hoy.getTime() + 60 * DIA);
+    var ultimo = D.pedido.reduce(function (m, p) { return p.fecha > m && p.fecha <= tope ? p.fecha : m; }, HOY);
     var desde = rango ? iso(hoy.getTime() - (rango - 1) * DIA) : primero; if (desde < primero) desde = primero;
     var serie = [];
     for (var t0 = new Date(desde + 'T00:00:00').getTime(), tf = new Date(ultimo + 'T00:00:00').getTime(); t0 <= tf + 1000; t0 += DIA) {
