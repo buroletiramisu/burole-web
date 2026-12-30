@@ -23,6 +23,25 @@ function stmtAvisoPedido(db, ped, prods, web) {
   return db.prepare('INSERT INTO items (kind, id, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT(kind, id) DO UPDATE SET data = excluded.data, updated = excluded.updated').bind('aviso', aviso.id.slice(0, 64), JSON.stringify(aviso), aviso.t);
 }
 
+// Aviso de cobro para Belu: pedido Entregado y Sin cobrar (id fijo cb_<id>, uno por pedido; se borra solo cuando se cobra)
+const sqlAviso = 'INSERT INTO items (kind, id, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT(kind, id) DO UPDATE SET data = excluded.data, updated = excluded.updated';
+function totalPedido(ped) {
+  let t = +ped.ajuste || 0;
+  for (const [pid, n] of Object.entries(ped.items || {})) t += n * (+(ped.precios || {})[pid] || 0);
+  return t;
+}
+const pesos = (n) => '$' + Math.round(n).toLocaleString('es-AR');
+function stmtAvisoCobro(db, ped) {
+  const t = totalPedido(ped);
+  const aviso = {
+    id: 'cb_' + ped.id, pid: ped.id, tipo: 'cobro', t: Date.now(),
+    titulo: 'Belu: cobrar a ' + (ped.cliente || 'Sin nombre').slice(0, 80),
+    texto: ['Entregado y sin cobrar', t > 0 ? pesos(t) : '', ped.telefono ? 'Tel: ' + ped.telefono : ''].filter(Boolean).join(' · ').slice(0, 300)
+  };
+  return db.prepare(sqlAviso).bind('aviso', aviso.id.slice(0, 64), JSON.stringify(aviso), aviso.t);
+}
+const debeCobrar = (ped) => !!ped.entregado && !ped.pagado;
+
 let esquemaListo = false;
 async function esquema(db) {
   if (esquemaListo) return;
@@ -158,6 +177,9 @@ async function sincronizarSheet(env, req) {
   const { results: previos } = await env.DB.prepare("SELECT id, data FROM items WHERE kind = 'pedido'").all();
   const previo = new Map(previos.map((r) => [r.id, JSON.parse(r.data)]));
   const ahora = Date.now(), vistos = new Set(), stmts = [], avisos = new Set();
+  // La primera vez que corre esto se manda un solo resumen con lo que ya estaba pendiente (no un aviso por pedido viejo)
+  const cobrosOn = !!(await env.DB.prepare("SELECT 1 FROM items WHERE kind = 'config' AND id = 'cobros'").first());
+  const porCobrar = [];
 
   for (const f of filas) {
     const idFila = String((f && f.id) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60);
@@ -202,6 +224,10 @@ async function sincronizarSheet(env, req) {
     };
     const data = JSON.stringify(ped);
     // Solo se escribe si la fila cambió, así el panel no recarga de gusto
+    // Cobros: pasó a Entregado + Sin cobrar = aviso para Belu; si ya se cobró (o se desmarcó) el aviso se va solo
+    if (debeCobrar(ped) && !(previo.has(id) && debeCobrar(ant)) && previo.size > 0 && cobrosOn) stmts.push(stmtAvisoCobro(env.DB, ped));
+    else if (!debeCobrar(ped) && previo.has(id) && debeCobrar(ant)) stmts.push(env.DB.prepare("DELETE FROM items WHERE kind = 'aviso' AND id = ?").bind(('cb_' + id).slice(0, 64)));
+    if (debeCobrar(ped)) porCobrar.push(ped);
     // Fila nueva en el Sheet = aviso en la campanita (si la base estaba vacía no, para no llenar de avisos viejos)
     if (!previo.has(id) && previo.size > 0) stmts.push(stmtAvisoPedido(env.DB, ped, cfg.productos, /\bWeb BU-/i.test(String(f.nota || ''))));
     if (!previo.has(id) || JSON.stringify(ant) !== data)
@@ -209,6 +235,18 @@ async function sincronizarSheet(env, req) {
   }
   // Seguro: si el Sheet llega sin ningún pedido válido y en la base hay varios, no se borra nada (evita vaciar todo por un error de lectura)
   if (vistos.size === 0 && previo.size > 3) return json({ error: 'El Sheet llegó vacío: no borro los pedidos por seguridad' }, 409);
+  if (!cobrosOn) {
+    stmts.push(env.DB.prepare(sqlAviso).bind('config', 'cobros', JSON.stringify({ id: 'cobros', desde: ahora }), ahora));
+    if (porCobrar.length) {
+      const total = porCobrar.reduce((a, x) => a + totalPedido(x), 0);
+      const aviso = {
+        id: 'cb_resumen', tipo: 'cobro', t: ahora,
+        titulo: 'Belu: hay ' + porCobrar.length + (porCobrar.length === 1 ? ' pedido entregado' : ' pedidos entregados') + ' sin cobrar',
+        texto: (porCobrar.map((x) => x.cliente || 'Sin nombre').join(', ') + (total > 0 ? ' · Total ' + pesos(total) : '')).slice(0, 300)
+      };
+      stmts.push(env.DB.prepare(sqlAviso).bind('aviso', aviso.id, JSON.stringify(aviso), ahora));
+    }
+  }
   let borrados = 0;
   // Los pedidos web que no se pudieron anotar en el Sheet (id web_…) no se borran solos: se ven en el panel hasta que alguien los resuelva
   for (const id of previo.keys()) if (!vistos.has(id) && !id.startsWith('web_')) { stmts.push(env.DB.prepare("DELETE FROM items WHERE kind = 'pedido' AND id = ?").bind(id)); borrados++; }
