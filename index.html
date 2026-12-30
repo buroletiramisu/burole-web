@@ -509,7 +509,7 @@ button.wa{font-family:inherit;cursor:pointer}
 .ent-c p{margin:0;font-size:16px;line-height:1.5;color:#6b4a40}
 /* Somos Burolé */
 .som{display:grid;grid-template-columns:1fr 1fr;background:#6a151c;color:#f2dca6}
-.som-t{padding:88px clamp(24px,5vw,88px);display:flex;flex-direction:column;justify-content:center;gap:22px;justify-self:end;width:100%;max-width:720px}
+.som-t{padding:88px clamp(24px,5vw,88px);display:flex;flex-direction:column;justify-content:center;gap:22px;width:100%;max-width:720px;min-height:100%;margin-left:auto}
 .som-t p{margin:0;font-size:18.5px;line-height:1.65;max-width:30em}
 .som-t b{color:#fff6df}
 .som-t .som-q{font:400 30px/1.15 "Young Serif",Georgia,serif;letter-spacing:-.015em}
@@ -578,7 +578,7 @@ button.wa{font-family:inherit;cursor:pointer}
 </section>
 
 <!-- ================= 03 · ENTREGAS ================= -->
-<section id="como-pedir" class="ent" aria-labelledby="ent-t">
+<section id="como-pedir" data-beans="mix" class="ent" aria-labelledby="ent-t">
   <h2 id="ent-t" class="ys" style="max-width: 1240px; margin: 0 auto; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.08; color: #6a151c">Cómo te llega</h2>
   <div class="ent-g">
     <div class="ent-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2" fill="#fbf3e2"/><circle cx="18" cy="18" r="2" fill="#fbf3e2"/></svg><h3>Envíos</h3><p>Martes y viernes. Vicente López, Olivos, Martínez y Núñez. El costo se coordina por WhatsApp.</p></div>
@@ -590,13 +590,13 @@ button.wa{font-family:inherit;cursor:pointer}
 
 <!-- ================= 04 · SOMOS BUROLÉ ================= -->
 <section id="somos" class="som" aria-labelledby="som-h">
-  <div class="som-t">
+  <div class="som-bg" data-beans="dark"><div class="som-t">
     <h2 id="som-h" class="ys" style="margin: 0; font-size: clamp(40px, 4.6vw, 64px); line-height: 1.04">Somos Burolé.</h2>
     <p>Nos apasiona el tiramisú y lo hacemos con la misma expectativa que tenemos a la hora de comerlo.</p>
     <p>Lo vendemos en dos sabores, <b>Clásico</b> y <b>Pistacho</b>, y en dos tamaños, <b>Mediano</b> y <b>Grande</b>. Para compartir… o no.</p>
     <p class="som-q">¿Se te antoja?</p>
     <a class="cta2 c" href="#formatos" data-cta="somos_armar">Armar mi pedido <span aria-hidden="true">→</span></a>
-  </div>
+  </div></div>
   <picture>
       <source type="image/avif" srcset="/assets/img/marca/cajas-640.avif 640w, /assets/img/marca/cajas-1024.avif 1024w" sizes="(max-width:760px) 100vw, 50vw">
       <source type="image/webp" srcset="/assets/img/marca/cajas-640.webp 640w, /assets/img/marca/cajas-1024.webp 1024w" sizes="(max-width:760px) 100vw, 50vw">
@@ -605,14 +605,14 @@ button.wa{font-family:inherit;cursor:pointer}
 </section>
 
 <!-- ================= CORTE CON CAFÉ ================= -->
-<section class="caf" aria-labelledby="caf-h">
+<section data-beans="mix" class="caf" aria-labelledby="caf-h">
   <div class="caf-in">
     <picture>
       <source type="image/avif" srcset="/assets/img/marca/cafe-640.avif 640w, /assets/img/marca/cafe-1086.avif 1086w" sizes="(max-width:760px) 100vw, 740px">
       <source type="image/webp" srcset="/assets/img/marca/cafe-640.webp 640w, /assets/img/marca/cafe-1086.webp 1086w" sizes="(max-width:760px) 100vw, 740px">
       <img src="/assets/img/marca/cafe-1086.jpg" alt="Tiramisú Burolé de Pistacho junto a un café con leche" width="1086" height="1101" loading="lazy" decoding="async">
     </picture>
-    <div class="caf-t"><h2 id="caf-h" class="ys" style="margin: 0; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.06">El café lo ponés vos.</h2><p style="font-size: 18px">Del tiramisú nos encargamos nosotros.</p></div>
+    <div class="caf-t" data-beans="dark"><h2 id="caf-h" class="ys" style="margin: 0; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.06">El café lo ponés vos.</h2><p style="font-size: 18px">Del tiramisú nos encargamos nosotros.</p></div>
   </div>
 </section>
 
@@ -1230,7 +1230,7 @@ button.wa{font-family:inherit;cursor:pointer}
   var SP=spiral();
   document.querySelectorAll('[data-beans]').forEach(function(sec,si){
     sec.classList.add('fx');var box=document.createElement('div');box.className='beans';box.setAttribute('aria-hidden','true');
-    var type=sec.getAttribute('data-beans'),dark=type==='dark',vain=type==='vain',n=mob?6:11;
+    var type=sec.getAttribute('data-beans'),dark=type==='dark',vain=type==='vain',edge=sec.id==='formatos'||sec.classList.contains('caf'),n=(mob?6:11)+(sec.id==='formatos'?(mob?3:7):0);
     if(!vain){
       var sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 400 400');sv.setAttribute('class','swirl');
       var sz=mob?300:520;sv.style.cssText='width:'+sz+'px;height:'+sz+'px;top:'+(si%2?8:30)+'%;'+(si%2?'left:-'+(sz*.28)+'px':'right:-'+(sz*.25)+'px');
@@ -1241,10 +1241,10 @@ button.wa{font-family:inherit;cursor:pointer}
       box.appendChild(sv);swirls.push({sec:sec,paths:[p1,p2],len:0});
     }
     for(var i=0;i<n;i++){
-      var isV=vain?i%2===0:(type===''&&si>=2&&i%4===3),pis=!dark&&!isV&&i%3===1,s=(mob?14:16)+Math.random()*(mob?16:24);
+      var isV=vain?i%2===0:(type==='mix'&&i%4===3),pis=!dark&&!isV&&i%3===1,s=(mob?14:16)+Math.random()*(mob?16:24);
       var html=isV?VAIN(mob?70:110):(pis?PIS:BEAN).replace('W',s).replace('H',s*1.3).replace('C',dark?'rgba(242,220,166,.15)':(pis?'#c9b37a':'#9a5b2a'));
       var wrap=document.createElement('span');wrap.className='bn';wrap.innerHTML=html;
-      wrap.style.left=(Math.random()*94)+'%';wrap.style.top=(Math.random()*90)+'%';
+      wrap.style.left=(!mob&&edge&&i%3?(i%3===1?Math.random()*5:93+Math.random()*4):Math.random()*94)+'%';wrap.style.top=(Math.random()*90)+'%';
       wrap.style.opacity=dark?1:isV?(.16+Math.random()*.08):(.15+Math.random()*.12);
       var inner=wrap.firstChild;inner.style.transform='rotate('+(Math.random()*360).toFixed(0)+'deg)';
       wrap.style.setProperty('--fd',(7+Math.random()*6).toFixed(1)+'s');wrap.style.setProperty('--fy',(6+Math.random()*10).toFixed(0)+'px');wrap.style.animationDelay=(-Math.random()*8).toFixed(1)+'s';
@@ -1255,7 +1255,8 @@ button.wa{font-family:inherit;cursor:pointer}
   swirls.forEach(function(w){w.len=w.paths[0].getTotalLength();w.paths.forEach(function(p){p.style.strokeDasharray=w.len;p.style.strokeDashoffset=w.len})});
   var tick=false;
   function frame(){tick=false;var y=scrollY,vh=innerHeight,h=document.documentElement.scrollHeight-vh;prog.style.transform='scaleX('+(h>0?y/h:0).toFixed(4)+')';if(rm)return;
-    for(var i=0;i<items.length;i++){var it=items[i],d=y-it.sec.offsetTop;if(d<-vh*1.3||d>it.sec.offsetHeight+vh*.3)continue;it.el.style.translate='0 '+(-d*it.k).toFixed(1)+'px'}
+    var tops=new Map();items.forEach(function(it){if(!tops.has(it.sec))tops.set(it.sec,it.sec.getBoundingClientRect().top)});
+    for(var i=0;i<items.length;i++){var it=items[i],d=-tops.get(it.sec);if(d<-vh*1.3||d>it.sec.offsetHeight+vh*.3)continue;it.el.style.translate='0 '+(-d*it.k).toFixed(1)+'px'}
     for(var j=0;j<swirls.length;j++){var w=swirls[j],rc=w.sec.getBoundingClientRect(),p=(vh-rc.top)/(vh+rc.height*.6);p=Math.max(0,Math.min(1,p));var off=(w.len*(1-p)).toFixed(1);w.paths[0].style.strokeDashoffset=off;w.paths[1].style.strokeDashoffset=off}}
   addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});
   if(rm)swirls.forEach(function(w){w.paths.forEach(function(q){q.style.strokeDashoffset=0})});
