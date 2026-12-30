@@ -96,7 +96,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         { "@type": "Question", "name": "¿Cuánto sale el tiramisú?", "acceptedAnswer": { "@type": "Answer", "text": "Clásico: $18.000 la mediana y $28.000 la grande. Pistacho: $28.000 la mediana y $36.000 la grande. Las minis para eventos se cotizan por WhatsApp." } },
         { "@type": "Question", "name": "¿Cómo hago un pedido?", "acceptedAnswer": { "@type": "Answer", "text": "Armás tu pedido en esta página (sabor, formato y cantidad) y lo mandás por WhatsApp. Ahí te confirmamos día, horario y pago." } },
         { "@type": "Question", "name": "¿Con cuánta anticipación tengo que pedir?", "acceptedAnswer": { "@type": "Answer", "text": "24 horas para pedidos comunes y 72 horas para eventos." } },
-        { "@type": "Question", "name": "¿Hacen envíos? ¿Qué días?", "acceptedAnswer": { "@type": "Answer", "text": "Sí, hacemos envíos los martes y viernes por Zona Norte: Vicente López, Olivos, Martínez y Núñez. También podés retirar sin cargo en Florida, Vicente López, de lunes a viernes." } },
+        { "@type": "Question", "name": "¿Hacen envíos? ¿Qué días?", "acceptedAnswer": { "@type": "Answer", "text": "Sí, hacemos envíos los martes y viernes por Zona Norte: Vicente López, Olivos, Martínez y Núñez. El costo del envío no está incluido en el precio: lo coordinamos por WhatsApp según tu zona. También podés retirar sin cargo en Florida, Vicente López, de lunes a viernes." } },
         { "@type": "Question", "name": "¿Cómo se paga?", "acceptedAnswer": { "@type": "Answer", "text": "Con Mercado Pago o transferencia." } },
         { "@type": "Question", "name": "¿Hacen tiramisú para eventos o cumpleaños?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. Las minis vienen en pack de 10 y son ideales para cumples, oficinas y mesas dulces. Pedilas con 72 horas de anticipación." } },
         { "@type": "Question", "name": "¿Cómo se conserva? ¿Qué ingredientes tiene?", "acceptedAnswer": { "@type": "Answer", "text": "Se mantiene refrigerado, en la heladera. Contiene lácteos, huevo y gluten." } },
@@ -681,7 +681,7 @@ button.wa{font-family:inherit;cursor:pointer}
     <div style="display: flex; flex-wrap: wrap; gap: 12px">
       <span class="ichip">Entregas · Zona Norte: Vicente López, Olivos, Martínez y Núñez</span>
       <span class="ichip">Retiro sin cargo · Florida, Vicente López, de lunes a viernes</span>
-      <span class="ichip">Envíos · Martes y viernes</span>
+      <span class="ichip">Envíos · Martes y viernes. El costo se coordina por WhatsApp</span>
       <span class="ichip">Pago · Mercado Pago o transferencia</span>
       <span class="ichip">Anticipación · 72 h para eventos, 24 h para el resto</span>
     </div>
@@ -729,7 +729,7 @@ button.wa{font-family:inherit;cursor:pointer}
       </details>
       <details>
         <summary>¿Hacen envíos? ¿Qué días?</summary>
-        <p>Sí, hacemos envíos los martes y viernes por Zona Norte: Vicente López, Olivos, Martínez y Núñez. También podés retirar sin cargo en Florida, Vicente López, de lunes a viernes.</p>
+        <p>Sí, hacemos envíos los martes y viernes por Zona Norte: Vicente López, Olivos, Martínez y Núñez. El costo del envío no está incluido en el precio: lo coordinamos por WhatsApp según tu zona. También podés retirar sin cargo en Florida, Vicente López, de lunes a viernes.</p>
       </details>
       <details>
         <summary>¿Cómo se paga?</summary>
@@ -831,6 +831,7 @@ button.wa{font-family:inherit;cursor:pointer}
     <input id="cd-nombre" class="cd-inp" type="text" autocomplete="name" placeholder="Tu nombre y apellido" aria-label="Nombre y apellido">
     <div class="cd-modes" id="cd-modes"><button type="button" data-m="retiro">Retiro</button><button type="button" data-m="envio">Envío</button></div>
     <input id="cd-dir" class="cd-inp" type="text" autocomplete="street-address" placeholder="Calle, número, localidad" aria-label="Dirección de envío" hidden>
+    <p id="cd-env" class="cd-env" hidden>El costo del envío no está incluido en el total: lo coordinamos por WhatsApp.</p>
     <p id="cd-err" class="cd-err" hidden></p>
     <button type="button" id="cd-wa" class="cd-wa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>Pedir por WhatsApp</button>
     <a href="#formatos" id="cd-more" class="cd-more">Seguir sumando</a>
@@ -868,6 +869,7 @@ button.wa{font-family:inherit;cursor:pointer}
 .cd-tot{display:flex;justify-content:space-between;align-items:baseline}.cd-tot b{font-size:24px;color:#6a151c}
 .cd-inp{width:100%;box-sizing:border-box;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid #e6d3ae;background:#fff;font:inherit;font-size:15px;color:#2b1a14}
 .cd-inp:focus{outline:2px solid #6a151c;outline-offset:1px}
+.cd-env{margin:0;font-size:13.5px;line-height:1.45;color:#6b4a40}
 .cd-modes{display:flex;gap:8px}.cd-modes button{flex:1;min-height:42px;border-radius:999px;border:1.5px solid #6a151c;background:none;color:#6a151c;font:700 14px "DM Sans",system-ui,sans-serif;cursor:pointer}
 .cd-modes button[aria-pressed=true]{background:#6a151c;color:#f2dca6}
 .cd-err{margin:0;color:#9b1c1c;font-size:13.5px}
@@ -1061,7 +1063,7 @@ button.wa{font-family:inherit;cursor:pointer}
       b.style.color = on ? '#f2dca6' : '#6a151c';
     });
     var envio = state.mode === 'envio';
-    $('mode-note').textContent = envio ? 'Envíos martes y viernes por Zona Norte: Vicente López, Olivos, Martínez y Núñez.' : 'Retiro sin cargo por Florida, Vicente López, de lunes a viernes.';
+    $('mode-note').textContent = envio ? 'Envíos martes y viernes por Zona Norte: Vicente López, Olivos, Martínez y Núñez. El costo del envío no está incluido en el total: lo coordinamos por WhatsApp.' : 'Retiro sin cargo por Florida, Vicente López, de lunes a viernes.';
     $('dir-fld').hidden = !envio;
 
     var c = calc();
@@ -1130,7 +1132,8 @@ button.wa{font-family:inherit;cursor:pointer}
       '*Pedido*'
     ].concat(c.lines.map(function (l) { return '• ' + l.wa + ' — ' + l.subWa; })).concat([
       '',
-      '*Total:* ' + totalText(c),
+      '*Total:* ' + totalText(c)
+    ]).concat(envio ? ['*Costo de envío:* a coordinar (no incluido en el total)'] : []).concat([
       '',
       'Espero la confirmación. ¡Gracias!'
     ]).join('\n');
@@ -1232,7 +1235,7 @@ button.wa{font-family:inherit;cursor:pointer}
     });
     $('cd-total').textContent = totalText(c);
     Array.prototype.forEach.call(document.querySelectorAll('#cd-modes button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-m') === state.mode ? 'true' : 'false'); });
-    $('cd-dir').hidden = state.mode !== 'envio';
+    $('cd-dir').hidden = $('cd-env').hidden = state.mode !== 'envio';
   }
   // API para otras secciones (ej. "Elegí tu Burolé"): suma 1 y abre el carrito
   window.BUROLE = { add: function (fm, fl, where) { state.flavor = fl; change(fm + '|' + fl, 1, where); if (getMin()) { syncPill(); popEl(pill); } else cdOpen(); popEl($('cartbtn')); } };
