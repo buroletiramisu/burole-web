@@ -205,13 +205,13 @@ button.wa{font-family:inherit;cursor:pointer}
 .pill:hover{background:transparent;color:var(--crema)}
 .igbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(242,220,166,.6);color:var(--crema);text-decoration:none;transition:background-color .3s,color .3s,border-color .3s}
 .igbtn:hover{background:var(--crema);color:var(--bordo);border-color:var(--crema)}
-#inicio,#capas,#formatos,#como-pedir{scroll-margin-top:80px}
+#inicio,#formatos,#como-pedir,#somos{scroll-margin-top:76px}
 .lt{font-size:30px;line-height:1}
 @media (max-width:900px){.nl{display:none}}
 @media (max-width:760px){.tn .igbtn{display:none}.tb{padding:10px 16px}.tn{gap:10px}.lt{font-size:24px}.pill{padding:0 18px}}
 
 /* Burbujas flotantes: contacto (WhatsApp) abajo, Instagram arriba */
-.floats{position:fixed;right:28px;bottom:28px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:14px;transition:bottom .35s cubic-bezier(.2,.9,.2,1)}
+.floats{position:fixed;right:28px;bottom:28px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:14px;transition:bottom .35s cubic-bezier(.2,.9,.2,1),opacity .25s,visibility .25s}
 .float{display:flex;align-items:center;gap:12px;text-decoration:none}
 .float .tip{background:var(--papel);color:var(--bordo);font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--bordo);transform:translateX(10px);opacity:0;transition:all .35s cubic-bezier(.2,.9,.2,1.2);white-space:nowrap}
 .float:hover .tip,.float:focus-visible .tip{transform:none;opacity:1}
@@ -230,14 +230,7 @@ button.wa{font-family:inherit;cursor:pointer}
 .mqt{font-size:28px;align-items:center}
 @keyframes mq{to{transform:translateX(-50%)}}
 
-.card{transition:transform .45s cubic-bezier(.2,.9,.2,1.15),background-color .45s}
-@media (hover:hover){.card:hover{transform:translateY(-6px)}}
-.card{min-height:400px}
-.step{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--bordo);background:transparent;color:var(--bordo);font-size:20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .25s;font-family:inherit}
-.step:hover{background:var(--bordo);color:var(--crema)}
 .mini{display:inline-flex;align-items:center;min-height:44px;color:var(--bordo);font-weight:600;font-size:13px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border-bottom:1.5px solid currentColor}
-.chip{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px 0 14px;border-radius:999px;border:1.5px solid var(--crema);background:transparent;color:var(--crema);font-family:inherit;font-size:15px;font-weight:500;cursor:pointer;transition:all .3s}
-.chip:hover{background:rgba(242,220,166,.12)}
 
 /* ===== Hero: video de fondo + intro al cargar (se acelera en mobile con --k) ===== */
 .hx{--k:1;position:relative;height:860px;background:var(--bordo);color:var(--crema)}
@@ -321,11 +314,6 @@ button.wa{font-family:inherit;cursor:pointer}
 .row2{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:88px}
 .col56{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
 .col64{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:64px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));border-top:1.5px solid #6a151c}
-.stp{padding:40px 36px;display:flex;flex-direction:column;gap:16px;border-right:1px solid #e6d3ae}
-.stp:first-child{padding-left:0}
-.stp:last-child{padding-right:0;border-right:0}
-.stn{font-size:88px;line-height:1;color:#6a151c}
 .faq{border-top:1.5px solid #6a151c;max-width:900px}
 .faq details{border-bottom:1px solid #e6d3ae}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;font-family:"Young Serif",Georgia,serif;font-size:22px;line-height:1.3;color:#6a151c}
@@ -343,7 +331,6 @@ button.wa{font-family:inherit;cursor:pointer}
 .fq-btn:hover{transform:translateX(4px)}.fq-btn:focus-visible{outline:2px solid #6a151c;outline-offset:3px}
 @media (max-width:760px){.fq-cta{padding:20px;margin-top:26px}.fq-btn{width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.fq-btn{transition:none}}
-.ichip{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#f2dca6;color:#6a151c;font-weight:500;font-size:15px}
 
 /* ===== Panel de pedido ===== */
 .ord{background:#fbf3e2;color:#2b1a14;border-radius:22.68px;padding:40px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;scroll-margin-top:84px}
@@ -383,13 +370,7 @@ button.wa{font-family:inherit;cursor:pointer}
 .row2{gap:36px}
 .col56{gap:34px}
 .col64{gap:40px}
-.card{min-height:0;padding:24px 22px 22px!important;gap:12px!important}
-.stp{padding:28px 0!important;border-right:0;border-bottom:1px solid #e6d3ae;gap:10px}
-.stp:last-child{border-bottom:0}
-.steps{grid-template-columns:1fr}
-.stn{font-size:56px}
 .faq summary{font-size:19px;padding:20px 0}
-.ichip{border-radius:20px;padding:10px 16px;min-height:44px;line-height:1.35}
 .ord{grid-template-columns:minmax(0,1fr);padding:24px 20px;gap:28px}
 .floats{right:14px;bottom:14px;gap:10px}
 .float .orb{width:56px;height:56px}
@@ -416,17 +397,17 @@ button.wa{font-family:inherit;cursor:pointer}
       <span class="cap lt">BUROLÉ</span>
     </a>
     <nav class="tn" aria-label="Principal">
-      <a class="nl" href="#capas">La receta</a>
-      <a class="nl" href="#formatos">Formatos</a>
-      <a class="nl" href="#como-pedir">Cómo pedir</a>
+      <a class="nl" href="#formatos">Armá tu pedido</a>
+      <a class="nl" href="#como-pedir">Entregas</a>
+      <a class="nl" href="#somos">Somos Burolé</a>
       <a class="nl" href="#preguntas">Preguntas</a>
       <button type="button" class="cartbtn" id="cartbtn" aria-label="Ver tu pedido"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="cart-n"></b></button>
-      <a class="pill" data-wa data-cta="nav_pedir" href="#" target="_blank" rel="noopener">Pedir</a>
+      <a class="pill" href="#formatos" data-cta="nav_pedir">Pedir</a>
       <a class="igbtn" data-social="instagram" data-cta="nav_social" href="https://instagram.com/burole_tiramisu" target="_blank" rel="noopener" aria-label="Instagram @BUROLE_TIRAMISU"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><path d="M17.5 6.5h.01"></path></svg></a>
     </nav>
   </header>
   <nav class="chips" aria-label="Secciones">
-    <a href="#capas">La receta</a><a href="#elegi">Elegí</a><a href="#formatos">Formatos</a><a href="#como-pedir">Cómo pedir</a><a href="#preguntas">Preguntas</a>
+    <a href="#formatos">Armá tu pedido</a><a href="#como-pedir">Entregas</a><a href="#somos">Somos Burolé</a><a href="#preguntas">Preguntas</a>
   </nav>
   <div class="prog" aria-hidden="true"><i id="prog"></i></div>
 </div>
@@ -441,7 +422,7 @@ button.wa{font-family:inherit;cursor:pointer}
       <p id="xm-t" class="ys xm-t">Esta Navidad, <span>el postre lo llevás&nbsp;vos.</span></p>
       <p class="xm-sub">Clásico o Pistacho, hecho a mano para la mesa del 24. Encargalo con tiempo y llegá con el postre resuelto.</p>
       <div class="xm-btns">
-        <a class="wa on-bordo" href="#elegi" data-cta="hero_navidad_armar">
+        <a class="wa on-bordo" href="#formatos" data-cta="hero_navidad_armar">
           <span class="liq" aria-hidden="true"></span>
           <span class="lbl">Armá tu pedido</span>
           <span class="arr" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
@@ -481,149 +462,91 @@ button.wa{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
-<!-- ================= 02 · LA RECETA ================= -->
-<section id="capas" data-beans class="sec" style="background: #fbf3e2">
-  <div class="row2">
-    <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
-      <p class="eb" style="color: #6a151c">02 · La receta</p>
-      <h2 class="ys" style="margin: 0; font-size: clamp(42px, 4.6vw, 68px); line-height: 1.04; color: #6a151c">Capa por capa. Una sola cosa, hecha bien.</h2>
-      <div style="width: 64px; height: 1px; background: #6a151c"></div>
-      <p style="margin: 0; max-width: 440px; font-size: 18px; line-height: 1.7; color: #6b4a40">Nada de carta eterna, una receta familiar, hecha con mucha pasión, para que te des un gusto.</p>
-    </div>
-    <div style="flex: 1 1 480px; min-width: 0">
-      <picture><source srcset="/assets/img/receta.avif" type="image/avif"><source srcset="/assets/img/receta.webp" type="image/webp"><img src="/assets/img/receta.jpg" alt="Dos tiramisú Burolé en sus potes con faja, Clásico y Pistacho, sobre una mesada de madera y piedra" width="1195" height="896" loading="lazy" decoding="async" style="display: block; width: 100%; height: auto; border-radius: 22.68px"></picture>
-    </div>
-  </div>
-</section>
-
-<!-- ================= ELEGÍ TU BUROLÉ · ESCENARIO DE PRODUCTOS ================= -->
+<!-- ================= 02 · ARMÁ TU PEDIDO (elegir, sumar y mandar en un solo lugar) ================= -->
 <style>
-.pm{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:center;padding:40px;border-radius:32px;background:#f2dca6;color:#2b1a14}
-.pm-list{display:flex;flex-direction:column;gap:4px}
-.pm-it{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:16px 24px;border:0;border-radius:18px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background-color .3s,box-shadow .3s}
-.pm-it .n{font-family:"Young Serif",Georgia,serif;font-size:clamp(22px,2.4vw,34px);line-height:1.1;color:rgba(43,26,20,.5);transition:color .3s}
-.pm-it .s{margin-top:4px;font-size:13px;color:rgba(107,74,64,.75);transition:color .3s}
-.pm-it:hover .n{color:rgba(43,26,20,.75)}
-.pm-it[aria-checked=true]{background:rgba(251,243,226,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1px rgba(106,21,28,.2),0 14px 30px -16px rgba(90,55,25,.4)}
-.pm-it[aria-checked=true] .n{color:#2b1a14}.pm-it[aria-checked=true] .s{color:#9a5b2a}
-.pm-it:not([aria-checked=true]):hover{background:rgba(251,243,226,.35)}
-.pm-it[aria-checked=true]::after{content:"";position:absolute;right:18px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:#6a151c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2dca6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/15px no-repeat}
-.pm-it[aria-checked=true]{padding-right:56px}
-.pm-it:focus-visible{outline:2px solid #6a151c;outline-offset:2px}
-.pm-stage{position:relative;aspect-ratio:9/10;border-radius:26px;overflow:hidden;background:radial-gradient(80% 62% at 50% 42%,#fffaf0 0%,#fbf3e2 45%,#efdcb4 80%,#e6cf9c 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(120,75,35,.08),0 30px 60px -30px rgba(90,55,25,.5)}
-.pm-stage:after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(rgba(110,66,30,0),rgba(110,66,30,.12));pointer-events:none}
-.pm-sh{position:absolute;left:50%;top:71.5%;width:72%;height:9%;margin-left:-36%;border-radius:50%;background:radial-gradient(closest-side,rgba(60,30,10,.3),rgba(60,30,10,0))}
-.pm-img{position:absolute;left:50%;bottom:24%;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(60,30,10,.18))}
-.pm-img img{display:block;width:100%;height:auto}
-.pm-info{position:absolute;left:18px;right:18px;top:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;z-index:2}
-.pm-tag{padding:7px 14px;border-radius:999px;background:rgba(251,243,226,.9);color:#6a151c;font-size:13px;font-weight:700}
-.pm-tag.p{background:#6a151c;color:#f2dca6}
-.pm-ilus{position:absolute;right:16px;bottom:14px;z-index:2;font-size:11px;color:rgba(107,74,64,.7)}
-.pm-add{margin-top:18px;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 26px;border-radius:999px;border:0;background:#6a151c;color:#f2dca6;font:700 16px "DM Sans",system-ui,sans-serif;cursor:pointer;transition:transform .25s}
-.pm-add:hover{transform:translateY(-2px)}
+.buy{padding:84px 40px 96px}
+.buy-in{max-width:1240px;margin:0 auto;display:grid;gap:30px}
+.buy-g{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;align-items:start}
+.prs{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pr{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:#fffaf0;border:1.5px solid #e6d3ae;transition:border-color .25s}
+.pr.on{border-color:#6a151c}
+.pr-st{height:186px;display:flex;align-items:center;justify-content:center;background:radial-gradient(70% 70% at 50% 42%,#fffaf0,#f6e6c2 60%,#ecd6a4)}
+.pr-st img{display:block;height:auto;filter:drop-shadow(0 12px 12px rgba(60,30,10,.22));transition:transform .5s cubic-bezier(.22,.8,.24,1)}
+@media (hover:hover){.pr:hover .pr-st img{transform:scale(1.05)}}
+.pr-b{padding:16px 18px 18px;display:flex;flex-direction:column;gap:2px;flex:1}
+.pr h3{margin:0;font:400 23px/1.15 "Young Serif",Georgia,serif;letter-spacing:-.015em;color:#6a151c}
+.pr-s{font-size:14px;color:#6b4a40}
+.pr-p{font:400 22px/1.3 "Young Serif",Georgia,serif;color:#2b1a14}
+.pr-a{margin-top:10px}.pr .pr-a{margin-top:auto;padding-top:10px}
+.pr-add{width:100%;min-height:46px;border:0;border-radius:999px;background:#6a151c;color:#f2dca6;font:700 16px "DM Sans",system-ui,sans-serif;cursor:pointer}
+.pr-q{display:flex;align-items:center;justify-content:space-between;min-height:46px;border-radius:999px;background:#f2dca6;color:#6a151c}
+.pr-q button{width:46px;height:46px;border:0;border-radius:50%;background:#6a151c;color:#f2dca6;font:500 22px/1 "DM Sans",system-ui,sans-serif;cursor:pointer}
+.pr-q b{font-size:18px}
+.pr-add:focus-visible,.pr-q button:focus-visible,.mn summary:focus-visible{outline:2px solid #6a151c;outline-offset:3px}
+.mn{grid-column:1/-1;border-radius:22px;background:#fffaf0;border:1.5px solid #e6d3ae;padding:0 20px}
+.mn summary{cursor:pointer;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;color:#6a151c;list-style:none}
+.mn summary::-webkit-details-marker{display:none}
+.mn summary::after{content:"+";font-size:26px;font-weight:400;transition:transform .3s}.mn[open] summary::after{transform:rotate(45deg)}
+.mn p{margin:0 0 14px;font-size:15px;line-height:1.55;color:#6b4a40}
+.mn-r{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-bottom:20px}.mn-r .pr-s{font-weight:600;color:#2b1a14}
+#pedido.ord{grid-template-columns:minmax(0,1fr);gap:20px;padding:26px 24px;background:#fffaf0;border:1.5px solid #6a151c;position:sticky;top:96px}
+#pedido .ord-r{padding:10px 0}
+@media (max-width:980px){.buy-g{grid-template-columns:1fr}#pedido.ord{position:static}}
 @media (max-width:760px){
- .pm{grid-template-columns:1fr;gap:16px;padding:14px}
- .pm-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
- .pm-it{padding:12px 14px}.pm-it .n{font-size:19px}.pm-it .s{font-size:11.5px}
- .pm-add{width:100%;justify-content:center}
+ .buy{padding:36px 16px 56px}.buy-in{gap:18px}.buy-g{gap:18px}
+ .prs{gap:10px}.pr{border-radius:18px}.pr-st{height:104px}.pr-b{padding:10px 10px 12px}
+ .pr h3{font-size:17.5px}.pr-s{font-size:13px}.pr-p{font-size:19px}.pr .pr-a{padding-top:6px}
+ #formatos{scroll-margin-top:88px}
+ .floats.off{opacity:0;visibility:hidden}
+ .mn{padding:0 16px}.mn-r{gap:12px}
 }
+/* Fichas de entrega */
+.ent{padding:72px 40px;background:#f2dca6;color:#2b1a14}
+.ent-g{max-width:1240px;margin:26px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.ent-c{background:#fbf3e2;border-radius:18px;padding:22px 20px;display:grid;gap:8px;align-content:start}
+.ent-c svg{width:38px;height:38px;color:#6a151c}
+.ent-c h3{margin:0;font:400 24px/1.2 "Young Serif",Georgia,serif;letter-spacing:-.015em;color:#6a151c}
+.ent-c p{margin:0;font-size:16px;line-height:1.5;color:#6b4a40}
+/* Somos Burolé */
+.som{display:grid;grid-template-columns:1fr 1fr;background:#6a151c;color:#f2dca6}
+.som-t{padding:88px clamp(24px,5vw,88px);display:flex;flex-direction:column;justify-content:center;gap:22px;justify-self:end;width:100%;max-width:720px}
+.som-t p{margin:0;font-size:18.5px;line-height:1.65;max-width:30em}
+.som-t b{color:#fff6df}
+.som-t .som-q{font:400 30px/1.15 "Young Serif",Georgia,serif;letter-spacing:-.015em}
+.som picture{display:block;min-height:580px;position:relative}.som img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Corte con café */
+.caf{padding:88px 40px;background:#fbf3e2}
+.caf-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr;border-radius:26px;overflow:hidden;background:#6a151c;color:#f2dca6}
+.caf picture{display:block}.caf img{display:block;width:100%;height:640px;object-fit:cover;object-position:50% 20%}
+.caf-t{padding:36px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.caf-t p{margin:0}
+@media (max-width:980px){.ent-g{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+ .ent{padding:52px 16px}.ent-g{gap:12px}.ent-c{padding:16px 14px}.ent-c h3{font-size:20px}.ent-c p{font-size:15px}.ent-c svg{width:32px;height:32px}
+ .som{grid-template-columns:1fr}.som-t{padding:44px 20px 56px}.som picture{min-height:0;height:320px;order:-1}
+ .caf{padding:52px 16px}.caf-in{grid-template-columns:1fr}.caf img{height:330px}.caf-t{padding:26px 22px 30px}
+}
+@media (prefers-reduced-motion:reduce){.pr-st img{transition:none}}
 </style>
-<section id="elegi" data-beans="dark" class="sec" style="background: #6a151c; color: #f2dca6" aria-labelledby="elegi-t">
-  <div class="col56">
-    <div style="display: flex; flex-direction: column; gap: 20px; max-width: 640px">
-      <p class="eb" style="opacity: .85">Conocé cada uno</p>
-      <h2 id="elegi-t" class="ys" style="margin: 0; font-size: clamp(38px, 4.2vw, 60px); line-height: 1.04">Elegí tu Burolé.</h2>
-      <p style="margin: 0; font-size: 18px; line-height: 1.7; opacity: .85">Pasá por cada uno (o tocalo en el celu), elegí el tuyo y sumalo al pedido.</p>
-    </div>
-    <div class="pm">
-      <div>
-        <div class="pm-list" role="radiogroup" aria-label="Sabores y tamaños de tiramisú">
-          <button type="button" class="pm-it" role="radio" aria-checked="true" data-i="0"><span class="n">Clásico mediano</span><span class="s">17,5 × 13,5 cm · $18.000</span></button>
-          <button type="button" class="pm-it" role="radio" aria-checked="false" tabindex="-1" data-i="1"><span class="n">Clásico grande</span><span class="s">21,5 × 16,5 cm · $28.000</span></button>
-          <button type="button" class="pm-it" role="radio" aria-checked="false" tabindex="-1" data-i="2"><span class="n">Pistacho mediano</span><span class="s">17,5 × 13,5 cm · $28.000</span></button>
-          <button type="button" class="pm-it" role="radio" aria-checked="false" tabindex="-1" data-i="3"><span class="n">Pistacho grande</span><span class="s">21,5 × 16,5 cm · $36.000</span></button>
+<section id="formatos" data-beans class="buy" style="background: #fbf3e2" tabindex="-1" aria-labelledby="buy-t">
+  <div class="buy-in">
+    <h2 id="buy-t" class="ys" style="margin: 0; font-size: clamp(34px, 4.4vw, 60px); line-height: 1.04; color: #6a151c">Armá tu pedido</h2>
+    <div class="buy-g">
+      <div class="prs" id="prods">
+        <details class="mn" id="minis"><summary>¿Es para un evento? Tenemos minis</summary>
+          <p>Pack de 10, para cumples, oficinas y mesas dulces. El precio lo coordinamos por WhatsApp. Pedilas con 72 h.</p>
+          <div class="mn-r" id="minis-r"></div>
+        </details>
+      </div>
+      <div id="pedido" class="ord">
+        <div style="min-width: 0">
+          <p class="ord-h">Tu pedido</p>
+          <p id="ord-empty" class="ys" style="margin: 10px 0 0; font-size: 22px; line-height: 1.3; color: #6a151c">Sumá algo, sabemos que querés.</p>
+          <div id="ord-list" class="ord-l" hidden>
+            <div id="ord-lines"></div>
+            <div class="ord-t"><span style="font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase">Total</span><span id="ord-total" class="ys" style="font-size: 32px; line-height: 1"></span></div>
+          </div>
         </div>
-        <button type="button" class="pm-add" id="pm-add" data-cta="elegi_agregar">Lo quiero, sumalo al pedido <span aria-hidden="true">+</span></button>
-      </div>
-      <div class="pm-stage" id="pm-stage">
-        <div class="pm-info"><span class="pm-tag" id="pm-size">Mediano · 17,5 × 13,5 cm</span><span class="pm-tag p" id="pm-price">$18.000</span></div>
-        <div class="pm-sh" id="pm-sh"></div>
-        <span class="pm-ilus" id="pm-ilus" hidden>Foto ilustrativa</span>
-        <p class="sr-only" aria-live="polite" id="pm-live" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
-      </div>
-    </div>
-  </div>
-</section>
-<script>
-(function(){
-  // Precios: mantener igual que PRECIOS del script principal
-  var P=[
-    {n:'Clásico mediano',fm:'med',f:'clasico',t:'Mediano · 17,5 × 13,5 cm',p:'$18.000',w:.62,il:false,alt:'Tiramisú Burolé Clásico en su pote con faja bordó'},
-    {n:'Clásico grande',fm:'gde',f:'clasico',t:'Grande · 21,5 × 16,5 cm',p:'$28.000',w:.78,il:true,alt:'Tiramisú Burolé Clásico tamaño grande'},
-    {n:'Pistacho mediano',fm:'med',f:'pistacho',t:'Mediano · 17,5 × 13,5 cm',p:'$28.000',w:.62,il:false,alt:'Tiramisú Burolé de Pistacho en su pote con faja crema'},
-    {n:'Pistacho grande',fm:'gde',f:'pistacho',t:'Grande · 21,5 × 16,5 cm',p:'$36.000',w:.78,il:true,alt:'Tiramisú Burolé de Pistacho tamaño grande'}
-  ];
-  var stage=document.getElementById('pm-stage');if(!stage)return;
-  var btns=[].slice.call(document.querySelectorAll('.pm-it'));
-  var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var cur=-1,shown=null,started=false,EASE='cubic-bezier(.22,.8,.24,1)';
-  function mk(i){
-    var d=document.createElement('div');d.className='pm-img';var it=P[i];
-    d.innerHTML='<picture><source type="image/avif" srcset="/assets/img/productos/'+it.f+'.avif"><img src="/assets/img/productos/'+it.f+'.webp" alt="'+it.alt+'" width="512" height="290" decoding="async"></picture>';
-    d.style.width=(it.w*100)+'%';d.style.marginLeft=(-it.w*50)+'%';stage.appendChild(d);return d;
-  }
-  function select(i,focus){
-    if(i===cur)return;var dir=i>cur?1:-1;cur=i;var it=P[i];
-    btns.forEach(function(b,k){b.setAttribute('aria-checked',k===i);b.tabIndex=k===i?0:-1});
-    if(focus)btns[i].focus();
-    document.getElementById('pm-size').textContent=it.t;document.getElementById('pm-price').textContent=it.p;
-    document.getElementById('pm-ilus').hidden=!it.il;document.getElementById('pm-live').textContent=it.n+', '+it.p;
-    var old=shown,nw=mk(i);shown=nw;
-    if(rm||!nw.animate){if(old)old.remove();return}
-    // el anterior se va deslizando y el nuevo entra suave desde el costado
-    if(old){var oa=old.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX('+(-dir*60)+'%)',opacity:0}],{duration:420,easing:'ease-in',fill:'forwards'});oa.onfinish=function(){old.remove()}}
-    nw.animate([{transform:'translateX('+(dir*70)+'%)',opacity:0},{transform:'translateX(0)',opacity:1}],{duration:650,easing:EASE,delay:old?120:0,fill:'backwards'});
-  }
-  btns.forEach(function(b,i){
-    b.addEventListener('click',function(){select(i)});
-    b.addEventListener('keydown',function(e){var n=-1;if(e.key==='ArrowDown'||e.key==='ArrowRight')n=(cur+1)%4;else if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=(cur+3)%4;if(n<0)return;e.preventDefault();select(n,true)});
-  });
-  // "Lo quiero": suma 1 de ese tamaño y sabor al pedido y abre el carrito
-  document.getElementById('pm-add').addEventListener('click',function(){
-    var it=P[cur<0?0:cur];if(window.BUROLE)window.BUROLE.add(it.fm,it.f,'elegi_lo_quiero');
-  });
-  var go=function(){if(started)return;started=true;select(0)};
-  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();go()}},{threshold:.35});io.observe(stage)}else go();
-})();
-</script>
-
-<!-- ================= 03 · FORMATOS ================= -->
-<section id="formatos" data-beans="dark" class="sec" style="background: #6a151c; color: #f2dca6" tabindex="-1">
-  <div class="col56">
-    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px">
-      <div style="display: flex; flex-direction: column; gap: 20px">
-        <p class="eb" style="opacity: .85">03 · Formatos y sabores</p>
-        <h2 class="ys" style="margin: 0; font-size: clamp(42px, 4.6vw, 68px); line-height: 1.04">Armá tu pedido</h2>
-      </div>
-      <p style="margin: 0; max-width: 380px; font-size: 17px; line-height: 1.65; opacity: .85">Elegí el sabor y el tamaño, y pedí tu tiramisú.</p>
-    </div>
-
-    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
-      <span style="font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; margin-right: 8px; opacity: .85">Sabor</span>
-      <div id="flavors" style="display: contents"></div>
-    </div>
-
-    <div id="formats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px"></div>
-
-    <div id="pedido" class="ord">
-      <div style="display: flex; flex-direction: column; gap: 14px; min-width: 0">
-        <p class="ord-h">Tu pedido</p>
-        <p id="ord-empty" class="ys" style="margin: 6px 0 0; font-size: 26px; line-height: 1.3; color: #6a151c">Sumá algo arriba, sabemos que querés.</p>
-        <div id="ord-list" class="ord-l" hidden>
-          <div id="ord-lines"></div>
-          <div class="ord-t"><span style="font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase">Total</span><span id="ord-total" class="ys" style="font-size: 32px; line-height: 1"></span></div>
-        </div>
-      </div>
       <form id="ord-form" novalidate style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
         <div class="fld">
           <label class="fl" for="f-nombre">Tu nombre</label>
@@ -649,42 +572,47 @@ button.wa{font-family:inherit;cursor:pointer}
         </button>
         <p id="ord-sent" class="ord-note" hidden>Pedido <b id="sent-code"></b> armado. Si no se abrió WhatsApp, <a id="sent-url" href="#" target="_blank" rel="noopener" style="color: #6a151c; font-weight: 600">tocá acá</a>.</p>
       </form>
+      </div>
     </div>
   </div>
 </section>
 
+<!-- ================= 03 · ENTREGAS ================= -->
+<section id="como-pedir" class="ent" aria-labelledby="ent-t">
+  <h2 id="ent-t" class="ys" style="max-width: 1240px; margin: 0 auto; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.08; color: #6a151c">Cómo te llega</h2>
+  <div class="ent-g">
+    <div class="ent-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2" fill="#fbf3e2"/><circle cx="18" cy="18" r="2" fill="#fbf3e2"/></svg><h3>Envíos</h3><p>Martes y viernes. Vicente López, Olivos, Martínez y Núñez. El costo se coordina por WhatsApp.</p></div>
+    <div class="ent-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><h3>Retiro</h3><p>Sin cargo en Florida, Vicente López, de lunes a viernes.</p></div>
+    <div class="ent-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg><h3>Pago</h3><p>Mercado Pago o transferencia.</p></div>
+    <div class="ent-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>Anticipación</h3><p>24 h. Para eventos, 72 h.</p></div>
+  </div>
+</section>
 
-<!-- ================= 04 · CÓMO PEDIR ================= -->
-<section id="como-pedir" data-beans class="sec" style="background: #fbf3e2">
-  <div class="col64">
-    <div style="display: flex; flex-direction: column; gap: 20px; max-width: 760px">
-      <p class="eb" style="color: #6a151c">04 · Cómo pedir</p>
-      <h2 class="ys" style="margin: 0; font-size: clamp(42px, 4.6vw, 68px); line-height: 1.04; color: #6a151c">Más fácil que decir que no.</h2>
-    </div>
-    <div class="steps">
-      <div class="stp">
-        <span class="ys stn">1</span>
-        <h3 class="ys" style="margin: 0; font-size: 24px; color: #6a151c">Elegís</h3>
-        <p style="margin: 0; font-size: 16.5px; line-height: 1.65; color: #6b4a40">Sabor, formato y cantidad. Si es para un evento, avisanos con tiempo.</p>
-      </div>
-      <div class="stp">
-        <span class="ys stn">2</span>
-        <h3 class="ys" style="margin: 0; font-size: 24px; color: #6a151c">Nos escribís</h3>
-        <p style="margin: 0; font-size: 16.5px; line-height: 1.65; color: #6b4a40">Te confirmamos día, horario y pago por WhatsApp.</p>
-      </div>
-      <div class="stp">
-        <span class="ys stn">3</span>
-        <h3 class="ys" style="margin: 0; font-size: 24px; color: #6a151c">Te llega frío</h3>
-        <p style="margin: 0; font-size: 16.5px; line-height: 1.65; color: #6b4a40">Directo a la heladera. O a la cuchara, no juzgamos.</p>
-      </div>
-    </div>
-    <div style="display: flex; flex-wrap: wrap; gap: 12px">
-      <span class="ichip">Entregas · Zona Norte: Vicente López, Olivos, Martínez y Núñez</span>
-      <span class="ichip">Retiro sin cargo · Florida, Vicente López, de lunes a viernes</span>
-      <span class="ichip">Envíos · Martes y viernes. El costo se coordina por WhatsApp</span>
-      <span class="ichip">Pago · Mercado Pago o transferencia</span>
-      <span class="ichip">Anticipación · 72 h para eventos, 24 h para el resto</span>
-    </div>
+<!-- ================= 04 · SOMOS BUROLÉ ================= -->
+<section id="somos" class="som" aria-labelledby="som-h">
+  <div class="som-t">
+    <h2 id="som-h" class="ys" style="margin: 0; font-size: clamp(40px, 4.6vw, 64px); line-height: 1.04">Somos Burolé.</h2>
+    <p>Nos apasiona el tiramisú y lo hacemos con la misma expectativa que tenemos a la hora de comerlo.</p>
+    <p>Lo vendemos en dos sabores, <b>Clásico</b> y <b>Pistacho</b>, y en dos tamaños, <b>Mediano</b> y <b>Grande</b>. Para compartir… o no.</p>
+    <p class="som-q">¿Se te antoja?</p>
+    <a class="cta2 c" href="#formatos" data-cta="somos_armar">Armar mi pedido <span aria-hidden="true">→</span></a>
+  </div>
+  <picture>
+      <source type="image/avif" srcset="/assets/img/marca/cajas-640.avif 640w, /assets/img/marca/cajas-1024.avif 1024w" sizes="(max-width:760px) 100vw, 50vw">
+      <source type="image/webp" srcset="/assets/img/marca/cajas-640.webp 640w, /assets/img/marca/cajas-1024.webp 1024w" sizes="(max-width:760px) 100vw, 50vw">
+      <img src="/assets/img/marca/cajas-1024.jpg" alt="Tiramisús Burolé Clásico y Pistacho en sus cajas, recién hechos" width="1024" height="960" loading="lazy" decoding="async">
+    </picture>
+</section>
+
+<!-- ================= CORTE CON CAFÉ ================= -->
+<section class="caf" aria-labelledby="caf-h">
+  <div class="caf-in">
+    <picture>
+      <source type="image/avif" srcset="/assets/img/marca/cafe-640.avif 640w, /assets/img/marca/cafe-1086.avif 1086w" sizes="(max-width:760px) 100vw, 740px">
+      <source type="image/webp" srcset="/assets/img/marca/cafe-640.webp 640w, /assets/img/marca/cafe-1086.webp 1086w" sizes="(max-width:760px) 100vw, 740px">
+      <img src="/assets/img/marca/cafe-1086.jpg" alt="Tiramisú Burolé de Pistacho junto a un café con leche" width="1086" height="1101" loading="lazy" decoding="async">
+    </picture>
+    <div class="caf-t"><h2 id="caf-h" class="ys" style="margin: 0; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.06">El café lo ponés vos.</h2><p style="font-size: 18px">Del tiramisú nos encargamos nosotros.</p></div>
   </div>
 </section>
 
@@ -693,7 +621,6 @@ button.wa{font-family:inherit;cursor:pointer}
 <section id="preguntas" data-beans="vain" class="sec" style="background: #fbf3e2; padding-top: 0">
   <div class="col64">
     <div style="display: flex; flex-direction: column; gap: 20px; max-width: 760px">
-      <p class="eb" style="color: #6a151c">05 · Preguntas frecuentes</p>
       <h2 class="ys" style="margin: 0; font-size: clamp(42px, 4.6vw, 68px); line-height: 1.04; color: #6a151c">Lo que siempre nos preguntan.</h2>
     </div>
     <div class="fq-wrap">
@@ -824,7 +751,7 @@ button.wa{font-family:inherit;cursor:pointer}
 <button type="button" id="cd-pill" class="cd-pill" aria-label="Abrir tu pedido" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="cd-pi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="cd-pn"></b></span><span id="cd-pt" class="cd-pt"></span></button>
 <aside id="cd" class="cd" role="dialog" aria-modal="true" aria-labelledby="cd-t" aria-hidden="true" tabindex="-1">
   <div class="cd-hd"><h2 id="cd-t" class="ys">Tu pedido</h2><div class="cd-acts"><button type="button" class="cd-x" id="cd-x" aria-label="Cerrar el pedido" title="Cerrar">×</button></div></div>
-  <p id="cd-empty" class="cd-empty">Todavía no sumaste nada. Elegí tu Burolé y tocá "Lo quiero".</p>
+  <p id="cd-empty" class="cd-empty">Todavía no sumaste nada. Elegí tu tiramisú y tocá "Sumar".</p>
   <div id="cd-lines" class="cd-lines"></div>
   <div id="cd-foot" class="cd-foot" hidden>
     <div class="cd-tot"><span>Total</span><b id="cd-total" class="ys"></b></div>
@@ -923,7 +850,7 @@ button.wa{font-family:inherit;cursor:pointer}
   ];
   var MODOS = [{ id: 'retiro', name: 'Retiro' }, { id: 'envio', name: 'Envío' }];
 
-  var state = { qty: {}, flavor: 'clasico', mode: 'retiro', atPanel: false };
+  var state = { qty: {}, mode: 'retiro', atPanel: false };
   var $ = function (id) { return document.getElementById(id); };
 
   function money(n) { return '$ ' + Number(n).toLocaleString('es-AR'); }
@@ -956,38 +883,32 @@ button.wa{font-family:inherit;cursor:pointer}
   var waGeneric = waBase() + encodeURIComponent('Hola Burolé, quiero hacer un pedido de tiramisú.');
   Array.prototype.forEach.call(document.querySelectorAll('[data-wa]'), function (a) { a.href = waGeneric; });
 
-  // Sabores
-  var flavorBtns = SABORES.map(function (s) {
-    var b = el('button', { type: 'button', 'class': 'chip' }, '<span aria-hidden="true" style="width:16px;height:16px;border-radius:50%;background:' + s.dot + ';border:1.5px solid #f2dca6"></span>' + s.name);
-    b.addEventListener('click', function () { state.flavor = s.id; render(); });
-    $('flavors').appendChild(b);
-    return b;
-  });
-
-  // Cards de formato
-  var cards = FORMATOS.map(function (f) {
-    var a = el('article', { 'class': 'card', style: 'color:#2b1a14;border-radius:22.68px;padding:32px 28px 26px;display:flex;flex-direction:column;gap:14px' },
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#6a151c">' + f.serves + '</span><span class="ys" style="font-size:15px;color:#6a151c">' + f.num + '</span></div>' +
-      '<div style="height:1px;background:#e6d3ae"></div>' +
-      '<h3 class="ys" style="margin:10px 0 0;font-size:32px;line-height:1.05;color:#6a151c">' + f.name + '</h3>' +
-      '<p style="margin:0;font-size:15.5px;line-height:1.6;color:#6b4a40;flex:1 1 auto">' + f.desc + '</p>' +
-      '<p data-r="price" class="ys" style="margin:0;font-size:24px;color:#6a151c"></p>' +
-      '<div style="display:flex;flex-direction:column;gap:12px;padding-top:16px;border-top:1px solid #e6d3ae">' +
-        '<span data-r="flabel" style="font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#6b4a40"></span>' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">' +
-          '<div style="display:flex;align-items:center;gap:10px">' +
-            '<button type="button" class="step" data-r="dec">−</button>' +
-            '<span data-r="qty" class="ys" style="min-width:28px;text-align:center;font-size:24px;color:#6a151c" aria-live="polite">0</span>' +
-            '<button type="button" class="step" data-r="inc">+</button>' +
-          '</div>' +
-          '<span data-r="incart" style="font-size:13px;font-weight:600;letter-spacing:.08em;color:#6a151c;text-align:right"></span>' +
-        '</div>' +
-      '</div>');
-    var q = function (r) { return a.querySelector('[data-r="' + r + '"]'); };
-    q('dec').addEventListener('click', function () { change(f.id + '|' + state.flavor, -1); });
-    q('inc').addEventListener('click', function () { change(f.id + '|' + state.flavor, 1); });
-    $('formats').appendChild(a);
-    return { f: f, root: a, q: q };
+  // Productos: una tarjeta por sabor y tamaño. "Sumar" se convierte en − n + ahí mismo.
+  var NOMBRE = { med: 'Mediano', gde: 'Grande', mini: 'Pack × 10' };
+  function nombre(f, s) { return f === 'mini' ? 'Minis ' + s.name + ' (pack × 10)' : s.name + ' ' + NOMBRE[f].toLowerCase(); }
+  function stepper(key, label) {
+    var w = el('div', { 'class': 'pr-a' }, '<button type="button" class="pr-add">Sumar</button><div class="pr-q" hidden><button type="button">−</button><b aria-live="polite"></b><button type="button">+</button></div>');
+    var add = w.firstChild, box = w.lastChild, dec = box.firstChild, inc = box.lastChild;
+    add.setAttribute('aria-label', 'Sumar ' + label); inc.setAttribute('aria-label', 'Sumar otro ' + label); dec.setAttribute('aria-label', 'Restar ' + label);
+    add.addEventListener('click', function () { change(key, 1); inc.focus({ preventScroll: true }); });
+    inc.addEventListener('click', function () { change(key, 1); });
+    dec.addEventListener('click', function () { change(key, -1); if (!state.qty[key]) add.focus({ preventScroll: true }); });
+    return { root: w, set: function (n) { add.hidden = n > 0; box.hidden = !n; box.children[1].textContent = n; } };
+  }
+  var cards = [];
+  SABORES.forEach(function (s) {
+    FORMATOS.forEach(function (f) {
+      var key = f.id + '|' + s.id, mini = f.id === 'mini', st = stepper(key, (mini ? 'pack de minis ' : '') + s.name + (mini ? '' : ' ' + NOMBRE[f.id].toLowerCase())), a;
+      if (mini) {
+        a = el('div', {}, '<span class="pr-s"></span>'); a.firstChild.textContent = s.name;
+        a.appendChild(st.root); $('minis-r').appendChild(a);
+      } else {
+        a = el('article', { 'class': 'pr' }, '<div class="pr-st"><picture style="display:contents"><source type="image/avif" srcset="/assets/img/productos/' + s.id + '.avif"><img src="/assets/img/productos/' + s.id + '.webp" alt="Tiramisú Burolé ' + s.name + '" width="512" height="290" decoding="async" style="width:' + (f.id === 'gde' ? 80 : 60) + '%"></picture></div>' +
+          '<div class="pr-b"><h3>' + s.name + ' ' + NOMBRE[f.id].toLowerCase() + '</h3><span class="pr-s">' + f.serves + '</span><span class="pr-p">' + money(price(f.id, s.id)) + '</span></div>');
+        a.lastChild.appendChild(st.root); $('prods').insertBefore(a, $('minis'));
+      }
+      cards.push({ key: key, root: a, st: st });
+    });
   });
 
   // Retiro / Envío
@@ -1015,17 +936,17 @@ button.wa{font-family:inherit;cursor:pointer}
 
   function calc() {
     var lines = [], items = [], count = 0, total = 0, allPriced = true, hasMini = false;
-    cards.forEach(function (c) {
+    FORMATOS.forEach(function (f) {
       SABORES.forEach(function (s) {
-        var n = state.qty[c.f.id + '|' + s.id] || 0;
+        var n = state.qty[f.id + '|' + s.id] || 0;
         if (n > 0) {
           count += n;
-          if (c.f.id === 'mini') hasMini = true;
-          var unit = price(c.f.id, s.id);
+          if (f.id === 'mini') hasMini = true;
+          var unit = price(f.id, s.id);
           var sub = unit * n;
           if (unit > 0) total += sub; else allPriced = false;
-          items.push({ item_id: c.f.id + '_' + s.id, item_name: c.f.name, item_variant: s.name, price: unit, quantity: n });
-          lines.push({ label: n + ' × ' + c.f.name + ' · ' + s.name, wa: n + ' × ' + c.f.name + ' (' + s.name + ')', sub: unit > 0 ? money(sub) : 'A coordinar', subWa: unit > 0 ? money(sub) : 'a coordinar' });
+          items.push({ item_id: f.id + '_' + s.id, item_name: f.name, item_variant: s.name, price: unit, quantity: n });
+          lines.push({ label: n + ' × ' + nombre(f.id, s), wa: n + ' × ' + f.name + ' (' + s.name + ')', sub: unit > 0 ? money(sub) : 'A coordinar', subWa: unit > 0 ? money(sub) : 'a coordinar' });
         }
       });
     });
@@ -1033,27 +954,10 @@ button.wa{font-family:inherit;cursor:pointer}
   }
 
   function render() {
-    var flavorName = 'Clásico';
-    SABORES.forEach(function (s, i) {
-      var on = s.id === state.flavor;
-      if (on) flavorName = s.name;
-      var b = flavorBtns[i];
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.style.background = on ? '#f2dca6' : 'transparent';
-      b.style.color = on ? '#6a151c' : '#f2dca6';
-    });
     cards.forEach(function (c) {
-      var n = state.qty[c.f.id + '|' + state.flavor] || 0;
-      var tot = 0;
-      SABORES.forEach(function (s) { tot += state.qty[c.f.id + '|' + s.id] || 0; });
-      c.root.style.background = tot > 0 ? '#f2dca6' : '#fbf3e2';
-      c.q('qty').textContent = n;
-      var unit = price(c.f.id, state.flavor);
-      c.q('price').textContent = unit > 0 ? money(unit) : 'A coordinar';
-      c.q('incart').textContent = tot > 0 ? tot + ' en tu pedido' : '';
-      c.q('flabel').textContent = 'Sabor · ' + flavorName;
-      c.q('inc').setAttribute('aria-label', 'Sumar ' + c.f.name + ' ' + flavorName);
-      c.q('dec').setAttribute('aria-label', 'Restar ' + c.f.name + ' ' + flavorName);
+      var n = state.qty[c.key] || 0;
+      c.st.set(n);
+      c.root.classList.toggle('on', n > 0);
     });
     MODOS.forEach(function (m, i) {
       var on = m.id === state.mode;
@@ -1225,7 +1129,7 @@ button.wa{font-family:inherit;cursor:pointer}
       if (!f || !s) return;
       var unit = price(k[0], k[1]);
       var r = el('div', { 'class': 'cd-l' }, '<b></b><span></span><div class="cd-q"><button type="button" aria-label="Restar">−</button><i></i><button type="button" aria-label="Sumar">+</button></div>');
-      r.querySelector('b').textContent = f.name + ' · ' + s.name;
+      r.querySelector('b').textContent = nombre(f.id, s);
       r.querySelector('span').textContent = unit > 0 ? money(unit * n) : 'A coordinar';
       r.querySelector('i').textContent = n;
       var bs = r.querySelectorAll('button');
@@ -1237,9 +1141,6 @@ button.wa{font-family:inherit;cursor:pointer}
     Array.prototype.forEach.call(document.querySelectorAll('#cd-modes button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-m') === state.mode ? 'true' : 'false'); });
     $('cd-dir').hidden = $('cd-env').hidden = state.mode !== 'envio';
   }
-  // API para otras secciones (ej. "Elegí tu Burolé"): suma 1 y abre el carrito
-  window.BUROLE = { add: function (fm, fl, where) { state.flavor = fl; change(fm + '|' + fl, 1, where); if (getMin()) { syncPill(); popEl(pill); } else cdOpen(); popEl($('cartbtn')); } };
-
   // Barra del carrito: se oculta cuando el panel de pedido está a la vista
   try {
     if ('IntersectionObserver' in window) {
@@ -1249,6 +1150,11 @@ button.wa{font-family:inherit;cursor:pointer}
       }, { threshold: 0.1 }).observe($('pedido'));
     }
   } catch (e) {}
+
+  // En el celu, las burbujas de WhatsApp e Instagram se esconden mientras se arma el pedido (tapaban los botones)
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { $('floats').classList.toggle('off', es[0].isIntersecting); }, { rootMargin: '-35% 0px -35% 0px' }).observe($('formatos'));
+  }
 
   // Video del hero: desktop o mobile según el ancho
   try {
@@ -1277,25 +1183,19 @@ button.wa{font-family:inherit;cursor:pointer}
   render();
 })();
 </script>
-<a id="armar" class="armar" href="#formatos" data-cta="flotante_armar" hidden>Armar mi pedido <span aria-hidden="true">→</span></a>
 <style>
 /* Navegación a mano */
 .chips{display:none}
 .prog{height:3px;background:rgba(242,220,166,.15)}
 .prog i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#f2dca6,#e9c27a)}
 .nl.act{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
-#elegi,#preguntas{scroll-margin-top:110px}
+#preguntas{scroll-margin-top:110px}
 @media (max-width:900px){
  .chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
  .chips::-webkit-scrollbar{display:none}
  .chips a{flex:0 0 auto;padding:7px 14px;border-radius:999px;border:1px solid rgba(242,220,166,.4);color:#f2dca6;font-size:13px;font-weight:600;text-decoration:none;transition:background-color .25s,color .25s}
  .chips a.act{background:#f2dca6;color:#6a151c;border-color:#f2dca6}
 }
-/* CTA flotante */
-.armar{position:fixed;left:28px;bottom:28px;z-index:54;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;background:#f2dca6;color:#6a151c;border:1.5px solid #6a151c;font-family:"DM Sans",system-ui,sans-serif;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 14px 34px -12px rgba(43,26,20,.55);transition:transform .4s cubic-bezier(.2,.9,.2,1.2),opacity .3s}
-.armar[hidden]{display:inline-flex;opacity:0;pointer-events:none;transform:translateY(24px)}
-.armar span{transition:transform .3s}.armar:hover span{transform:translateX(4px)}
-@media (max-width:760px){.armar{left:16px;bottom:14px}}
 /* CTAs de sección */
 .cta2{font-family:"DM Sans",system-ui,sans-serif;font-size:16px;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 26px;border-radius:999px;font-weight:700;text-decoration:none;align-self:flex-start;transition:transform .25s,background-color .3s,color .3s}
 .cta2:hover{transform:translateY(-2px)}
@@ -1305,7 +1205,7 @@ button.wa{font-family:inherit;cursor:pointer}
 .fx>.beans{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .beans>.swirl{position:absolute;opacity:.28}.beans .bn{position:absolute;will-change:translate;animation:bfl var(--fd,9s) ease-in-out infinite alternate}.beans .bn>svg{display:block}@keyframes bfl{from{transform:translateY(calc(var(--fy,10px)*-1))}to{transform:translateY(var(--fy,10px))}}@media (prefers-reduced-motion:reduce){.beans .bn{animation:none}}
 @media (max-width:760px){.beans>.swirl{opacity:.2}}
-@media (prefers-reduced-motion:reduce){.armar,.armar span,.cta2{transition:none}}
+@media (prefers-reduced-motion:reduce){.cta2{transition:none}}
 </style>
 <script>
 (function(){
@@ -1313,23 +1213,13 @@ button.wa{font-family:inherit;cursor:pointer}
   // 1) Barra de progreso + sección activa
   var prog=document.getElementById('prog');
   var links=[].slice.call(document.querySelectorAll('.chips a,.tn .nl'));
-  var ids=['capas','elegi','formatos','como-pedir','preguntas'];
+  var ids=['formatos','como-pedir','somos','preguntas'];
   var secs=ids.map(function(i){return document.getElementById(i)}).filter(Boolean);
   if('IntersectionObserver' in window){
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var id=e.target.id;links.forEach(function(a){var on=a.getAttribute('href')==='#'+id;a.classList.toggle('act',on);if(on&&a.parentNode.classList.contains('chips'))a.parentNode.scrollTo({left:a.offsetLeft-16,behavior:rm?'auto':'smooth'})})})},{rootMargin:'-45% 0px -50% 0px'});
     secs.forEach(function(s){io.observe(s)});
   }
-  // 2) CTA flotante: aparece pasado el hero, se esconde en Formatos o con el carrito abierto
-  var armar=document.getElementById('armar'),hero=document.getElementById('inicio'),form=document.getElementById('formatos'),cart=document.getElementById('cartbar');
-  var heroOut=false,inForm=false,inEnd=false,fin0=document.querySelector('.ctaf');
-  function upd(){armar.hidden=!(heroOut&&!inForm&&!inEnd&&(!cart||cart.hidden))}
-  if('IntersectionObserver' in window){
-    new IntersectionObserver(function(e){heroOut=!e[0].isIntersecting;upd()},{threshold:.15}).observe(hero);
-    new IntersectionObserver(function(e){inForm=e[0].isIntersecting;upd()},{rootMargin:'-20% 0px -20% 0px'}).observe(form);
-    var ends=new Set();new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?ends.add(e.target):ends.delete(e.target)});inEnd=ends.size>0;upd()}).observe(fin0||document.body);var ft=document.querySelector('footer');if(ft)new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?ends.add(e.target):ends.delete(e.target)});inEnd=ends.size>0;upd()}).observe(ft);
-    if(cart)new MutationObserver(upd).observe(cart,{attributes:true,attributeFilter:['hidden']});
-  }
-  // 3) Fondo vivo: granos, pistachos y vainillas que flotan suave (sin girar) con parallax lento, y remolinos de crema muy sutiles
+  // 2) Fondo vivo: granos, pistachos y vainillas que flotan suave (sin girar) con parallax lento, y remolinos de crema muy sutiles
   var BEAN='<svg viewBox="0 0 40 52" width="W" height="H"><ellipse cx="20" cy="26" rx="17" ry="23" fill="C"/><path d="M20 5c-7 9 7 15 0 22s7 13 0 22" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2.6" stroke-linecap="round"/></svg>';
   var PIS='<svg viewBox="0 0 40 52" width="W" height="H"><path d="M20 3C9 3 4 17 4 29s7 20 16 20 16-8 16-20S31 3 20 3z" fill="C"/><path d="M20 10c-6 0-8 9-8 18s3 14 8 14 8-5 8-14-2-18-8-18z" fill="#8fa83c" opacity=".8"/></svg>';
   function VAIN(w){var g='<svg viewBox="0 0 150 46" width="'+w+'" height="'+(w*.31).toFixed(0)+'"><rect x="2" y="3" width="146" height="40" rx="20" fill="url(#vg)"/><rect x="14" y="8" width="118" height="9" rx="4.5" fill="#fff" opacity=".25"/>';
