@@ -96,7 +96,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         { "@type": "Question", "name": "¿Cuánto sale el tiramisú?", "acceptedAnswer": { "@type": "Answer", "text": "Clásico: $18.000 la mediana y $28.000 la grande. Pistacho: $28.000 la mediana y $36.000 la grande. Las minis para eventos se cotizan por WhatsApp." } },
         { "@type": "Question", "name": "¿Cómo hago un pedido?", "acceptedAnswer": { "@type": "Answer", "text": "Armás tu pedido en esta página (sabor, formato y cantidad) y lo mandás por WhatsApp. Ahí te confirmamos día, horario y pago." } },
         { "@type": "Question", "name": "¿Con cuánta anticipación tengo que pedir?", "acceptedAnswer": { "@type": "Answer", "text": "24 horas para pedidos comunes y 72 horas para eventos." } },
-        { "@type": "Question", "name": "¿Hacen envíos? ¿Qué días?", "acceptedAnswer": { "@type": "Answer", "text": "Sí, hacemos envíos los martes y viernes por Zona Norte: Vicente López, Olivos, Martínez y Núñez. El costo del envío no está incluido en el precio: lo coordinamos por WhatsApp según tu zona. También podés retirar sin cargo en Florida, Vicente López, de lunes a viernes." } },
+        { "@type": "Question", "name": "¿Hacen envíos? ¿Qué días?", "acceptedAnswer": { "@type": "Answer", "text": "Sí, hacemos envíos los martes y viernes por Zona Norte: Vicente López, Olivos, Martínez y Núñez. El envío se paga aparte y lo coordinamos por WhatsApp una vez realizado el pedido, según tu zona. También podés retirar sin cargo en Florida, Vicente López, de lunes a viernes." } },
         { "@type": "Question", "name": "¿Cómo se paga?", "acceptedAnswer": { "@type": "Answer", "text": "Con Mercado Pago o transferencia." } },
         { "@type": "Question", "name": "¿Hacen tiramisú para eventos o cumpleaños?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. Las minis vienen en pack de 10 y son ideales para cumples, oficinas y mesas dulces. Pedilas con 72 horas de anticipación." } },
         { "@type": "Question", "name": "¿Cómo se conserva? ¿Qué ingredientes tiene?", "acceptedAnswer": { "@type": "Answer", "text": "Se mantiene refrigerado, en la heladera. Contiene lácteos, huevo y gluten." } },
@@ -506,6 +506,7 @@ button.wa{font-family:inherit;cursor:pointer}
 .ent-c{background:#fbf3e2;border-radius:18px;padding:22px 20px;display:grid;gap:8px;align-content:start}
 .ent-c svg{width:38px;height:38px;color:#6a151c}
 .ent-c h3{margin:0;font:400 24px/1.2 "Young Serif",Georgia,serif;letter-spacing:-.015em;color:#6a151c}
+.ent-c b{color:#6a151c}
 .ent-c p{margin:0;font-size:16px;line-height:1.5;color:#6b4a40}
 /* Somos Burolé */
 .som{display:grid;grid-template-columns:1fr 1fr;background:#6a151c;color:#f2dca6}
@@ -581,7 +582,7 @@ button.wa{font-family:inherit;cursor:pointer}
 <section id="como-pedir" data-beans="mix" class="ent" aria-labelledby="ent-t">
   <h2 id="ent-t" class="ys" style="max-width: 1240px; margin: 0 auto; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.08; color: #6a151c">Cómo te llega</h2>
   <div class="ent-g">
-    <div class="ent-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2" fill="#fbf3e2"/><circle cx="18" cy="18" r="2" fill="#fbf3e2"/></svg><h3>Envíos</h3><p>Martes y viernes. Vicente López, Olivos, Martínez y Núñez. El costo se coordina por WhatsApp.</p></div>
+    <div class="ent-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2" fill="#fbf3e2"/><circle cx="18" cy="18" r="2" fill="#fbf3e2"/></svg><h3>Envíos</h3><p>Martes y viernes. Vicente López, Olivos, Martínez y Núñez.</p><p><b>El envío es pago</b> y se coordina una vez realizado el pedido.</p></div>
     <div class="ent-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><h3>Retiro</h3><p>Sin cargo en Florida, Vicente López, de lunes a viernes.</p></div>
     <div class="ent-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg><h3>Pago</h3><p>Mercado Pago o transferencia.</p></div>
     <div class="ent-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>Anticipación</h3><p>24 h. Para eventos, 72 h.</p></div>
@@ -656,7 +657,7 @@ button.wa{font-family:inherit;cursor:pointer}
       </details>
       <details>
         <summary>¿Hacen envíos? ¿Qué días?</summary>
-        <p>Sí, hacemos envíos los martes y viernes por Zona Norte: Vicente López, Olivos, Martínez y Núñez. El costo del envío no está incluido en el precio: lo coordinamos por WhatsApp según tu zona. También podés retirar sin cargo en Florida, Vicente López, de lunes a viernes.</p>
+        <p>Sí, hacemos envíos los martes y viernes por Zona Norte: Vicente López, Olivos, Martínez y Núñez. El envío se paga aparte y lo coordinamos por WhatsApp una vez realizado el pedido, según tu zona. También podés retirar sin cargo en Florida, Vicente López, de lunes a viernes.</p>
       </details>
       <details>
         <summary>¿Cómo se paga?</summary>
@@ -726,7 +727,7 @@ button.wa{font-family:inherit;cursor:pointer}
       </div>
       <div style="width: 100%">
         <p class="eb" style="opacity: .85; margin-bottom: 12px">Dónde estamos</p>
-        <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6; opacity: .9">Retiro sin cargo en Florida, Vicente López. Envíos a Vicente López, Olivos, Martínez y Núñez.</p>
+        <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6; opacity: .9">Retiro sin cargo en Florida, Vicente López. Envíos pagos a Vicente López, Olivos, Martínez y Núñez.</p>
         <div class="fmap">
           <!-- Perfil de Google: Burolé Tiramisú (cid 10464077037764299495) -->
           <iframe title="Mapa de Burolé Tiramisú en Florida, Vicente López" src="https://maps.google.com/maps?q=Burol%C3%A9+Tiramis%C3%BA+Florida&hl=es&z=14&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -758,7 +759,7 @@ button.wa{font-family:inherit;cursor:pointer}
     <input id="cd-nombre" class="cd-inp" type="text" autocomplete="name" placeholder="Tu nombre y apellido" aria-label="Nombre y apellido">
     <div class="cd-modes" id="cd-modes"><button type="button" data-m="retiro">Retiro</button><button type="button" data-m="envio">Envío</button></div>
     <input id="cd-dir" class="cd-inp" type="text" autocomplete="street-address" placeholder="Calle, número, localidad" aria-label="Dirección de envío" hidden>
-    <p id="cd-env" class="cd-env" hidden>El costo del envío no está incluido en el total: lo coordinamos por WhatsApp.</p>
+    <p id="cd-env" class="cd-env" hidden>El envío se paga aparte y lo coordinamos por WhatsApp una vez realizado el pedido.</p>
     <p id="cd-err" class="cd-err" hidden></p>
     <button type="button" id="cd-wa" class="cd-wa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>Pedir por WhatsApp</button>
     <a href="#formatos" id="cd-more" class="cd-more">Seguir sumando</a>
@@ -967,7 +968,7 @@ button.wa{font-family:inherit;cursor:pointer}
       b.style.color = on ? '#f2dca6' : '#6a151c';
     });
     var envio = state.mode === 'envio';
-    $('mode-note').textContent = envio ? 'Envíos martes y viernes por Zona Norte: Vicente López, Olivos, Martínez y Núñez. El costo del envío no está incluido en el total: lo coordinamos por WhatsApp.' : 'Retiro sin cargo por Florida, Vicente López, de lunes a viernes.';
+    $('mode-note').textContent = envio ? 'Envíos martes y viernes por Zona Norte: Vicente López, Olivos, Martínez y Núñez. El envío se paga aparte y lo coordinamos por WhatsApp una vez realizado el pedido.' : 'Retiro sin cargo por Florida, Vicente López, de lunes a viernes.';
     $('dir-fld').hidden = !envio;
 
     var c = calc();
@@ -1037,7 +1038,7 @@ button.wa{font-family:inherit;cursor:pointer}
     ].concat(c.lines.map(function (l) { return '• ' + l.wa + ' — ' + l.subWa; })).concat([
       '',
       '*Total:* ' + totalText(c)
-    ]).concat(envio ? ['*Costo de envío:* a coordinar (no incluido en el total)'] : []).concat([
+    ]).concat(envio ? ['*Envío:* se paga aparte, a coordinar (no incluido en el total)'] : []).concat([
       '',
       'Espero la confirmación. ¡Gracias!'
     ]).join('\n');
